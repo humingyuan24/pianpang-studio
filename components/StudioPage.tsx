@@ -170,7 +170,7 @@ function CategoryCard({ cat, index, active, flip }: {
         <span className="cat-title">{cat.title}</span>
         <span className="cat-en mono">{cat.en}</span>
         <span className="cat-tagline">{cat.tagline}</span>
-        <span className="cat-open mono">{cat.products.length} 项服务 · 点开选价格 ↗</span>
+        <span className="cat-open mono">{cat.subcategories.length} 个小类 · 点开选产品与价格 ↗</span>
       </span>
       <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
     </button>
@@ -203,6 +203,7 @@ function starBurst(x: number, y: number, host: HTMLElement) {
 
 function CategoryDialog({ cat, index, close }: { cat: Category; index: number; close: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const [subIndex, setSubIndex] = useState(0);
   const { go } = useStudioScroll();
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -227,8 +228,20 @@ function CategoryDialog({ cat, index, close }: { cat: Category; index: number; c
         <h2 id={"cat-dialog-title-" + index}>{cat.title}</h2>
         <p className="mono">{cat.en} — {cat.tagline}</p>
       </div>
-      <div className="price-list">
-        {cat.products.map((p, i) => <div className="price-row" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
+      <div className="cat-dialog-ad">
+        <strong>{cat.tagline}</strong>
+        <span className="mono">PIANPANG / AD CAMPAIGN</span>
+      </div>
+      <div className="cat-breadcrumb mono">大类 / {cat.title} / 小类 / {cat.subcategories[subIndex].name}</div>
+      <div className="subcategory-tabs" role="tablist" aria-label={cat.title + "小类"}>
+        {cat.subcategories.map((sub, i) => <button key={sub.name} role="tab" aria-selected={i === subIndex}
+          className={i === subIndex ? "subcategory-tab subcategory-tab-active" : "subcategory-tab"}
+          onClick={() => setSubIndex(i)}>
+          <strong>{sub.name}</strong><span>{sub.desc}</span>
+        </button>)}
+      </div>
+      <div className="price-list" key={cat.subcategories[subIndex].name}>
+        {cat.subcategories[subIndex].products.map((p, i) => <div className="price-row" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
           <div className="price-main"><h3>{p.name}</h3><p>{p.desc}</p></div>
           <div className="price-meta"><strong>{p.price}</strong><span className="mono">{p.cycle}</span></div>
         </div>)}
@@ -243,12 +256,15 @@ function CategoryDialog({ cat, index, close }: { cat: Category; index: number; c
 
 function Categories() {
   const [index, setIndex] = useState(0);
+  const pageSize = 5;
+  const pageCount = Math.ceil(site.categories.length / pageSize);
+  const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
   const gridRef = useRef<HTMLDivElement>(null);
   // flip all cards with a page-turn: rotate + star dissolve
   const flipAll = useCallback((dir: 1 | -1) => {
     const grid = gridRef.current;
     if (!grid) return;
-    setIndex(v => (v + dir + site.categories.length) % site.categories.length);
+    setIndex(v => (v + dir + pageCount) % pageCount);
     const cards = grid.querySelectorAll<HTMLElement>(".cat-card");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     cards.forEach((card, i) => {
@@ -279,20 +295,20 @@ function Categories() {
   return <section id="categories" className="categories sheet page-pad" aria-label="服务分类">
     <div className="cat-head">
       <SectionTag en="SERVICES & PRICING" cn="服务分类" />
-      <h2>五大服务，明码标价</h2>
-      <p>每个分类点开都有对应产品与价格，按项目复杂度最终报价。</p>
+      <h2>25 个大类，分明标价</h2>
+      <p>共 5 页，每页 5 个大类。点开大类查看小类，再选择具体产品与价格。</p>
     </div>
     <div className="cat-carousel">
       <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
       <div className="cat-grid" ref={gridRef}>
-        {site.categories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={i} active={i === index} flip={flipAll} />)}
+        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} active={i === 0} flip={flipAll} />)}
       </div>
       <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
     </div>
     <div className="cat-dots" role="tablist" aria-label="服务分类进度">
-      {site.categories.map((c, i) => <button key={c.id} role="tab" aria-selected={i === index}
-        aria-label={c.title} className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
-        style={{ background: i === index ? c.color : undefined }} onClick={() => flipAll(i > index ? 1 : -1)} />)}
+      {Array.from({ length: pageCount }, (_, i) => <button key={i} role="tab" aria-selected={i === index}
+        aria-label={"第 " + (i + 1) + " 页"} className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
+        onClick={() => { if (i !== index) setIndex(i); }} />)}
     </div>
   </section>;
 }

@@ -1,5 +1,6 @@
 export type Product = { name: string; desc: string; price: string; cycle: string };
-export type Category = { id: string; title: string; en: string; tagline: string; color: string; gradient: string; products: Product[] };
+export type Subcategory = { name: string; desc: string; products: Product[] };
+export type Category = { id: string; title: string; en: string; tagline: string; color: string; gradient: string; subcategories: Subcategory[] };
 
 export const site = {
   name: "偏旁广告",
@@ -12,51 +13,126 @@ export const site = {
     { label: "联系", id: "contact" },
   ],
   categories: [
-    {
-      id: "brand", title: "品牌全案", en: "BRAND", tagline: "从 0 到 1，把品牌造出来",
-      color: "#7c8cff", gradient: "linear-gradient(135deg,#1e38ff 0%,#7c8cff 60%,#d8ff3e 135%)",
-      products: [
-        { name: "品牌诊断", desc: "市场、竞品、用户三维扫描，输出一份能直接用的定位建议书。", price: "¥3,800", cycle: "1–2 周" },
-        { name: "品牌策略全案", desc: "定位、命名、口号、品牌故事，一条线打透。", price: "¥12,800 起", cycle: "3–4 周" },
-        { name: "品牌焕新计划", desc: "老品牌年轻化改造，从视觉到话术，含落地陪跑。", price: "¥28,000 起", cycle: "6–8 周" },
-      ],
-    },
-    {
-      id: "visual", title: "视觉识别", en: "VISUAL", tagline: "让识别有记忆点",
-      color: "#ff7a3e", gradient: "linear-gradient(135deg,#ff4d00 0%,#ff7a3e 60%,#ffc46e 130%)",
-      products: [
-        { name: "Logo 设计", desc: "3 个创意方向、多轮微调，交付全套源文件与规范。", price: "¥6,800 起", cycle: "2 周" },
-        { name: "VI 视觉系统", desc: "从标志规范到办公物料、门店应用的一整套手册。", price: "¥16,000 起", cycle: "4–5 周" },
-        { name: "包装设计", desc: "货架思维做设计，让产品在货架上自己会说话。", price: "¥9,800 起", cycle: "3 周" },
-      ],
-    },
-    {
-      id: "film", title: "广告片与短视频", en: "FILM", tagline: "15 秒也能讲一个好故事",
-      color: "#ff4fa0", gradient: "linear-gradient(135deg,#e6007f 0%,#ff4fa0 55%,#ff9cc8 130%)",
-      products: [
-        { name: "社媒短片", desc: "15–30 秒竖屏短片，脚本、拍摄、剪辑一条龙。", price: "¥8,000 起", cycle: "2 周" },
-        { name: "品牌形象片", desc: "60–180 秒品牌大片，从概念到成片全程主理。", price: "¥35,000 起", cycle: "5–6 周" },
-        { name: "TVC 监制", desc: "代理比稿、导演推荐、现场监制，替你把关。", price: "¥面议", cycle: "按项目" },
-      ],
-    },
-    {
-      id: "social", title: "社媒与增长", en: "SOCIAL", tagline: "把内容送到对的眼前",
-      color: "#3ee6ff", gradient: "linear-gradient(135deg,#00b3d8 0%,#3ee6ff 55%,#d8ff3e 135%)",
-      products: [
-        { name: "内容月度陪跑", desc: "内容日历 + 图文短视频素材，按月稳定供给。", price: "¥6,000/月 起", cycle: "按月" },
-        { name: "账号代运营", desc: "全托管运营，周报数据复盘，增长看得见。", price: "¥12,000/月 起", cycle: "按月" },
-        { name: "投放素材包", desc: "信息流、开屏素材批量设计与 A/B 测试。", price: "¥4,800 起", cycle: "1–2 周" },
-      ],
-    },
-    {
-      id: "offline", title: "线下与空间", en: "SPACE", tagline: "走进真实空间里",
-      color: "#a06bff", gradient: "linear-gradient(135deg,#6a2bff 0%,#a06bff 55%,#e0c3ff 130%)",
-      products: [
-        { name: "快闪店设计", desc: "主题、动线、物料一体化的短期空间方案。", price: "¥20,000 起", cycle: "4–6 周" },
-        { name: "展览导视系统", desc: "展馆动线规划与导视设计，观众不迷路。", price: "¥10,000 起", cycle: "3 周" },
-        { name: "物料全套", desc: "名片、画册、易拉宝等日常物料一次配齐。", price: "¥5,600 起", cycle: "1–2 周" },
-      ],
-    },
+    { id:"brand", title:"品牌全案", en:"BRAND", tagline:"从定位到落地，把品牌做完整", color:"#7c8cff", gradient:"linear-gradient(135deg,#1e38ff,#7c8cff 60%,#d8ff3e)",
+      subcategories:[
+        { name:"品牌诊断", desc:"找准问题和机会", products:[{name:"基础诊断",desc:"市场、竞品、受众快速诊断。",price:"¥3,800",cycle:"1—2 周"},{name:"深度诊断",desc:"完整访谈、调研与战略建议。",price:"¥8,800 起",cycle:"2—3 周"}]},
+        { name:"品牌策略", desc:"建立清晰的品牌判断", products:[{name:"定位策略",desc:"定位、角色、受众与核心差异。",price:"¥12,800 起",cycle:"3—4 周"},{name:"完整全案",desc:"定位、命名、口号、故事与落地原则。",price:"¥28,000 起",cycle:"6—8 周"}]},
+        { name:"品牌焕新", desc:"让成熟品牌重新生长", products:[{name:"视觉焕新",desc:"识别、符号与表达系统升级。",price:"¥16,800 起",cycle:"4—6 周"},{name:"品牌陪跑",desc:"阶段性落地指导与执行复盘。",price:"¥6,800/月 起",cycle:"按月"}]},
+      ]},
+    { id:"visual", title:"视觉识别", en:"VISUAL", tagline:"让品牌拥有记忆点", color:"#ff7a3e", gradient:"linear-gradient(135deg,#ff4d00,#ff7a3e 60%,#ffc46e)",
+      subcategories:[
+        { name:"Logo 设计", desc:"标志与核心符号", products:[{name:"基础 Logo",desc:"两个创意方向、规范交付。",price:"¥6,800 起",cycle:"2 周"},{name:"品牌组合标识",desc:"主标、中标、副标与应用字形。",price:"¥12,800 起",cycle:"3 周"}]},
+        { name:"VI 视觉系统", desc:"从标志到全套应用", products:[{name:"基础 VI",desc:"标志规范、色彩、字体与基础物料。",price:"¥16,000 起",cycle:"4—5 周"},{name:"完整 VI",desc:"含办公、包装、门店、展陈应用。",price:"¥28,000 起",cycle:"6—8 周"}]},
+        { name:"包装设计", desc:"让产品在货架上发声", products:[{name:"单品包装",desc:"结构、视觉、印刷与落地规范。",price:"¥9,800 起",cycle:"3 周"},{name:"系列包装",desc:"系列化母版与多规格延展。",price:"¥18,000 起",cycle:"4—5 周"}]},
+      ]},
+    { id:"film", title:"广告片与短视频", en:"FILM", tagline:"15 秒也能讲好故事", color:"#ff4fa0", gradient:"linear-gradient(135deg,#e6007f,#ff4fa0 55%,#ff9cc8)",
+      subcategories:[
+        { name:"社媒短片", desc:"竖屏与短平快内容", products:[{name:"单条短片",desc:"策划、拍摄、剪辑与字幕。",price:"¥8,000 起",cycle:"2 周"},{name:"月度短片",desc:"按月供给，含脚本与选题。",price:"¥24,000/月 起",cycle:"按月"}]},
+        { name:"品牌形象片", desc:"讲清楚品牌为什么存在", products:[{name:"标准形象片",desc:"60—120 秒，包含脚本与成片。",price:"¥35,000 起",cycle:"5—6 周"},{name:"大型品牌片",desc:"导演、演员、场景与完整制作。",price:"¥80,000 起",cycle:"8—12 周"}]},
+        { name:"创意监制", desc:"替客户把住创意与现场", products:[{name:"代理比稿",desc:"方案评审、导演比稿与预算把关。",price:"¥6,800 起",cycle:"1—2 周"},{name:"全程监制",desc:"前期到后期全部现场监督。",price:"¥面议",cycle:"按项目"}]},
+      ]},
+    { id:"social", title:"社媒与增长", en:"SOCIAL", tagline:"把内容送到对的眼前", color:"#3ee6ff", gradient:"linear-gradient(135deg,#00b3d8,#3ee6ff 55%,#d8ff3e)",
+      subcategories:[
+        { name:"内容规划", desc:"选题、日历与内容体系", products:[{name:"内容策略",desc:"账号定位、栏目与年度节奏。",price:"¥6,800 起",cycle:"2—3 周"},{name:"月度日历",desc:"可执行选题、脚本与素材清单。",price:"¥3,800/月 起",cycle:"按月"}]},
+        { name:"账号运营", desc:"稳定产出与持续互动", products:[{name:"半托管运营",desc:"文案、设计、排期与复盘。",price:"¥8,000/月 起",cycle:"按月"},{name:"全托管运营",desc:"内容、互动、投放与增长复盘。",price:"¥12,800/月 起",cycle:"按月"}]},
+        { name:"投放素材", desc:"为信息流制作多个战场", products:[{name:"素材基础包",desc:"主图、短视频与落地页素材。",price:"¥4,800 起",cycle:"1—2 周"},{name:"A/B 测试包",desc:"多角度、多尺寸批量版本。",price:"¥9,800 起",cycle:"2—3 周"}]},
+      ]},
+    { id:"offline", title:"线下与空间", en:"SPACE", tagline:"让品牌走进真实场景", color:"#a06bff", gradient:"linear-gradient(135deg,#6a2bff,#a06bff 55%,#e0c3ff)",
+      subcategories:[
+        { name:"快闪与活动", desc:"短期场景的完整方案", products:[{name:"主题方案",desc:"活动概念、动线、陈列与物料。",price:"¥20,000 起",cycle:"4—6 周"},{name:"执行落地",desc:"供应商协调、搭建与现场管理。",price:"¥面议",cycle:"按项目"}]},
+        { name:"展览导视", desc:"让观众自然找到方向", products:[{name:"导视系统",desc:"动线、标识、图形与应用规范。",price:"¥10,000 起",cycle:"3—4 周"},{name:"展陈全案",desc:"展陈逻辑、空间、道具与物料。",price:"¥30,000 起",cycle:"6—8 周"}]},
+        { name:"印刷与物料", desc:"日常传播统一配齐", products:[{name:"基础物料",desc:"名片、册子、易拉宝与席卡。",price:"¥5,600 起",cycle:"1—2 周"},{name:"物料整合包",desc:"标准库、定制模板与印刷文件。",price:"¥12,800 起",cycle:"3—4 周"}]},
+      ]},
+    { id:"digital", title:"数字与交互", en:"DIGITAL", tagline:"让浏览成为品牌体验", color:"#00c7b1", gradient:"linear-gradient(135deg,#087c70,#00c7b1 58%,#d8ff3e)",
+      subcategories:[
+        { name:"官网设计", desc:"信息、视觉与转化协同", products:[{name:"品牌官网",desc:"响应式设计、交互与动效。",price:"¥18,000 起",cycle:"4—6 周"},{name:"活动页面",desc:"专题、发布会或线上活动页。",price:"¥8,800 起",cycle:"2—3 周"}]},
+        { name:"小程序与 H5", desc:"移动端完整体验", products:[{name:"H5 传播页",desc:"创意互动、分享与数据埋点。",price:"¥9,800 起",cycle:"2—3 周"},{name:"轻量小程序",desc:"展示、预约与表单功能。",price:"¥25,000 起",cycle:"5—8 周"}]},
+        { name:"交互演示", desc:"让方案被看懂", products:[{name:"品牌交互稿",desc:"高保真原型与使用演示。",price:"¥6,800 起",cycle:"1—2 周"},{name:"数字展厅",desc:"沉浸式在线展览与可视化。",price:"¥28,000 起",cycle:"4—8 周"}]},
+      ]},
+    { id:"content", title:"文案与内容", en:"COPY", tagline:"用对的语言建立关系", color:"#ffc46e", gradient:"linear-gradient(135deg,#d78a00,#ffc46e 60%,#fff0bd)",
+      subcategories:[
+        { name:"品牌文案", desc:"核心表达与语调", products:[{name:"命名与口号",desc:"品牌命名、短句与宣传语。",price:"¥4,800 起",cycle:"1—2 周"},{name:"品牌故事",desc:"创始故事、使命愿景与介绍。",price:"¥8,800 起",cycle:"2—3 周"}]},
+        { name:"传播文案", desc:"让传播更容易被记住", products:[{name:"宣传文案",desc:"画册、官网与媒体稿件。",price:"¥3,800 起",cycle:"1 周"},{name:"活动文案",desc:"海报、主持稿与传播脚本。",price:"¥6,800 起",cycle:"1—2 周"}]},
+        { name:"脚本创作", desc:"从叙事到镜头可执行", products:[{name:"短视频脚本",desc:"15—60 秒分镜与台词。",price:"¥2,800 起",cycle:"3—5 天"},{name:"广告片脚本",desc:"完整故事、分镜与拍摄提示。",price:"¥12,800 起",cycle:"2—3 周"}]},
+      ]},
+    { id:"campaign", title:"整合传播", en:"CAMPAIGN", tagline:"把一个创意传得更远", color:"#e6b8ff", gradient:"linear-gradient(135deg,#8d55bb,#c98ae8 58%,#e6b8ff)",
+      subcategories:[
+        { name:"传播策划", desc:"战略、渠道与节奏", products:[{name:"传播策略",desc:"目标、主题、渠道与执行节奏。",price:"¥12,800 起",cycle:"2—3 周"},{name:"年度传播",desc:"主题日历、内容与活动联动。",price:"¥38,000 起",cycle:"4—6 周"}]},
+        { name:"新媒体传播", desc:"在线放大品牌声量", products:[{name:"专题传播",desc:"平台组合、素材与活动设计。",price:"¥9,800 起",cycle:"2—3 周"},{name:"开屏与声量",desc:"跨平台视觉与传播排期。",price:"¥面议",cycle:"按项目"}]},
+        { name:"活动传播", desc:"线上线下统一发声", products:[{name:"发布会传播",desc:"主题、视频、现场与媒体内容。",price:"¥30,000 起",cycle:"4—8 周"},{name:"节日营销",desc:"营销主题与整套传播资产。",price:"¥12,800 起",cycle:"2—4 周"}]},
+      ]},
+    { id:"culture", title:"IP 与文创", en:"IP", tagline:"让品牌拥有角色与世界观", color:"#82b26d", gradient:"linear-gradient(135deg,#3d7438,#82b26d 58%,#d8ff3e)",
+      subcategories:[
+        { name:"IP 形象", desc:"角色、表情与世界观", products:[{name:"单个角色",desc:"造型、表情与基础应用。",price:"¥9,800 起",cycle:"3—4 周"},{name:"IP 完整包",desc:"角色体系、世界观与应用规范。",price:"¥28,000 起",cycle:"6—8 周"}]},
+        { name:"文创产品", desc:"把品牌做成能带走的东西", products:[{name:"文创套装",desc:"选品、视觉、包装与制作。",price:"¥18,000 起",cycle:"4—6 周"},{name:"盲盒与周边",desc:"角色衍生、包装与发售方案。",price:"¥面议",cycle:"按项目"}]},
+        { name:"IP 空间应用", desc:"角色进入真实场景", products:[{name:"IP 展陈",desc:"角色展示、互动与指引。",price:"¥20,000 起",cycle:"4—6 周"},{name:"商业美陈",desc:"橱窗、主题节点与节日装置。",price:"¥30,000 起",cycle:"6—8 周"}]},
+      ]},
+    { id:"photo", title:"摄影与美术指导", en:"PHOTO", tagline:"构图、光线和画面都要准确", color:"#9f9fa5", gradient:"linear-gradient(135deg,#4f5055,#9f9fa5 58%,#f2efe8)",
+      subcategories:[
+        { name:"产品摄影", desc:"让商品有说服力", products:[{name:"白底与电商",desc:"主图、细节与使用场景。",price:"¥4,800 起",cycle:"3—5 天"},{name:"场景与生活方式",desc:"品牌感场景拍摄与后期。",price:"¥12,800 起",cycle:"1—2 周"}]},
+        { name:"人物与空间", desc:"记录品牌真实状态", products:[{name:"人物形象",desc:"企业、团队或代言人形象。",price:"¥8,800 起",cycle:"1—2 天"},{name:"空间摄影",desc:"门店、展厅与办公空间。",price:"¥6,800 起",cycle:"1—2 天"}]},
+        { name:"美术指导", desc:"统一镜头表达", products:[{name:"单次拍摄指导",desc:"场景、美术、道具与执行把关。",price:"¥6,800 起",cycle:"按档期"},{name:"系列拍摄指导",desc:"视觉母本与多场景规范。",price:"¥18,000 起",cycle:"按项目"}]},
+      ]},
+    { id:"artwork", title:"插画与平面", en:"ART", tagline:"用独特画面建立视觉记忆", color:"#ffb36b", gradient:"linear-gradient(135deg,#c66a26,#ffb36b 58%,#fff0bd)",
+      subcategories:[
+        { name:"商业插画", desc:"为品牌制作专属插画", products:[{name:"基础插画",desc:"单幅人物、场景或主题插画。",price:"¥2,800 起",cycle:"3—5 天"},{name:"插画系列",desc:"统一风格的多幅组合。",price:"¥12,800 起",cycle:"2—3 周"}]},
+        { name:"海报设计", desc:"一眼抓住注意力", products:[{name:"活动海报",desc:"主题、版式与数字交付。",price:"¥1,800 起",cycle:"3—5 天"},{name:"系列海报",desc:"主视觉与多规格延展。",price:"¥8,800 起",cycle:"1—2 周"}]},
+        { name:"画册与刊物", desc:"把内容组织成可读故事", products:[{name:"基础画册",desc:"版式、排版与印刷准备。",price:"¥8,800 起",cycle:"2—3 周"},{name:"高端画册",desc:"策划、文案、设计与制版。",price:"¥28,000 起",cycle:"4—6 周"}]},
+      ]},
+    { id:"government", title:"政企与事业单位", en:"PUBLIC", tagline:"严肃、清晰、可落地", color:"#5878a8", gradient:"linear-gradient(135deg,#2f4f76,#5878a8 58%,#b8c8df)",
+      subcategories:[
+        { name:"政务宣传", desc:"政策和成果清楚传达", products:[{name:"宣传单页",desc:"政策、活动或成果说明。",price:"¥3,800 起",cycle:"1—2 周"},{name:"宣传片案",desc:"策划、脚本、拍摄与成片。",price:"¥28,000 起",cycle:"4—6 周"}]},
+        { name:"品牌形象", desc:"建立可信而完整的形象", products:[{name:"形象设计",desc:"标志、色彩、版式与规范。",price:"¥18,000 起",cycle:"4—6 周"},{name:"展陈全案",desc:"展厅、展板、导览与物料。",price:"¥面议",cycle:"按项目"}]},
+        { name:"活动执行", desc:"会议、发布与公共活动", products:[{name:"视觉执行",desc:"主视觉、现场、物料与数字。",price:"¥12,800 起",cycle:"2—4 周"},{name:"全案执行",desc:"策划、设计、供应与现场统筹。",price:"¥面议",cycle:"按项目"}]},
+      ]},
+    { id:"education", title:"教育与培训", en:"EDU", tagline:"让知识更容易被理解", color:"#5681ff", gradient:"linear-gradient(135deg,#2949bd,#5681ff 58%,#b7c5ff)",
+      subcategories:[
+        { name:"课程视觉", desc:"课程封面与体系", products:[{name:"课程包装",desc:"封面、模板、讲义与预告。",price:"¥8,800 起",cycle:"2—3 周"},{name:"课程体系",desc:"品牌、课程体系与传播物料。",price:"¥22,000 起",cycle:"4—6 周"}]},
+        { name:"教学课件", desc:"复杂内容清晰呈现", products:[{name:"基础课件",desc:"PPT 模板与重点页面美化。",price:"¥3,800 起",cycle:"1—2 周"},{name:"动画课件",desc:"可播放的教学演示与动画。",price:"¥12,800 起",cycle:"2—4 周"}]},
+        { name:"招生传播", desc:"让目标学员看懂价值", products:[{name:"宣传页",desc:"课程介绍、报名页与海报。",price:"¥6,800 起",cycle:"1—2 周"},{name:"招生视频",desc:"脚本、拍摄、剪辑与分发。",price:"¥18,000 起",cycle:"3—5 周"}]},
+      ]},
+    { id:"industry", title:"产业与制造", en:"INDUSTRY", tagline:"把技术讲成商业价值", color:"#4e9c88", gradient:"linear-gradient(135deg,#286b5b,#4e9c88 58%,#a9d8ca)",
+      subcategories:[
+        { name:"企业形象", desc:"让制造业具备品牌温度", products:[{name:"企业手册",desc:"画册、官网与基础介绍。",price:"¥12,800 起",cycle:"3—4 周"},{name:"品牌全案",desc:"定位、识别、传播与落地。",price:"¥38,000 起",cycle:"8—12 周"}]},
+        { name:"产品传播", desc:"技术、参数与优势可见", products:[{name:"产品画册",desc:"结构、应用与技术卖点。",price:"¥9,800 起",cycle:"2—3 周"},{name:"产品演示片",desc:"产品、工艺与应用场景动画。",price:"¥28,000 起",cycle:"4—6 周"}]},
+        { name:"展会营销", desc:"展位、样品与现场成交", products:[{name:"展位视觉",desc:"展板、数字、导览与物料。",price:"¥18,000 起",cycle:"3—5 周"},{name:"展会整案",desc:"主题、展位、视频与现场执行。",price:"¥面议",cycle:"按项目"}]},
+      ]},
+    { id:"fmcg", title:"快消与零售", en:"FMCG", tagline:"货架之外也要有记忆", color:"#ff5c4d", gradient:"linear-gradient(135deg,#d72f22,#ff5c4d 58%,#ffc46e)",
+      subcategories:[
+        { name:"上市传播", desc:"让新品快速进入市场", products:[{name:"上市视觉",desc:"主视觉、海报与包装延展。",price:"¥12,800 起",cycle:"3—4 周"},{name:"上市整案",desc:"策略、视觉、短片与渠道。",price:"¥38,000 起",cycle:"6—8 周"}]},
+        { name:"促销设计", desc:"短期销售更有效", products:[{name:"促销视觉",desc:"海报、地堆、陈列与社媒。",price:"¥6,800 起",cycle:"1—2 周"},{name:"促销整套",desc:"主视觉、物料、短片与素材。",price:"¥18,000 起",cycle:"3—4 周"}]},
+        { name:"渠道物料", desc:"终端统一且好识别", products:[{name:"基础物料包",desc:"陈列、吊旗、台卡与易拉宝。",price:"¥5,800 起",cycle:"1—2 周"},{name:"渠道定制包",desc:"门店、商超和卖场标准应用。",price:"¥16,800 起",cycle:"3—4 周"}]},
+      ]},
+    { id:"culture-media", title:"文化与文旅", en:"CULTURE", tagline:"让地方与故事可被看见", color:"#b88b5a", gradient:"linear-gradient(135deg,#80552f,#b88b5a 58%,#e8d3b2)",
+      subcategories:[
+        { name:"文旅策划", desc:"把资源转成体验", products:[{name:"主题策划",desc:"品牌主题、空间与活动构想。",price:"¥18,000 起",cycle:"4—6 周"},{name:"文旅全案",desc:"定位、内容、视觉与运营规划。",price:"¥面议",cycle:"按项目"}]},
+        { name:"城市与景区", desc:"让场所具有辨识度", products:[{name:"品牌识别",desc:"标志、导视、宣传与应用。",price:"¥28,000 起",cycle:"6—8 周"},{name:"数字导览",desc:"H5、小程序与互动展板。",price:"¥18,000 起",cycle:"4—6 周"}]},
+        { name:"活动与展演", desc:"把文化内容演活", products:[{name:"节庆视觉",desc:"主视觉、物料与数字传播。",price:"¥12,800 起",cycle:"3—4 周"},{name:"展演整案",desc:"创意、舞美、视频与现场执行。",price:"¥面议",cycle:"按项目"}]},
+      ]},
+    { id:"medical", title:"医疗与健康", en:"HEALTH", tagline:"专业表达需要克制与可信", color:"#5da99a", gradient:"linear-gradient(135deg,#2d7467,#5da99a 58%,#b8ddd5)",
+      subcategories:[
+        { name:"医疗品牌", desc:"专业、温度和信任并存", products:[{name:"品牌设计",desc:"诊疗、康养或健康品牌识别。",price:"¥18,000 起",cycle:"4—6 周"},{name:"品牌全案",desc:"定位、识别、内容与传播。",price:"¥38,000 起",cycle:"8—12 周"}]},
+        { name:"科普与传播", desc:"把专业内容说得清楚", products:[{name:"科普视觉",desc:"海报、图解与社媒内容。",price:"¥6,800 起",cycle:"1—2 周"},{name:"科普视频",desc:"脚本、动画、拍摄与剪辑。",price:"¥18,000 起",cycle:"3—5 周"}]},
+        { name:"院内与服务", desc:"改善就医体验", products:[{name:"导视与物料",desc:"院内导视、说明与服务物料。",price:"¥18,000 起",cycle:"4—6 周"},{name:"服务体验",desc:"流程、触点与数字体验优化。",price:"¥面议",cycle:"按项目"}]},
+      ]},
+    { id:"automotive", title:"汽车与出行", en:"MOBILITY", tagline:"让出行品牌更有速度感", color:"#447db5", gradient:"linear-gradient(135deg,#1e4e7e,#447db5 58%,#a4c9e7)",
+      subcategories:[
+        { name:"车型传播", desc:"产品、功能与生活方式", products:[{name:"车型宣传",desc:"主视觉、海报与社媒素材。",price:"¥12,800 起",cycle:"3—4 周"},{name:"上市传播",desc:"策略、视觉、视频与渠道。",price:"¥38,000 起",cycle:"6—8 周"}]},
+        { name:"试驾与活动", desc:"让用户亲身体验", products:[{name:"活动视觉",desc:"主视觉、现场物料与数字。",price:"¥12,800 起",cycle:"2—4 周"},{name:"试驾整案",desc:"主题、动线、现场与内容。",price:"¥面议",cycle:"按项目"}]},
+        { name:"渠道物料", desc:"经销商统一且好执行", products:[{name:"门店物料",desc:"展架、吊旗、橱窗与导览。",price:"¥8,800 起",cycle:"1—2 周"},{name:"渠道整包",desc:"多门店模板与标准化交付。",price:"¥18,000 起",cycle:"3—4 周"}]},
+      ]},
+    { id:"tech", title:"科技与互联网", en:"TECH", tagline:"把复杂产品讲得简单", color:"#6a63ff", gradient:"linear-gradient(135deg,#3e36c8,#6a63ff 58%,#b9b6ff)",
+      subcategories:[
+        { name:"SaaS 与产品", desc:"让功能变成价值", products:[{name:"产品介绍页",desc:"卖点、场景与转化结构。",price:"¥12,800 起",cycle:"2—3 周"},{name:"品牌与产品全案",desc:"定位、视觉、官网与宣传。",price:"¥38,000 起",cycle:"6—10 周"}]},
+        { name:"数据可视化", desc:"复杂数据清晰呈现", products:[{name:"可视化报告",desc:"年度、白皮书与投融资报告。",price:"¥9,800 起",cycle:"2—3 周"},{name:"数据演示系统",desc:"PPT、网页或可交互大屏。",price:"¥28,000 起",cycle:"4—8 周"}]},
+        { name:"融资与路演", desc:"让故事对投资人有力", products:[{name:"路演 PPT",desc:"结构、叙事、设计与演示稿。",price:"¥12,800 起",cycle:"1—3 周"},{name:"融资整包",desc:"BP、PPT、视频与演讲口径。",price:"¥38,000 起",cycle:"4—6 周"}]},
+      ]},
+    { id:"food", title:"餐饮与酒店", en:"HOSPITALITY", tagline:"先闻味道，再看品牌", color:"#d07a49", gradient:"linear-gradient(135deg,#9a4b27,#d07a49 58%,#ecc39f)",
+      subcategories:[
+        { name:"餐饮品牌", desc:"定位、识别与菜单体系", products:[{name:"品牌基础包",desc:"标志、菜单、物料与外卖视觉。",price:"¥18,000 起",cycle:"4—6 周"},{name:"品牌全案",desc:"定位、空间、视觉与传播。",price:"¥38,000 起",cycle:"8—12 周"}]},
+        { name:"菜单与产品", desc:"让菜品更好被选择", products:[{name:"菜单设计",desc:"版式、拍摄与印刷规范。",price:"¥6,800 起",cycle:"1—2 周"},{name:"新品包装",desc:"名称、视觉、拍摄与上市。",price:"¥12,800 起",cycle:"2—4 周"}]},
+        { name:"酒店与民宿", desc:"把住的体验品牌化", products:[{name:"品牌视觉",desc:"标志、官网、导览与物料。",price:"¥28,000 起",cycle:"6—8 周"},{name:"社媒内容",desc:"场景拍摄、短片与月度运营。",price:"¥12,000/月 起",cycle:"按月"}]},
+      ]},
   ] as Category[],
   works: [
     { name: "北纬47° 鲜食玉米", title: "把一根玉米讲成一个产地", tags: ["品牌焕新", "包装系统", "电商视觉"], image: "corn", alt: "开阔的农田与地平线，案例摄影示意" },
