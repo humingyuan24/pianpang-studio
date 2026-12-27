@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { flushSync } from "react-dom";
 import { asset, site } from "@/content/site";
-import type { Category } from "@/content/site";
+import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,6 +21,15 @@ function Mark({ className = "" }: { className?: string }) {
 function HeroArt() {
   return <div className="hero-art" aria-hidden="true">
     <div className="art-top mono"><span>RADICAL STUDY</span><span>FIG. 01 / 05</span></div>
+    <figure className="hero-photo hero-photo-live">
+      <img src={asset("/media/live.webp")} alt="" />
+      <figcaption className="mono">SAY IT LOUD / 01</figcaption>
+    </figure>
+    <figure className="hero-photo hero-photo-books">
+      <img src={asset("/media/books.webp")} alt="" />
+      <figcaption className="mono">MAKE IT LAST / 02</figcaption>
+    </figure>
+    <span className="hero-sticker mono">IDEA<br />→ REAL</span>
     <svg viewBox="0 0 420 420" className="art-svg">
       <defs>
         <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
@@ -89,6 +98,9 @@ function Hero() {
   const { go } = useStudioScroll();
   return <section id="home" className="hero" aria-labelledby="hero-title">
     <div className="hero-stage">
+      <div className="hero-backdrop" aria-hidden="true">
+        <img src={asset("/media/studio.webp")} alt="" />
+      </div>
       <div className="hero-inner page-pad">
         <div className="hero-main">
           <div className="hero-copy">
@@ -120,10 +132,14 @@ function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: n
 
 /* ============ 服务分类：3D 旋转卡片 + 星点散开翻页 ============ */
 
-function CategoryCard({ cat, index, active, open }: {
-  cat: Category; index: number; active: boolean; open: () => void;
+function CategoryCard({ cat, index, open }: {
+  cat: Category; index: number; open: () => void;
 }) {
   const cardRef = useRef<HTMLButtonElement>(null);
+  const prices = cat.subcategories.flatMap(sub => sub.products)
+    .map(product => Number(product.price.match(/[\d,]+/)?.[0].replace(/,/g, "")))
+    .filter(Number.isFinite);
+  const startingPrice = prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
   // hover tilt toward pointer
   const tilt = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -145,8 +161,9 @@ function CategoryCard({ cat, index, active, open }: {
   return <>
     <button
       ref={cardRef}
-      className={"cat-card" + (active ? " cat-active" : "")}
-      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}
+      className={"cat-card cat-card-style-" + (index % 5)}
+      aria-label={`查看${cat.title}服务，${startingPrice ? `轻量项起步价 ¥${startingPrice}` : "价格按项目确认"}`}
+      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient, "--cat-glyph": `"${cat.title.slice(0, 1)}"` } as React.CSSProperties}
       onPointerMove={tilt} onPointerLeave={untilt} onPointerDown={burst}
       onClick={open}
     >
@@ -155,7 +172,7 @@ function CategoryCard({ cat, index, active, open }: {
         <span className="cat-title">{cat.title}</span>
         <span className="cat-en mono">{cat.en}</span>
         <span className="cat-tagline">{cat.tagline}</span>
-        <span className="cat-open mono">{cat.subcategories.length} 个小类 · 点开选产品与价格 ↗</span>
+        <span className="cat-open mono">{cat.subcategories.length} 个小类 · {startingPrice ? `轻量项 ¥${startingPrice} 起` : "预算面议"} ↗</span>
       </span>
       <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
     </button>
@@ -185,15 +202,20 @@ function starBurst(x: number, y: number, host: HTMLElement) {
   setTimeout(() => layer.remove(), 1300);
 }
 
-function CategoryDetail({ cat, index, close }: { cat: Category; index: number; close: () => void }) {
-  const [subIndex, setSubIndex] = useState(0);
+function CategoryDetail({ cat, index, initialSubcategory, close }: {
+  cat: Category; index: number; initialSubcategory?: string; close: () => void;
+}) {
+  const [subIndex, setSubIndex] = useState(() => {
+    const initial = cat.subcategories.findIndex(item => item.name === initialSubcategory);
+    return initial < 0 ? 0 : initial;
+  });
   const { go } = useStudioScroll();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    go("categories");
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [close]);
+  }, [close, go]);
   const sub = cat.subcategories[subIndex];
   return <div className="category-detail" style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}>
     <div className="category-detail-bar">
@@ -208,12 +230,23 @@ function CategoryDetail({ cat, index, close }: { cat: Category; index: number; c
     <div className="cat-breadcrumb mono">大类 / {cat.title} / 小类 / {sub.name}</div>
     <div className="subcategory-tabs" role="tablist" aria-label={cat.title + "小类"}>
       {cat.subcategories.map((item, i) => <button key={item.name} role="tab" aria-selected={i === subIndex}
+        tabIndex={i === subIndex ? 0 : -1} id={"subcategory-tab-" + i} aria-controls={"subcategory-panel-" + i}
         className={i === subIndex ? "subcategory-tab subcategory-tab-active" : "subcategory-tab"}
-        onClick={() => setSubIndex(i)}>
+        onClick={() => setSubIndex(i)} onKeyDown={event => {
+          const next = event.key === "ArrowRight" ? (i + 1) % cat.subcategories.length
+            : event.key === "ArrowLeft" ? (i - 1 + cat.subcategories.length) % cat.subcategories.length
+              : event.key === "Home" ? 0 : event.key === "End" ? cat.subcategories.length - 1 : -1;
+          if (next >= 0) {
+            event.preventDefault();
+            setSubIndex(next);
+            document.getElementById("subcategory-tab-" + next)?.focus();
+          }
+        }}>
         <strong>{item.name}</strong><span>{item.desc}</span>
       </button>)}
     </div>
-    <div className="product-grid" key={sub.name}>
+    <div className="product-grid" key={sub.name} id={"subcategory-panel-" + subIndex}
+      role="tabpanel" aria-labelledby={"subcategory-tab-" + subIndex} tabIndex={0}>
       {sub.products.map((p, i) => <article className="product-card" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
         <div className="product-card-top"><span className="mono">{num(i)} / {sub.name}</span><span className="product-type mono">可选产品</span></div>
         <h2>{p.name}</h2><p>{p.desc}</p>
@@ -228,13 +261,29 @@ function CategoryDetail({ cat, index, close }: { cat: Category; index: number; c
   </div>;
 }
 
-function Categories() {
+function CategoriesBackdrop() {
+  return <div className="categories-backdrop" aria-hidden="true">
+    <img src={asset("/media/live.webp")} alt="" />
+  </div>;
+}
+
+function Categories({ selection, onSelectCategory, onCloseCategory }: {
+  selection: { categoryId: string; subcategoryName?: string } | null;
+  onSelectCategory: (categoryId: string, subcategoryName?: string) => void;
+  onCloseCategory: () => void;
+}) {
   const [index, setIndex] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const pageSize = 5;
   const pageCount = Math.ceil(site.categories.length / pageSize);
   const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
   const gridRef = useRef<HTMLDivElement>(null);
+  const selectedCategory = selection ? site.categories.find(cat => cat.id === selection.categoryId) : undefined;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasCategoryOpen = useRef(false);
+  useEffect(() => {
+    if (!selectedCategory && wasCategoryOpen.current) requestAnimationFrame(() => headingRef.current?.focus());
+    wasCategoryOpen.current = !!selectedCategory;
+  }, [selectedCategory]);
   // flip all cards with a page-turn: rotate + star dissolve
   const flipAll = useCallback((dir: 1 | -1) => {
     const grid = gridRef.current;
@@ -259,51 +308,51 @@ function Categories() {
         scale: 1.6, opacity: 0, duration: .9, delay: Math.random() * .4, ease: "power2.out", onComplete: () => s.remove(),
       });
     }
-  }, []);
-  // auto-advance carousel
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    const t = setInterval(() => flipAll(1), 6000);
-    return () => clearInterval(t);
-  }, [flipAll]);
+  }, [pageCount]);
   if (selectedCategory) {
     const selectedIndex = site.categories.findIndex(c => c.id === selectedCategory.id);
     return <section id="categories" className="categories category-detail-section sheet page-pad" aria-label={selectedCategory.title}>
-      <CategoryDetail cat={selectedCategory} index={selectedIndex} close={() => setSelectedCategory(null)} />
+      <CategoriesBackdrop />
+      <CategoryDetail key={selectedCategory.id + (selection?.subcategoryName || "")} cat={selectedCategory} index={selectedIndex}
+        initialSubcategory={selection?.subcategoryName} close={onCloseCategory} />
     </section>;
   }
   return <section id="categories" className="categories sheet page-pad" aria-label="服务分类">
+    <CategoriesBackdrop />
     <div className="cat-head">
       <SectionTag en="SERVICES & PRICING" cn="服务分类" />
-      <h2>25 个大类，分明标价</h2>
-      <p>共 5 页，每页 5 个大类。点开大类查看小类，再选择具体产品与价格。</p>
+      <h2 ref={headingRef} tabIndex={-1}>{site.categories.length} 个大类，分明标价</h2>
+      <p>共 {pageCount} 页，每页 {pageSize} 个大类。点开大类查看小类，再选择具体产品与价格。</p>
     </div>
     <div className="cat-carousel">
       <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
-      <div className="cat-grid" ref={gridRef}>
-        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} active={i === 0} open={() => setSelectedCategory(cat)} />)}
+      <div className="cat-grid" ref={gridRef} role="group" aria-label={`第 ${index + 1} 页服务分类`} aria-live="polite">
+        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i}
+          open={() => onSelectCategory(cat.id)} />)}
       </div>
       <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
     </div>
-    <div className="cat-dots" role="tablist" aria-label="服务分类进度">
-      {Array.from({ length: pageCount }, (_, i) => <button key={i} role="tab" aria-selected={i === index}
-        aria-label={"第 " + (i + 1) + " 页"} className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
+    <nav className="cat-dots" aria-label="服务分类页码">
+      {Array.from({ length: pageCount }, (_, i) => <button key={i}
+        aria-current={i === index ? "page" : undefined}
+        aria-label={`第 ${i + 1} 页，共 ${pageCount} 页`}
+        className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
         onClick={() => { if (i !== index) setIndex(i); }} />)}
-    </div>
+    </nav>
   </section>;
 }
 
 /* ============ 以下为原有区块 ============ */
 
-function Capabilities({ index }: { index: number }) {
-  const phrases = site.categories.map(c => c.tagline);
+function Capabilities({ index, openCategory }: { index: number; openCategory: (id: string) => void }) {
+  const categories = site.categories.slice(0, 5);
+  const phrases = categories.map(c => c.tagline);
   const images: Record<string, string> = { brand: "corn", visual: "books", film: "live", social: "beer", offline: "studio" };
   return <section id="capabilities" className="paper capabilities page-pad" aria-label="能力">
     <div className="split-layout">
       <SideIndex en="CAPABILITIES" cn="能力" index={index} phrase={phrases[index]} />
-      <div className="cap-list">{site.categories.map((item, i) =>
-        <article className="cap-row" key={item.id} data-cap={i} onPointerMove={e => {
+      <div className="cap-list">{categories.map((item, i) =>
+        <button className="cap-row" key={item.id} data-cap={i} onClick={() => openCategory(item.id)} onPointerMove={e => {
           if (e.pointerType !== "mouse") return;
           const rect = e.currentTarget.getBoundingClientRect();
           const preview = e.currentTarget.querySelector(".cap-preview");
@@ -314,7 +363,67 @@ function Capabilities({ index }: { index: number }) {
           <div><h2>{item.title}</h2><p>{item.tagline}</p></div>
           <span className="row-arrow" aria-hidden="true">↗</span>
           <div className="cap-preview" aria-hidden="true"><img src={asset("/media/" + (images[item.id] || "corn") + ".webp")} alt="" /></div>
-        </article>)}</div>
+        </button>)}</div>
+    </div>
+  </section>;
+}
+
+function resolveFormatOffer(format: ContentFormat) {
+  const category = site.categories.find(item => item.id === format.categoryId);
+  const subcategory = category?.subcategories.find(item => item.name === format.subcategory);
+  const product = subcategory?.products.find(item => item.name === format.product);
+  if (!category || !subcategory || !product) {
+    throw new Error(`Missing service product for content format "${format.id}".`);
+  }
+  return { category, subcategory, product };
+}
+
+function ContentFormats({ onChoose }: { onChoose: (format: ContentFormat) => void }) {
+  const [selectedId, setSelectedId] = useState<ContentFormat["id"]>("slogan");
+  const offers = site.formats.map(format => ({ format, ...resolveFormatOffer(format) }));
+  const active = offers.find(offer => offer.format.id === selectedId)!;
+  const { format, category, subcategory, product } = active;
+  return <section id="formats" className="formats paper page-pad" aria-labelledby="formats-title">
+    <div className="formats-heading">
+      <SectionTag en="WORDS / STILLS / MOTION / DECKS" cn="广告内容的四种形态" />
+      <h2 id="formats-title">同一个想法，<br />四种出场方式。</h2>
+      <p>选一种内容形式，直接查看相关服务、交付周期与起步价格。</p>
+    </div>
+    <div className="format-tabs" role="tablist" aria-label="广告内容形式">
+      {offers.map(({ format: item }, i) => <button key={item.id} id={"format-tab-" + item.id}
+        role="tab" aria-selected={item.id === selectedId} tabIndex={item.id === selectedId ? 0 : -1} aria-controls="format-panel"
+        className={item.id === selectedId ? "format-tab format-tab-active" : "format-tab"}
+        onClick={() => setSelectedId(item.id)} onKeyDown={event => {
+          const next = event.key === "ArrowRight" ? (i + 1) % offers.length
+            : event.key === "ArrowLeft" ? (i - 1 + offers.length) % offers.length
+              : event.key === "Home" ? 0 : event.key === "End" ? offers.length - 1 : -1;
+          if (next >= 0) {
+            event.preventDefault();
+            const nextId = offers[next].format.id;
+            setSelectedId(nextId);
+            document.getElementById("format-tab-" + nextId)?.focus();
+          }
+        }}>
+        <span className="mono">{num(i)} / {item.en}</span><strong>{item.label}</strong><span aria-hidden="true">↗</span>
+      </button>)}
+    </div>
+    <div id="format-panel" className="format-panel" role="tabpanel" aria-labelledby={"format-tab-" + format.id} tabIndex={0}>
+      <div className={"format-visual format-visual-" + format.id}>
+        <img src={asset("/media/" + format.image + ".webp")} alt={format.alt} />
+        <span className="format-figure mono">PIANPANG / {format.en}</span>
+        <span className="format-sticker">{format.label}<i>↗</i></span>
+        <span className="format-index mono">FORM / {num(offers.findIndex(offer => offer.format.id === format.id))}</span>
+      </div>
+      <div className="format-offer">
+        <span className="mono">{category.title} / {subcategory.name}</span>
+        <h3>{format.title}</h3>
+        <p>{format.note}</p>
+        <div className="format-product">
+          <div><strong>{product.name}</strong><span>{product.desc}</span></div>
+          <div className="format-price"><strong>{product.price}</strong><span className="mono">{product.cycle}</span></div>
+        </div>
+        <button className="format-cta" onClick={() => onChoose(format)}>查看这项服务的完整报价 <span>↗</span></button>
+      </div>
     </div>
   </section>;
 }
@@ -351,15 +460,47 @@ function WorkVisual({ work, index, transitionName }: { work: Work; index: number
     <img src={asset("/media/" + work.image + ".webp")} alt={work.alt} />
     <div className="visual-label mono"><span>PIANPANG / CASE STUDY</span><span>{num(index)}</span></div>
     <div className="visual-title">{work.name}</div>
+    {work.film && <span className="work-film-badge mono"><span aria-hidden="true">▶</span> WATCH FILM · 00:15</span>}
     <div className="visual-cross" aria-hidden="true">+</div>
   </div>;
 }
 
 function Works({ open, openAll, selected }: { open: (i: number) => void; openAll: () => void; selected: number | "all" | null }) {
+  const track = useRef<HTMLDivElement>(null);
+  const move = useCallback((direction: -1 | 1) => {
+    const node = track.current;
+    if (!node) return;
+    const cards = Array.from(node.querySelectorAll<HTMLElement>(".work-card, .all-card"));
+    if (!cards.length) return;
+    const section = node.closest<HTMLElement>(".works");
+    const desktopMotion = section?.closest(".studio-site")?.classList.contains("desktop-motion");
+    if (desktopMotion && section) {
+      const distance = Math.max(0, node.scrollWidth - window.innerWidth);
+      const start = section.getBoundingClientRect().top + window.scrollY;
+      const progress = distance ? Math.max(0, Math.min(1, (window.scrollY - start) / distance)) : 0;
+      const current = Math.round(progress * (cards.length - 1));
+      const next = Math.max(0, Math.min(cards.length - 1, current + direction));
+      window.scrollTo({ top: start + distance * next / (cards.length - 1), behavior: "smooth" });
+      return;
+    }
+    const bounds = node.getBoundingClientRect();
+    const center = bounds.left + bounds.width / 2;
+    const current = cards.reduce((best, card, index) =>
+      Math.abs(card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2 - center) <
+        Math.abs(cards[best].getBoundingClientRect().left + cards[best].getBoundingClientRect().width / 2 - center) ? index : best, 0);
+    const next = Math.max(0, Math.min(cards.length - 1, current + direction));
+    node.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
+  }, []);
   return <section id="works" className="works paper" aria-label="精选案例">
     <div className="works-stage">
-      <div className="works-head page-pad"><SectionTag en="SELECTED WORK" cn="示例案例" /><span className="mono">01 — 04</span></div>
-      <div className="works-track">
+      <div className="works-head page-pad"><SectionTag en="SELECTED WORK" cn="示例案例" />
+        <div className="works-controls" role="group" aria-label="翻阅案例">
+          <span className="mono">01 — 04</span>
+          <button type="button" aria-label="上一个案例" onClick={() => move(-1)}>←</button>
+          <button type="button" aria-label="下一个案例" onClick={() => move(1)}>→</button>
+        </div>
+      </div>
+      <div className="works-track" ref={track}>
         {site.works.map((work, i) => <button className="work-card" key={work.name} onClick={() => open(i)}>
           <WorkVisual work={work} index={i} transitionName={selected === i ? undefined : "case-visual-" + i} />
           <div className="work-info"><span className="mono">{num(i)}</span><div><h2>{work.name}</h2><p>{work.title}</p></div><b>↗</b></div>
@@ -368,6 +509,61 @@ function Works({ open, openAll, selected }: { open: (i: number) => void; openAll
         <button className="all-card" onClick={openAll}><span className="mono">ALL WORKS / 04</span><strong>查看全部<br />作品 ↗</strong></button>
       </div>
       <div className="works-progress"><i /></div>
+    </div>
+  </section>;
+}
+
+function IdeaNotes({ openCategory }: { openCategory: (id: string, subcategory?: string) => void }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const work = site.works[activeIndex];
+  return <section id="ideas" className="idea-notes paper page-pad" aria-labelledby="ideas-title">
+    <div className="ideas-heading">
+      <SectionTag en="IDEA NOTES / CONCEPT EXERCISES" cn="创意拆解" />
+      <div className="ideas-title-row">
+        <h2 id="ideas-title">一个好创意，<br />不止一种交付。</h2>
+        <p>从一个真实的传播问题出发，看看同一个想法怎样长成图、字、视频和现场。以下为概念推演，不是客户战绩或效果承诺。</p>
+      </div>
+    </div>
+    <div className="idea-layout">
+      <div className="idea-tabs" role="tablist" aria-label="创意拆解案例">
+        {site.works.map((item, i) => <button key={item.name} id={"idea-tab-" + i} role="tab"
+          aria-selected={i === activeIndex} tabIndex={i === activeIndex ? 0 : -1}
+          aria-controls="idea-panel" onClick={() => setActiveIndex(i)} onKeyDown={event => {
+            const next = event.key === "ArrowDown" ? (i + 1) % site.works.length
+              : event.key === "ArrowUp" ? (i - 1 + site.works.length) % site.works.length
+                : event.key === "Home" ? 0 : event.key === "End" ? site.works.length - 1 : -1;
+            if (next >= 0) {
+              event.preventDefault();
+              setActiveIndex(next);
+              document.getElementById("idea-tab-" + next)?.focus();
+            }
+          }}>
+          <span className="mono">{num(i)} / CONCEPT</span><strong>{item.name}</strong><span>{item.title}</span>
+        </button>)}
+      </div>
+      <article id="idea-panel" className="idea-panel" role="tabpanel" aria-labelledby={"idea-tab-" + activeIndex} tabIndex={0}>
+        <div className={"idea-art idea-art-" + activeIndex}>
+          <img src={asset("/media/" + work.image + ".webp")} alt={work.alt} />
+          <span className="idea-art-label mono">PIANPANG / IDEA STUDY</span>
+          <span className="idea-art-mark">{num(activeIndex)}</span>
+        </div>
+        <div className="idea-copy">
+          <span className="idea-disclaimer mono">CONCEPT EXERCISE / 概念演绎</span>
+          <div className="idea-copy-block">
+            <span className="mono">01 / THE QUESTION</span><h3>{work.challenge}</h3>
+          </div>
+          <div className="idea-copy-block">
+            <span className="mono">02 / THE IDEA</span><p>{work.idea}</p>
+          </div>
+          <div className="idea-deliverables">
+            <span className="mono">03 / A POSSIBLE TOOLKIT</span>
+            <div>{work.deliverables.map((item, i) => <span key={item}><i>{num(i)}</i>{item}</span>)}</div>
+          </div>
+          <button className="idea-cta" onClick={() => openCategory(work.categoryId, work.subcategory)}>
+            查看相关服务与起步价 <span>↗</span>
+          </button>
+        </div>
+      </article>
     </div>
   </section>;
 }
@@ -399,6 +595,21 @@ function Process({ index }: { index: number }) {
         <h2>{step.title}</h2><p>{step.text}</p><p className="process-detail">{step.detail}</p>
         <span className="process-link mono">咨询这个流程 ↗</span>
       </button>)}</div>
+    </div>
+  </section>;
+}
+
+function FAQ() {
+  return <section className="faq paper page-pad" aria-labelledby="faq-title">
+    <div className="faq-heading">
+      <SectionTag en="GOOD QUESTIONS, CLEAR ANSWERS" cn="合作须知" />
+      <h2 id="faq-title">先把重要的事<br />说清楚。</h2>
+    </div>
+    <div className="faq-list">
+      {site.faq.map((item, i) => <details className="faq-item" key={item.question} open={i === 0}>
+        <summary><span className="mono">{num(i)}</span><strong>{item.question}</strong><i aria-hidden="true">+</i></summary>
+        <p>{item.answer}</p>
+      </details>)}
     </div>
   </section>;
 }
@@ -458,12 +669,24 @@ function InquiryForm() {
   </form>;
 }
 
-function Footer() {
+function Footer({ openCase }: { openCase: (index: number) => void }) {
   const { go } = useStudioScroll();
   return <footer id="contact" className="footer ink page-pad">
     <SectionTag en="NEXT PROJECT" cn="下一个项目" />
     <a className="footer-cta" href="#inquiry" onClick={e => { e.preventDefault(); go("inquiry"); }}>聊聊你的品牌 <span>↗</span></a>
     <div id="inquiry"><InquiryForm /></div>
+    <div className="footer-works">
+      <div className="footer-works-heading"><span className="mono">SELECTED / CONCEPT CASES</span><span className="mono">EXAMPLES — 03</span></div>
+      <div className="footer-work-grid">
+        {site.works.slice(0, 3).map((work, i) => <button className="footer-work-card" key={work.name}
+          aria-label={`打开示例案例：${work.name}`} onClick={() => openCase(i)}>
+          <img src={asset("/media/" + work.image + ".webp")} alt="" />
+          <span className="footer-work-index mono">{num(i)} / 示例</span>
+          <strong>{work.name}</strong><span className="footer-work-arrow" aria-hidden="true">↗</span>
+        </button>)}
+      </div>
+      <p className="footer-work-note">案例为概念演绎示例；正式合作案例将持续更新。</p>
+    </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
       <div className="footer-nav">{site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
@@ -586,9 +809,12 @@ function Cursor({ root }: { root: React.RefObject<HTMLDivElement | null> }) {
   return <div ref={cursor} className="cursor" aria-hidden="true"><i /><span>VIEW</span></div>;
 }
 
-function CaseDialog({ index, close }: { index: number; close: () => void }) {
+function CaseDialog({ index, close, navigate }: { index: number; close: () => void; navigate: (index: number) => void }) {
   const work = site.works[index];
   const dialog = useRef<HTMLDivElement>(null);
+  const filmVideo = useRef<HTMLVideoElement>(null);
+  const [filmMessage, setFilmMessage] = useState("");
+  const pictureInPictureSupported = typeof document !== "undefined" && document.pictureInPictureEnabled;
   const { go } = useStudioScroll();
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -597,7 +823,7 @@ function CaseDialog({ index, close }: { index: number; close: () => void }) {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       if (e.key !== "Tab" || !box) return;
-      const focusable = Array.from(box.querySelectorAll<HTMLElement>("button,a[href]"));
+      const focusable = Array.from(box.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],video[controls]"));
       if (!focusable.length) return;
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -606,12 +832,48 @@ function CaseDialog({ index, close }: { index: number; close: () => void }) {
     window.addEventListener("keydown", key);
     return () => { window.removeEventListener("keydown", key); previous?.focus({ preventScroll: true }); };
   }, [close]);
+  const togglePictureInPicture = async () => {
+    const video = filmVideo.current;
+    if (!video || !document.pictureInPictureEnabled) return;
+    try {
+      if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+      setFilmMessage("");
+    } catch (error) {
+      console.error("Could not open the case film in picture-in-picture mode.", error);
+      setFilmMessage("画中画暂不可用，可直接使用视频控件播放。");
+    }
+  };
   return <div className="dialog-backdrop">
     <div className="case-dialog paper" role="dialog" aria-modal="true" aria-labelledby="case-title" ref={dialog}>
-      <div className="dialog-bar"><span className="mono">CASE STUDY / {num(index)}</span><button onClick={close} aria-label="关闭案例">关闭 ×</button></div>
-      <WorkVisual work={work} index={index} transitionName={"case-visual-" + index} />
-      <div className="dialog-copy"><span className="mono">PROJECT / 示例案例</span><h2 id="case-title">{work.name}</h2><p>{work.title}</p>
-        <div className="work-tags mono">{work.tags.join(" / ")}</div>
+      <div className="dialog-bar">
+        <span className="mono">CASE STUDY / {num(index)}</span>
+        <div className="case-dialog-controls">
+          <button onClick={() => navigate((index - 1 + site.works.length) % site.works.length)} aria-label="上一个案例">←</button>
+          <button onClick={() => navigate((index + 1) % site.works.length)} aria-label="下一个案例">→</button>
+          <button onClick={close} aria-label="关闭案例">关闭 ×</button>
+        </div>
+      </div>
+      {work.film ? <div className="documentary-player">
+        <video ref={filmVideo} controls autoPlay playsInline preload="metadata" poster={asset("/media/" + work.film.poster + ".webp")}
+          src={asset("/media/" + work.film.source)} aria-label={`${work.name}纪录片风格概念短片`}
+          onPlay={() => setFilmMessage("")} onError={() => setFilmMessage("视频暂时无法播放，请检查网络或稍后重试。")} />
+        <span className="documentary-label mono">FIELD NOTES / CONCEPT FILM · 00:{String(work.film.duration).padStart(2, "0")}</span>
+        <button className="picture-in-picture-button mono" type="button" disabled={!pictureInPictureSupported}
+          onClick={togglePictureInPicture} aria-label="在画中画窗口播放">画中画 ↗</button>
+        <p className="documentary-status" role="status" aria-live="polite">
+          {filmMessage || (pictureInPictureSupported ? "纪录片式概念演绎 · 可切换画中画" : "此浏览器暂不支持画中画")}
+        </p>
+      </div> : <WorkVisual work={work} index={index} transitionName={"case-visual-" + index} />}
+      <div className="dialog-copy"><span className="mono">CONCEPT / 创意推演</span><h2 id="case-title">{work.name}</h2><p>{work.title}</p>
+        <div className="case-dialog-story">
+          <div><span className="mono">THE QUESTION</span><p>{work.challenge}</p></div>
+          <div><span className="mono">THE IDEA</span><p>{work.idea}</p></div>
+        </div>
+        <div className="case-dialog-deliverables"><span className="mono">POSSIBLE DELIVERABLES</span>
+          <ul>{work.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+        <p className="case-disclaimer">概念演绎示例，不代表已完成的客户项目或实际经营成果。</p>
         <a href="#contact" onClick={e => { e.preventDefault(); close(); requestAnimationFrame(() => go("contact")); }}>聊聊你的项目 ↗</a>
       </div>
     </div>
@@ -645,6 +907,7 @@ function PageContent() {
   const root = useRef<HTMLDivElement>(null);
   const [cap, setCap] = useState(0), [step, setStep] = useState(0);
   const [menu, setMenu] = useState(false), [selected, setSelected] = useState<number | "all" | null>(null);
+  const [categorySelection, setCategorySelection] = useState<{ categoryId: string; subcategoryName?: string } | null>(null);
   const { setPaused } = useStudioScroll();
   useMotion(root, setCap, setStep);
   useEffect(() => { setPaused(menu || selected !== null); return () => setPaused(false); }, [menu, selected, setPaused]);
@@ -660,14 +923,24 @@ function PageContent() {
     } else setSelected(value);
   }, []);
   const close = useCallback(() => transition(null), [transition]);
+  const openCategory = useCallback((categoryId: string, subcategoryName?: string) => {
+    setCategorySelection({ categoryId, subcategoryName });
+  }, []);
+  const closeCategory = useCallback(() => setCategorySelection(null), []);
   return <div ref={root} className="studio-site">
     <Nav menu={menu} setMenu={setMenu} />
     <main>
-      <Hero /><Categories /><Capabilities index={cap} /><Showreel /><Works open={transition} openAll={() => transition("all")} selected={selected} />
-      <Statement /><Process index={step} /><Clients />
+      <Hero />
+      <Categories selection={categorySelection} onSelectCategory={openCategory} onCloseCategory={closeCategory} />
+      <Capabilities index={cap} openCategory={openCategory} />
+      <Showreel />
+      <ContentFormats onChoose={format => openCategory(format.categoryId, format.subcategory)} />
+      <Works open={transition} openAll={() => transition("all")} selected={selected} />
+      <IdeaNotes openCategory={openCategory} />
+      <Statement /><Process index={step} /><FAQ /><Clients />
     </main>
-    <Footer />
-    {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog index={selected} close={close} />}
+    <Footer openCase={i => transition(i)} />
+    {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <Cursor root={root} />
   </div>;
 }
