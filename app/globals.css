@@ -367,6 +367,37 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-
 .cat-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
 .cat-dialog-foot .mono { opacity: .6; }
 .cat-dialog-foot a { font-weight: 800; border-bottom: 2px solid var(--cat-color); padding-bottom: 2px; }
+.category-detail-section { min-height: 100svh; padding-top: clamp(90px, 8vw, 120px); }
+.category-detail { max-width: 1180px; margin: 0 auto; color: var(--paper); }
+.category-detail-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(24px, 4vw, 48px); }
+.category-back { border: 1px solid rgba(242,239,232,.35); border-radius: 99px; background: transparent; color: var(--paper); }
+.category-detail-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(16px, 3vw, 32px); margin-bottom: 24px; }
+.category-detail-glyph { display: grid; place-items: center; width: clamp(84px, 12vw, 150px); aspect-ratio: 1; border-radius: 24px; background: var(--cat-grad); font-size: clamp(44px, 7vw, 82px); font-weight: 900; }
+.category-detail-hero h1 { margin: 8px 0 4px; font-size: clamp(42px, 8vw, 96px); line-height: .92; letter-spacing: -.07em; }
+.category-detail-hero p { margin: 0; color: rgba(242,239,232,.72); font-size: clamp(16px, 2vw, 24px); }
+.category-detail .cat-dialog-ad { min-height: 118px; margin: 24px 0; border: 1px solid rgba(242,239,232,.18); }
+.category-detail .cat-breadcrumb { color: rgba(242,239,232,.58); }
+.category-detail .subcategory-tab { background: rgba(242,239,232,.06); border-color: rgba(242,239,232,.22); color: var(--paper); }
+.category-detail .subcategory-tab-active { background: color-mix(in srgb, var(--cat-color) 24%, var(--ink)); border-color: var(--cat-color); }
+.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.product-card { min-height: 230px; padding: clamp(18px, 3vw, 30px); border: 1px solid rgba(242,239,232,.18); border-radius: 14px; background: rgba(242,239,232,.06); animation: price-in .55s cubic-bezier(.16,1,.3,1) both; }
+.product-card:hover { border-color: var(--cat-color); background: rgba(242,239,232,.1); }
+.product-card-top { display: flex; justify-content: space-between; gap: 10px; color: rgba(242,239,232,.58); }
+.product-type { color: var(--lime); }
+.product-card h2 { margin: 28px 0 8px; font-size: clamp(24px, 3vw, 42px); letter-spacing: -.05em; }
+.product-card p { max-width: 50ch; color: rgba(242,239,232,.68); }
+.product-price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(242,239,232,.18); }
+.product-price strong { color: var(--cat-color); font-size: clamp(22px, 3vw, 38px); letter-spacing: -.04em; }
+.product-card a { display: inline-block; margin-top: 18px; border-bottom: 1px solid var(--lime); color: var(--lime); }
+.category-detail .cat-dialog-foot { margin-top: 24px; color: rgba(242,239,232,.58); }
+.category-detail .cat-dialog-foot button { border: 1px solid var(--lime); border-radius: 99px; background: var(--lime); color: var(--ink); }
+.statement-work-link { justify-self: end; width: fit-content; margin-top: 28px; border: 1px solid rgba(242,239,232,.35); border-radius: 99px; background: transparent; color: var(--paper); }
+.statement-work-link span { color: var(--lime); }
+.process-row { width: 100%; border: 0; border-top: 1px solid rgba(10,10,11,.3); border-radius: 0; background: transparent; color: var(--ink); text-align: left; }
+.process-row:last-child { border-bottom: 1px solid rgba(10,10,11,.3); }
+.process-row:hover { background: rgba(30,56,255,.06); }
+.process-link { display: inline-block; margin-top: 22px; color: var(--blue); }
+.client-mark { border: 0; padding: 0; background: transparent; color: var(--ink); }
 
 @media (max-width: 899px) {
   .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -380,6 +411,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-
   .price-row { flex-direction: column; gap: 10px; }
   .price-meta { align-items: flex-start; text-align: left; flex-direction: row; align-items: baseline; }
   .cat-dialog-hero { flex-direction: column; align-items: flex-start; }
+  .category-detail-hero { grid-template-columns: 64px 1fr; }
+  .category-detail-glyph { width: 64px; border-radius: 16px; }
+  .category-detail-hero h1 { font-size: clamp(38px, 12vw, 58px); }
+  .category-detail .cat-dialog-ad { grid-template-columns: 1fr; }
+  .subcategory-tabs { grid-template-columns: 1fr; }
+  .subcategory-tab { min-height: 72px; }
+  .product-grid { grid-template-columns: 1fr; }
+  .product-card { min-height: 0; }
 }
 
 /* 替换原 .sheet 圆角逻辑：categories 自带圆角，capabilities 纸面改从下方开始 */

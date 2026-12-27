@@ -1,0 +1,14 @@
+{
+  "name": "偏旁广告 PIANPANG",
+  "short_name": "偏旁广告",
+  "description": "品牌全案、视觉识别、广告片、社媒增长与线下空间。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

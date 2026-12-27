@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
@@ -11,6 +11,13 @@ export const metadata: Metadata = {
     images: [{ url: base + "/og.png", width: 1200, height: 630 }],
   },
   icons: { icon: base + "/icon.svg" },
+  manifest: base + "/manifest.webmanifest",
+};
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: "#0a0a0b",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="zh-CN"><body>{children}</body></html>;

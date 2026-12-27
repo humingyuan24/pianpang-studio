@@ -120,24 +120,10 @@ function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: n
 
 /* ============ 服务分类：3D 旋转卡片 + 星点散开翻页 ============ */
 
-function CategoryCard({ cat, index, active, flip }: {
-  cat: Category; index: number; active: boolean; flip: (dir: 1 | -1) => void;
+function CategoryCard({ cat, index, active, open }: {
+  cat: Category; index: number; active: boolean; open: () => void;
 }) {
   const cardRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [open]);
-  // continuous idle rotation
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const spin = gsap.to(el, { rotateY: "+=360", duration: 14 + index * 2.5, ease: "none", repeat: -1 });
-    return () => { spin.kill(); gsap.set(el, { rotateY: 0 }); };
-  }, [index, open]);
   // hover tilt toward pointer
   const tilt = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -162,8 +148,7 @@ function CategoryCard({ cat, index, active, flip }: {
       className={"cat-card" + (active ? " cat-active" : "")}
       style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}
       onPointerMove={tilt} onPointerLeave={untilt} onPointerDown={burst}
-      onClick={() => setOpen(true)}
-      aria-haspopup="dialog"
+      onClick={open}
     >
       <span className="cat-face cat-front">
         <span className="cat-num mono">{num(index)}</span>
@@ -174,7 +159,6 @@ function CategoryCard({ cat, index, active, flip }: {
       </span>
       <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
     </button>
-    {open && <CategoryDialog cat={cat} index={index} close={() => setOpen(false)} />}
   </>;
 }
 
@@ -201,61 +185,52 @@ function starBurst(x: number, y: number, host: HTMLElement) {
   setTimeout(() => layer.remove(), 1300);
 }
 
-function CategoryDialog({ cat, index, close }: { cat: Category; index: number; close: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
+function CategoryDetail({ cat, index, close }: { cat: Category; index: number; close: () => void }) {
   const [subIndex, setSubIndex] = useState(0);
   const { go } = useStudioScroll();
   useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.querySelector("button")?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key !== "Tab" || !box.current) return;
-      const els = Array.from(box.current.querySelectorAll<HTMLElement>("button,a[href]"));
-      if (!els.length) return;
-      if (e.shiftKey && document.activeElement === els[0]) { e.preventDefault(); els.at(-1)?.focus(); }
-      else if (!e.shiftKey && document.activeElement === els.at(-1)) { e.preventDefault(); els[0]?.focus(); }
-    };
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", key);
-    return () => { window.removeEventListener("keydown", key); prev?.focus({ preventScroll: true }); };
+    return () => window.removeEventListener("keydown", key);
   }, [close]);
-  return <div className="dialog-backdrop">
-    <div className="case-dialog cat-dialog" role="dialog" aria-modal="true" aria-labelledby={"cat-dialog-title-" + index} ref={box}
-      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}>
-      <div className="dialog-bar"><span className="mono">SERVICE / {num(index)}</span><button onClick={close} aria-label="关闭服务分类">关闭 ×</button></div>
-      <div className="cat-dialog-hero" aria-hidden="true">
-        <span className="cat-dialog-glyph">{cat.title.slice(0, 1)}</span>
-        <h2 id={"cat-dialog-title-" + index}>{cat.title}</h2>
-        <p className="mono">{cat.en} — {cat.tagline}</p>
-      </div>
-      <div className="cat-dialog-ad">
-        <strong>{cat.tagline}</strong>
-        <span className="mono">PIANPANG / AD CAMPAIGN</span>
-      </div>
-      <div className="cat-breadcrumb mono">大类 / {cat.title} / 小类 / {cat.subcategories[subIndex].name}</div>
-      <div className="subcategory-tabs" role="tablist" aria-label={cat.title + "小类"}>
-        {cat.subcategories.map((sub, i) => <button key={sub.name} role="tab" aria-selected={i === subIndex}
-          className={i === subIndex ? "subcategory-tab subcategory-tab-active" : "subcategory-tab"}
-          onClick={() => setSubIndex(i)}>
-          <strong>{sub.name}</strong><span>{sub.desc}</span>
-        </button>)}
-      </div>
-      <div className="price-list" key={cat.subcategories[subIndex].name}>
-        {cat.subcategories[subIndex].products.map((p, i) => <div className="price-row" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
-          <div className="price-main"><h3>{p.name}</h3><p>{p.desc}</p></div>
-          <div className="price-meta"><strong>{p.price}</strong><span className="mono">{p.cycle}</span></div>
-        </div>)}
-      </div>
-      <div className="cat-dialog-foot">
-        <span className="mono">价格均为起步参考，按项目复杂度最终报价。</span>
-        <a href="#contact" onClick={e => { e.preventDefault(); close(); requestAnimationFrame(() => go("contact")); }}>咨询这个分类 ↗</a>
-      </div>
+  const sub = cat.subcategories[subIndex];
+  return <div className="category-detail" style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}>
+    <div className="category-detail-bar">
+      <button className="category-back" onClick={close} aria-label="返回服务分类页">← 返回分类</button>
+      <span className="mono">SERVICE / {num(index)}</span>
+    </div>
+    <div className="category-detail-hero">
+      <span className="category-detail-glyph">{cat.title.slice(0, 1)}</span>
+      <div><span className="mono">{cat.en}</span><h1>{cat.title}</h1><p>{cat.tagline}</p></div>
+    </div>
+    <div className="cat-dialog-ad"><strong>{cat.tagline}</strong><span className="mono">PIANPANG / AD CAMPAIGN</span></div>
+    <div className="cat-breadcrumb mono">大类 / {cat.title} / 小类 / {sub.name}</div>
+    <div className="subcategory-tabs" role="tablist" aria-label={cat.title + "小类"}>
+      {cat.subcategories.map((item, i) => <button key={item.name} role="tab" aria-selected={i === subIndex}
+        className={i === subIndex ? "subcategory-tab subcategory-tab-active" : "subcategory-tab"}
+        onClick={() => setSubIndex(i)}>
+        <strong>{item.name}</strong><span>{item.desc}</span>
+      </button>)}
+    </div>
+    <div className="product-grid" key={sub.name}>
+      {sub.products.map((p, i) => <article className="product-card" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
+        <div className="product-card-top"><span className="mono">{num(i)} / {sub.name}</span><span className="product-type mono">可选产品</span></div>
+        <h2>{p.name}</h2><p>{p.desc}</p>
+        <div className="product-price"><strong>{p.price}</strong><span className="mono">{p.cycle}</span></div>
+        <a href="#contact" onClick={e => { e.preventDefault(); close(); requestAnimationFrame(() => go("contact")); }}>咨询此产品 ↗</a>
+      </article>)}
+    </div>
+    <div className="cat-dialog-foot">
+      <span className="mono">价格均为起步参考，按项目复杂度最终报价。</span>
+      <button onClick={() => go("contact")}>咨询整个分类 ↗</button>
     </div>
   </div>;
 }
 
 function Categories() {
   const [index, setIndex] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const pageSize = 5;
   const pageCount = Math.ceil(site.categories.length / pageSize);
   const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
@@ -292,6 +267,12 @@ function Categories() {
     const t = setInterval(() => flipAll(1), 6000);
     return () => clearInterval(t);
   }, [flipAll]);
+  if (selectedCategory) {
+    const selectedIndex = site.categories.findIndex(c => c.id === selectedCategory.id);
+    return <section id="categories" className="categories category-detail-section sheet page-pad" aria-label={selectedCategory.title}>
+      <CategoryDetail cat={selectedCategory} index={selectedIndex} close={() => setSelectedCategory(null)} />
+    </section>;
+  }
   return <section id="categories" className="categories sheet page-pad" aria-label="服务分类">
     <div className="cat-head">
       <SectionTag en="SERVICES & PRICING" cn="服务分类" />
@@ -301,7 +282,7 @@ function Categories() {
     <div className="cat-carousel">
       <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
       <div className="cat-grid" ref={gridRef}>
-        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} active={i === 0} flip={flipAll} />)}
+        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} active={i === 0} open={() => setSelectedCategory(cat)} />)}
       </div>
       <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
     </div>
@@ -392,6 +373,7 @@ function Works({ open, openAll, selected }: { open: (i: number) => void; openAll
 }
 
 function Statement() {
+  const { go } = useStudioScroll();
   return <section id="statement" className="statement ink" aria-label="工作室态度">
     <div className="statement-stage page-pad">
       <SectionTag en="OUR STATEMENT" cn="态度" />
@@ -402,28 +384,32 @@ function Statement() {
       </div>
       <div className="stats">{[["12", "年"], ["200+", "合作品牌"], ["36", "行业奖项"]].map(([n, label]) =>
         <div key={label}><strong data-count={n}>{n}</strong><span>{label} <small>· 示例</small></span></div>)}</div>
+      <button className="statement-work-link" onClick={() => go("works")}>查看作品成果 <span>↗</span></button>
     </div>
   </section>;
 }
 
 function Process({ index }: { index: number }) {
+  const { go } = useStudioScroll();
   return <section id="process" className="process paper page-pad" aria-label="工作流程">
     <div className="split-layout">
       <SideIndex en="PROCESS" cn="流程" index={index} phrase={site.process[index].title} />
-      <div>{site.process.map((step, i) => <article className="process-row" data-process={i} key={step.title}>
+      <div>{site.process.map((step, i) => <button className="process-row" data-process={i} key={step.title} onClick={() => go("contact")}>
         <span className="mono row-number">{num(i)} / 05</span>
         <h2>{step.title}</h2><p>{step.text}</p><p className="process-detail">{step.detail}</p>
-      </article>)}</div>
+        <span className="process-link mono">咨询这个流程 ↗</span>
+      </button>)}</div>
     </div>
   </section>;
 }
 
 function Clients() {
+  const { go } = useStudioScroll();
   return <section className="clients page-pad" aria-label="合作客户示例">
     <SectionTag en="IN GOOD COMPANY" cn="合作伙伴示例" />
     {[0, 1].map(row => <div className={"marquee marquee-" + row} key={row}>
       <div className="marquee-track">{[0, 1].flatMap(copy => site.clients.slice(row * 5, row * 5 + 5).map((c, i) =>
-        <span key={copy + c} className={"client-mark client-mark-" + ((i + row) % 5)}>{c}</span>))}</div>
+        <button key={copy + c} className={"client-mark client-mark-" + ((i + row) % 5)} onClick={() => go("works")}>{c}</button>))}</div>
     </div>)}
     <blockquote>“偏旁把我们十年的老品牌，翻译成了年轻人愿意拍照的样子。”</blockquote>
     <p className="mono quote-credit">北纬47° 品牌负责人 · 示例</p>
