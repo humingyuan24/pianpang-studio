@@ -1,4 +1,7 @@
-# 偏旁广告 PIANPANG\n\n在线访问：https://humingyuan24.github.io/pianpang-studio/\n
+# 偏旁广告 PIANPANG
+
+在线访问：https://humingyuan24.github.io/pianpang-studio/
+
 独立广告设计工作室宣传站。采用 Next.js、TypeScript、Tailwind CSS、GSAP ScrollTrigger 和 Lenis。桌面端使用滚动叙事，移动端和减少动态效果的系统设置使用原生滚动。
 
 ## 本地启动
