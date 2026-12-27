@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { flushSync } from "react-dom";
@@ -132,40 +133,24 @@ function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: n
 
 /* ============ 服务分类：3D 旋转卡片 + 星点散开翻页 ============ */
 
-function CategoryCard({ cat, index, open }: {
-  cat: Category; index: number; open: () => void;
+function CategoryCard({ cat, index }: {
+  cat: Category; index: number;
 }) {
-  const cardRef = useRef<HTMLButtonElement>(null);
   const prices = cat.subcategories.flatMap(sub => sub.products)
     .map(product => Number(product.price.match(/[\d,]+/)?.[0].replace(/,/g, "")))
     .filter(Number.isFinite);
   const startingPrice = prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
-  // hover tilt toward pointer
-  const tilt = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const el = cardRef.current!;
-    const r = el.getBoundingClientRect();
-    const rx = ((e.clientY - r.top) / r.height - .5) * -14;
-    const ry = ((e.clientX - r.left) / r.width - .5) * 18;
-    gsap.to(el, { rotateX: rx, rotateY: ry, duration: .4, ease: "power3.out", overwrite: "auto" });
-  };
-  const untilt = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    gsap.to(cardRef.current, { rotateX: 0, duration: .6, ease: "power3.out", overwrite: "auto" });
-  };
-  const burst = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    starBurst(e.clientX - rect.left, e.clientY - rect.top, e.currentTarget as HTMLElement);
-  };
   return <>
-    <button
-      ref={cardRef}
+    <Link
+      href={"/services/" + cat.id}
       className={"cat-card cat-card-style-" + (index % 5)}
       aria-label={`查看${cat.title}服务，${startingPrice ? `轻量项起步价 ¥${startingPrice}` : "价格按项目确认"}`}
       style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient, "--cat-glyph": `"${cat.title.slice(0, 1)}"` } as React.CSSProperties}
-      onPointerMove={tilt} onPointerLeave={untilt} onPointerDown={burst}
-      onClick={open}
+      onPointerDown={event => {
+        if (event.pointerType !== "mouse") return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        starBurst(event.clientX - rect.left, event.clientY - rect.top, event.currentTarget);
+      }}
     >
       <span className="cat-face cat-front">
         <span className="cat-num mono">{num(index)}</span>
@@ -175,7 +160,7 @@ function CategoryCard({ cat, index, open }: {
         <span className="cat-open mono">{cat.subcategories.length} 个小类 · {startingPrice ? `轻量项 ¥${startingPrice} 起` : "预算面议"} ↗</span>
       </span>
       <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
-    </button>
+    </Link>
   </>;
 }
 
@@ -327,8 +312,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
     <div className="cat-carousel">
       <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
       <div className="cat-grid" ref={gridRef} role="group" aria-label={`第 ${index + 1} 页服务分类`} aria-live="polite">
-        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i}
-          open={() => onSelectCategory(cat.id)} />)}
+        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} />)}
       </div>
       <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
     </div>

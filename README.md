@@ -2,7 +2,7 @@
 
 在线访问：https://humingyuan24.github.io/pianpang-studio/
 
-独立广告设计工作室宣传站。采用 Next.js、TypeScript、Tailwind CSS、GSAP ScrollTrigger 和 Lenis。桌面端使用滚动叙事，移动端和减少动态效果的系统设置使用原生滚动。服务报价按 5 页、每页 5 类浏览；标语、图片、视频与 PPT 入口会跳转到对应类目和报价。
+独立广告设计工作室宣传站。采用 Next.js、TypeScript、Tailwind CSS、GSAP ScrollTrigger 和 Lenis。桌面端使用滚动叙事，移动端和减少动态效果的系统设置使用原生滚动。服务报价按 5 页、每页 5 类浏览；点击大类卡片进入独立的产品与价格选择页，可切换小类、选中产品并发起对应咨询。标语、图片、视频与 PPT 入口也会跳转到相关类目和报价。
 
 ## 本地启动
 
