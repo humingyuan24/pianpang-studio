@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { flushSync } from "react-dom";
 import { asset, site } from "@/content/site";
+import type { Category } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -99,9 +100,9 @@ function Hero() {
           <HeroArt />
         </div>
         <div className="hero-foot">
-          <div className="hero-services">品牌策略 <b>·</b> 视觉识别 <b>·</b> 广告片 <b>·</b> 社媒与投放 <b>·</b> 线下体验</div>
-          <a className="scroll-cue mono" href="#capabilities" onClick={e => {
-            e.preventDefault(); go("capabilities");
+          <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告片 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
+          <a className="scroll-cue mono" href="#categories" onClick={e => {
+            e.preventDefault(); go("categories");
           }}>SCROLL <span className="scroll-line"><i /></span></a>
         </div>
       </div>
@@ -117,13 +118,195 @@ function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: n
   </div>;
 }
 
+/* ============ 服务分类：3D 旋转卡片 + 星点散开翻页 ============ */
+
+function CategoryCard({ cat, index, active, flip }: {
+  cat: Category; index: number; active: boolean; flip: (dir: 1 | -1) => void;
+}) {
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open]);
+  // continuous idle rotation
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const spin = gsap.to(el, { rotateY: "+=360", duration: 14 + index * 2.5, ease: "none", repeat: -1 });
+    return () => { spin.kill(); gsap.set(el, { rotateY: 0 }); };
+  }, [index, open]);
+  // hover tilt toward pointer
+  const tilt = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const el = cardRef.current!;
+    const r = el.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / r.height - .5) * -14;
+    const ry = ((e.clientX - r.left) / r.width - .5) * 18;
+    gsap.to(el, { rotateX: rx, rotateY: ry, duration: .4, ease: "power3.out", overwrite: "auto" });
+  };
+  const untilt = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    gsap.to(cardRef.current, { rotateX: 0, duration: .6, ease: "power3.out", overwrite: "auto" });
+  };
+  const burst = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    starBurst(e.clientX - rect.left, e.clientY - rect.top, e.currentTarget as HTMLElement);
+  };
+  return <>
+    <button
+      ref={cardRef}
+      className={"cat-card" + (active ? " cat-active" : "")}
+      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}
+      onPointerMove={tilt} onPointerLeave={untilt} onPointerDown={burst}
+      onClick={() => setOpen(true)}
+      aria-haspopup="dialog"
+    >
+      <span className="cat-face cat-front">
+        <span className="cat-num mono">{num(index)}</span>
+        <span className="cat-title">{cat.title}</span>
+        <span className="cat-en mono">{cat.en}</span>
+        <span className="cat-tagline">{cat.tagline}</span>
+        <span className="cat-open mono">{cat.products.length} 项服务 · 点开选价格 ↗</span>
+      </span>
+      <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
+    </button>
+    {open && <CategoryDialog cat={cat} index={index} close={() => setOpen(false)} />}
+  </>;
+}
+
+/* star particle burst, appended to the card element then self-removed */
+function starBurst(x: number, y: number, host: HTMLElement) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("span");
+  layer.className = "star-burst";
+  const COLORS = ["#d8ff3e", "#7c8cff", "#ff4fa0", "#3ee6ff", "#ffc46e"];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("i");
+    const a = (Math.PI * 2 * i) / 14 + Math.random() * .5;
+    const d = 30 + Math.random() * 55;
+    s.style.left = x + "px"; s.style.top = y + "px";
+    s.style.background = COLORS[i % COLORS.length];
+    layer.appendChild(s);
+    gsap.fromTo(s, { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 }, {
+      x: Math.cos(a) * d, y: Math.sin(a) * d, scale: 0, opacity: 0,
+      rotate: 180 + Math.random() * 180, duration: .7 + Math.random() * .4,
+      ease: "power2.out", onComplete: () => s.remove(),
+    });
+  }
+  host.appendChild(layer);
+  setTimeout(() => layer.remove(), 1300);
+}
+
+function CategoryDialog({ cat, index, close }: { cat: Category; index: number; close: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const { go } = useStudioScroll();
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    box.current?.querySelector("button")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab" || !box.current) return;
+      const els = Array.from(box.current.querySelectorAll<HTMLElement>("button,a[href]"));
+      if (!els.length) return;
+      if (e.shiftKey && document.activeElement === els[0]) { e.preventDefault(); els.at(-1)?.focus(); }
+      else if (!e.shiftKey && document.activeElement === els.at(-1)) { e.preventDefault(); els[0]?.focus(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("keydown", key); prev?.focus({ preventScroll: true }); };
+  }, [close]);
+  return <div className="dialog-backdrop">
+    <div className="case-dialog cat-dialog" role="dialog" aria-modal="true" aria-labelledby={"cat-dialog-title-" + index} ref={box}
+      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}>
+      <div className="dialog-bar"><span className="mono">SERVICE / {num(index)}</span><button onClick={close} aria-label="关闭服务分类">关闭 ×</button></div>
+      <div className="cat-dialog-hero" aria-hidden="true">
+        <span className="cat-dialog-glyph">{cat.title.slice(0, 1)}</span>
+        <h2 id={"cat-dialog-title-" + index}>{cat.title}</h2>
+        <p className="mono">{cat.en} — {cat.tagline}</p>
+      </div>
+      <div className="price-list">
+        {cat.products.map((p, i) => <div className="price-row" key={p.name} style={{ animationDelay: (i * 90) + "ms" }}>
+          <div className="price-main"><h3>{p.name}</h3><p>{p.desc}</p></div>
+          <div className="price-meta"><strong>{p.price}</strong><span className="mono">{p.cycle}</span></div>
+        </div>)}
+      </div>
+      <div className="cat-dialog-foot">
+        <span className="mono">价格均为起步参考，按项目复杂度最终报价。</span>
+        <a href="#contact" onClick={e => { e.preventDefault(); close(); requestAnimationFrame(() => go("contact")); }}>咨询这个分类 ↗</a>
+      </div>
+    </div>
+  </div>;
+}
+
+function Categories() {
+  const [index, setIndex] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // flip all cards with a page-turn: rotate + star dissolve
+  const flipAll = useCallback((dir: 1 | -1) => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    setIndex(v => (v + dir + site.categories.length) % site.categories.length);
+    const cards = grid.querySelectorAll<HTMLElement>(".cat-card");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cards.forEach((card, i) => {
+      gsap.fromTo(card, { rotateY: dir * 90 * (i % 2 === 0 ? 1 : -1), opacity: .2 },
+        { rotateY: 0, opacity: 1, duration: .8, delay: i * .06, ease: "back.out(1.6)", overwrite: "auto" });
+    });
+    // star dissolve across the grid
+    const w = grid.clientWidth, h = grid.clientHeight;
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement("i");
+      s.className = "page-star";
+      s.style.left = Math.random() * w + "px";
+      s.style.top = Math.random() * h + "px";
+      s.style.background = ["#d8ff3e", "#7c8cff", "#ff4fa0", "#3ee6ff"][i % 4];
+      grid.appendChild(s);
+      gsap.fromTo(s, { scale: 0, opacity: 1 }, {
+        scale: 1.6, opacity: 0, duration: .9, delay: Math.random() * .4, ease: "power2.out", onComplete: () => s.remove(),
+      });
+    }
+  }, []);
+  // auto-advance carousel
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const t = setInterval(() => flipAll(1), 6000);
+    return () => clearInterval(t);
+  }, [flipAll]);
+  return <section id="categories" className="categories sheet page-pad" aria-label="服务分类">
+    <div className="cat-head">
+      <SectionTag en="SERVICES & PRICING" cn="服务分类" />
+      <h2>五大服务，明码标价</h2>
+      <p>每个分类点开都有对应产品与价格，按项目复杂度最终报价。</p>
+    </div>
+    <div className="cat-carousel">
+      <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
+      <div className="cat-grid" ref={gridRef}>
+        {site.categories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={i} active={i === index} flip={flipAll} />)}
+      </div>
+      <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
+    </div>
+    <div className="cat-dots" role="tablist" aria-label="服务分类进度">
+      {site.categories.map((c, i) => <button key={c.id} role="tab" aria-selected={i === index}
+        aria-label={c.title} className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
+        style={{ background: i === index ? c.color : undefined }} onClick={() => flipAll(i > index ? 1 : -1)} />)}
+    </div>
+  </section>;
+}
+
+/* ============ 以下为原有区块 ============ */
+
 function Capabilities({ index }: { index: number }) {
-  const phrases = ["先说清，再设计", "让识别有记忆", "让故事动起来", "把内容送到眼前", "走进真实空间"];
-  return <section id="capabilities" className="paper capabilities sheet page-pad" aria-label="能力">
+  const phrases = site.categories.map(c => c.tagline);
+  const images: Record<string, string> = { brand: "corn", visual: "books", film: "live", social: "beer", offline: "studio" };
+  return <section id="capabilities" className="paper capabilities page-pad" aria-label="能力">
     <div className="split-layout">
       <SideIndex en="CAPABILITIES" cn="能力" index={index} phrase={phrases[index]} />
-      <div className="cap-list">{site.capabilities.map((item, i) =>
-        <article className="cap-row" key={item.title} data-cap={i} onPointerMove={e => {
+      <div className="cap-list">{site.categories.map((item, i) =>
+        <article className="cap-row" key={item.id} data-cap={i} onPointerMove={e => {
           if (e.pointerType !== "mouse") return;
           const rect = e.currentTarget.getBoundingClientRect();
           const preview = e.currentTarget.querySelector(".cap-preview");
@@ -131,9 +314,9 @@ function Capabilities({ index }: { index: number }) {
             y: Math.max(-32, Math.min(32, (e.clientY - rect.top - rect.height * .5) * .22)), duration: .25, ease: "power3.out", overwrite: true });
         }}>
           <span className="row-number mono">{num(i)} / 05</span>
-          <div><h2>{item.title}</h2><p>{item.text}</p></div>
+          <div><h2>{item.title}</h2><p>{item.tagline}</p></div>
           <span className="row-arrow" aria-hidden="true">↗</span>
-          <div className="cap-preview" aria-hidden="true"><img src={asset("/media/" + item.image + ".webp")} alt="" /></div>
+          <div className="cap-preview" aria-hidden="true"><img src={asset("/media/" + (images[item.id] || "corn") + ".webp")} alt="" /></div>
         </article>)}</div>
     </div>
   </section>;
@@ -257,8 +440,8 @@ function InquiryForm() {
     <div className="form-fields">
       <label>你的称呼<input name="name" required placeholder="怎么称呼你" /></label>
       <label>联系方式<input name="contact" required placeholder="邮箱或微信" /></label>
-      <label>项目类型<select name="type" defaultValue="品牌策略">
-        {site.capabilities.map(c => <option key={c.title}>{c.title}</option>)}<option>其他</option>
+      <label>项目类型<select name="type" defaultValue="品牌全案">
+        {site.categories.map(c => <option key={c.id}>{c.title}</option>)}<option>其他</option>
       </select></label>
       <label>预计预算<select name="budget" defaultValue="待沟通">
         {["待沟通", "3000 元以内", "3000–10000 元", "10000–50000 元", "50000 元以上"].map(v => <option key={v}>{v}</option>)}
@@ -301,6 +484,10 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(".hero .char", { yPercent: 110 }, { yPercent: 0, duration: .95, stagger: .035, ease: "expo.out", delay: .08 });
         gsap.fromTo(".hero-art", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, ease: "expo.out" });
+        gsap.fromTo(".cat-card", { opacity: 0, y: 40, rotateX: -18 }, {
+          opacity: 1, y: 0, rotateX: 0, duration: .9, stagger: .08, ease: "expo.out",
+          scrollTrigger: { trigger: ".cat-grid", start: "top 82%", once: true },
+        });
         gsap.utils.toArray<HTMLElement>(".cap-row, .process-row").forEach(row => {
           const title = row.querySelector("h2");
           gsap.fromTo(title, { y: 20, opacity: .15 }, {
@@ -474,7 +661,7 @@ function PageContent() {
   return <div ref={root} className="studio-site">
     <Nav menu={menu} setMenu={setMenu} />
     <main>
-      <Hero /><Capabilities index={cap} /><Showreel /><Works open={transition} openAll={() => transition("all")} selected={selected} />
+      <Hero /><Categories /><Capabilities index={cap} /><Showreel /><Works open={transition} openAll={() => transition("all")} selected={selected} />
       <Statement /><Process index={step} /><Clients />
     </main>
     <Footer />
