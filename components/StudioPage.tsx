@@ -8,6 +8,7 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall } from "./Expanded";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -712,7 +713,7 @@ function InquiryForm() {
       const field = form.elements.namedItem("type") as HTMLSelectElement | null;
       if (field && Array.from(field.options).some(option => option.value === type)) {
         field.value = type;
-        setStatus(`已按偏方预填项目类型「${type}」，补充说明后即可发送。`);
+        setStatus(`已为你预填项目类型「${type}」，补充说明后即可发送。`);
       }
     };
     window.addEventListener("pianpang:prescribe", prefill);
@@ -817,6 +818,22 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".radical-card", { opacity: 0, y: 34 }, {
           opacity: 1, y: 0, duration: .85, stagger: .06, ease: "expo.out",
           scrollTrigger: { trigger: ".radical-grid", start: "top 86%", once: true },
+        });
+        gsap.fromTo(".gl-stage", { opacity: 0, y: 34, rotateX: -6 }, {
+          opacity: 1, y: 0, rotateX: 0, duration: 1, ease: "expo.out",
+          scrollTrigger: { trigger: ".gl-body", start: "top 80%", once: true },
+        });
+        gsap.fromTo(".gl-panel", { opacity: 0, y: 24 }, {
+          opacity: 1, y: 0, duration: .9, ease: "expo.out",
+          scrollTrigger: { trigger: ".gl-body", start: "top 80%", once: true },
+        });
+        gsap.fromTo(".ck-card", { opacity: 0, y: 38 }, {
+          opacity: 1, y: 0, duration: 1, ease: "expo.out",
+          scrollTrigger: { trigger: ".ck-card", start: "top 82%", once: true },
+        });
+        gsap.fromTo(".echo-card", { opacity: 0, y: 36 }, {
+          opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out",
+          scrollTrigger: { trigger: ".echo-grid", start: "top 84%", once: true },
         });
         gsap.utils.toArray<HTMLElement>(".cap-row, .process-row").forEach(row => {
           const title = row.querySelector("h2");
@@ -1032,11 +1049,16 @@ function PageContent() {
       <IdeaNotes openCategory={openCategory} />
       <Statement />
       <RadicalDictionary openCategory={openCategory} />
-      <Process index={step} /><Prescription /><FAQ /><Clients />
+      <GlyphLab />
+      <BrandCheck />
+      <Process index={step} /><Prescription /><Timeline /><FAQ /><Clients />
+      <EchoWall />
       <MirrorField />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
+    <SceneRail />
+    <Soundscape />
     <Cursor root={root} />
     <div className="grain" aria-hidden="true" />
   </div>;

@@ -1,0 +1,556 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { site } from "@/content/site";
+import type { Category } from "@/content/site";
+import { useStudioScroll } from "./SmoothScrollProvider";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+/* ============================================================
+   GLOBAL CHROME · 场景导轨 + 阅读进度
+   ============================================================ */
+const SCENES = [
+  { id: "home", no: "01", label: "粒子开场" },
+  { id: "works", no: "02", label: "环绕作品" },
+  { id: "statement", no: "03", label: "灯带空间" },
+  { id: "glyphlab", no: "04", label: "字形实验室" },
+  { id: "checkup", no: "05", label: "品牌体检" },
+  { id: "mirror", no: "06", label: "机械镜面" },
+];
+
+export function SceneRail() {
+  const { go } = useStudioScroll();
+  const [active, setActive] = useState("home");
+  const bar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      if (bar.current) bar.current.style.transform = `scaleX(${clamp(window.scrollY / max, 0, 1).toFixed(4)})`;
+      const mid = window.scrollY + window.innerHeight * .5;
+      let cur = SCENES[0].id;
+      for (const s of SCENES) {
+        const el = document.getElementById(s.id);
+        if (el && el.offsetTop <= mid) cur = s.id;
+      }
+      setActive(prev => (prev === cur ? prev : cur));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return <>
+    <div className="scroll-progress" aria-hidden="true"><i ref={bar} /></div>
+    <nav className="scene-rail" aria-label="场景导轨">
+      <span className="scene-rail-cap mono" aria-hidden="true">SCENES</span>
+      {SCENES.map(s => <button key={s.id} type="button" className={"scene-dot" + (active === s.id ? " is-on" : "")}
+        onClick={() => go(s.id)} aria-label={`${s.no} ${s.label}`} aria-current={active === s.id ? "true" : undefined}>
+        <span className="scene-dot-no mono">{s.no}</span>
+        <span className="scene-dot-label mono">{s.label}</span>
+        <i aria-hidden="true" />
+      </button>)}
+    </nav>
+  </>;
+}
+
+/* ============================================================
+   GLOBAL CHROME · 水下环境音（Web Audio 实时合成，无素材文件）
+   ============================================================ */
+export function Soundscape() {
+  const [on, setOn] = useState(false);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const masterRef = useRef<GainNode | null>(null);
+  const onRef = useRef(false);
+
+  useEffect(() => () => {
+    const ctx = ctxRef.current;
+    if (ctx) { ctx.close().catch(() => { }); ctxRef.current = null; masterRef.current = null; }
+  }, []);
+
+  const build = () => {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+
+    // 1) low pad with slowly sweeping low-pass
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 380; lp.Q.value = .8;
+    lp.connect(master);
+    ([[55, "sine", .5], [82.4, "sine", .26], [110, "triangle", .16], [164.8, "sine", .06]] as [number, OscillatorType, number][]).forEach(([f, type, g], i) => {
+      const osc = ctx.createOscillator(); osc.type = type; osc.frequency.value = f;
+      const gain = ctx.createGain(); gain.gain.value = g;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = .04 + i * .017;
+      const lg = ctx.createGain(); lg.gain.value = 3.2;
+      lfo.connect(lg); lg.connect(osc.detune); lfo.start();
+      osc.connect(gain); gain.connect(lp); osc.start();
+    });
+    const flfo = ctx.createOscillator(); flfo.frequency.value = .055;
+    const fg = ctx.createGain(); fg.gain.value = 170;
+    flfo.connect(fg); fg.connect(lp.frequency); flfo.start();
+
+    // 2) deep current: brown noise through band-pass, breathing gain
+    const len = ctx.sampleRate * 3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; data[i] = last * 3.2; }
+    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 460; bp.Q.value = .5;
+    const ng = ctx.createGain(); ng.gain.value = .16;
+    const nlfo = ctx.createOscillator(); nlfo.frequency.value = .085;
+    const nlg = ctx.createGain(); nlg.gain.value = .085;
+    nlfo.connect(nlg); nlg.connect(ng.gain); nlfo.start();
+    noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
+
+    // 3) far shimmer
+    const sh = ctx.createOscillator(); sh.type = "triangle"; sh.frequency.value = 587.3;
+    const shg = ctx.createGain(); shg.gain.value = 0;
+    const shlfo = ctx.createOscillator(); shlfo.frequency.value = .12;
+    const shlg = ctx.createGain(); shlg.gain.value = .011;
+    shlfo.connect(shlg); shlg.connect(shg.gain); shlfo.start();
+    sh.connect(shg); shg.connect(master); sh.start();
+
+    ctxRef.current = ctx; masterRef.current = master;
+  };
+
+  const toggle = async () => {
+    try {
+      if (!ctxRef.current) build();
+      const ctx = ctxRef.current; const master = masterRef.current;
+      if (!ctx || !master) return;
+      const next = !onRef.current;
+      onRef.current = next; setOn(next);
+      if (next) {
+        await ctx.resume();
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(.8, ctx.currentTime, .7);
+      } else {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0, ctx.currentTime, .16);
+        window.setTimeout(() => { if (!onRef.current) ctx.suspend().catch(() => { }); }, 700);
+      }
+    } catch { /* audio unavailable — stay silent */ }
+  };
+
+  return <button type="button" className={"sound-toggle" + (on ? " is-on" : "")} onClick={toggle}
+    aria-pressed={on} aria-label={on ? "关闭环境音" : "打开环境音"}>
+    <span className="sound-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+    <span className="mono sound-toggle-text">{on ? "水下音 · ON" : "环境音 · OFF"}</span>
+  </button>;
+}
+
+/* ============================================================
+   SCENE 04 · 字形实验室 — 给品牌名造一副骨架
+   ============================================================ */
+const FACES = [
+  { id: "serif", label: "宋", css: '"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",serif', canvas: '"Songti SC","SimSun",serif' },
+  { id: "sans", label: "黑", css: '"Noto Sans SC Local","Inter Tight Local","Microsoft YaHei",sans-serif', canvas: '"Noto Sans SC Local","Microsoft YaHei",sans-serif' },
+  { id: "mono", label: "等宽", css: '"JetBrains Mono Local","Noto Sans SC Local",Consolas,monospace', canvas: '"JetBrains Mono Local",Consolas,monospace' },
+] as const;
+type FaceId = typeof FACES[number]["id"];
+
+const PALETTES = [
+  { id: "ink", label: "夜航", bg: "#0c0c0d", fg: "#f4f1e9", accent: "#7c8cff" },
+  { id: "paper", label: "纸墨", bg: "#f4f1e9", fg: "#0c0c0d", accent: "#1e35ff" },
+  { id: "cobalt", label: "钴蓝", bg: "#1e35ff", fg: "#f4f1e9", accent: "#d8ff3e" },
+  { id: "acid", label: "荧光", bg: "#d8ff3e", fg: "#0c0c0d", accent: "#1e35ff" },
+  { id: "coral", label: "朱砂", bg: "#ff5a36", fg: "#0c0c0d", accent: "#f4f1e9" },
+];
+
+export function GlyphLab() {
+  const { go } = useStudioScroll();
+  const [name, setName] = useState("偏旁");
+  const [faceId, setFaceId] = useState<FaceId>("sans");
+  const [paletteId, setPaletteId] = useState("ink");
+  const [weight, setWeight] = useState(800);
+  const [tracking, setTracking] = useState(.08);
+  const [status, setStatus] = useState("");
+
+  const face = FACES.find(f => f.id === faceId) || FACES[1];
+  const pal = PALETTES.find(p => p.id === paletteId) || PALETTES[0];
+  const text = (name.trim() || "偏旁").slice(0, 6);
+  const previewSize = text.length >= 5 ? "clamp(44px, 8vw, 150px)" : text.length === 4 ? "clamp(56px, 10.4vw, 186px)" : "clamp(68px, 13.4vw, 232px)";
+
+  const downloadPng = () => {
+    try {
+      const W = 1600, H = 900;
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d"); if (!x) return;
+      x.fillStyle = pal.bg; x.fillRect(0, 0, W, H);
+      // guides
+      x.strokeStyle = pal.fg + "22"; x.lineWidth = 1;
+      [H * .2, H * .5, H * .8].forEach(y => { x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke(); });
+      x.strokeRect(40.5, 40.5, W - 81, H - 81);
+      // word
+      const fontSize = text.length >= 5 ? 190 : text.length === 4 ? 240 : 310;
+      x.font = `${weight} ${fontSize}px ${face.canvas}`;
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = pal.fg;
+      const xc = x as CanvasRenderingContext2D & { letterSpacing?: string };
+      if ("letterSpacing" in xc) xc.letterSpacing = (tracking * fontSize).toFixed(1) + "px";
+      x.fillText(text, W / 2 + (tracking * fontSize) / 2, H / 2 + fontSize * .02);
+      if ("letterSpacing" in xc) xc.letterSpacing = "0px";
+      // caption
+      x.font = "500 22px " + FACES[2].canvas; x.textAlign = "left"; x.textBaseline = "alphabetic";
+      x.fillStyle = pal.fg; x.globalAlpha = .72;
+      x.fillText("PIANPANG GLYPH LAB / 字形实验室", 80, H - 78);
+      x.textAlign = "right";
+      x.fillText(`${face.label} · ${weight} · ${tracking.toFixed(2)}em · ${pal.label}`, W - 80, H - 78);
+      x.globalAlpha = 1;
+      x.fillStyle = pal.accent; x.fillRect(80, 72, 18, 18);
+      c.toBlob(blob => {
+        if (!blob) { setStatus("导出失败，请换一个浏览器重试。"); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `pianpang-glyph-${text}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setStatus(`已导出 PNG（1600 × 900）— pianpang-glyph-${text}.png`);
+      }, "image/png");
+    } catch { setStatus("导出失败，请换一个浏览器重试。"); }
+  };
+  const useInProject = () => {
+    window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: "品牌全案" }));
+    go("contact");
+  };
+
+  return <section id="glyphlab" className="glyphlab paper page-pad" aria-labelledby="glyphlab-title">
+    <div className="glyphlab-head">
+      <div className="section-tag mono"><i />GLYPH LAB <span>/ 场景 04 · 字形实验室</span></div>
+      <div className="glyphlab-title-row">
+        <h2 id="glyphlab-title">给你的名字，<br />造一副骨架。</h2>
+        <p>输入品牌名，换字形、调字重、挑一套颜色，实时看它长成字标的样子。<br />满意了，直接导出一张 1600 × 900 的 PNG。</p>
+      </div>
+    </div>
+    <div className="gl-body">
+      <div className="gl-stage" style={{ background: pal.bg, color: pal.fg, "--gl-accent": pal.accent } as CSSProperties}>
+        <span className="gl-corner gl-c1" aria-hidden="true" /><span className="gl-corner gl-c2" aria-hidden="true" />
+        <span className="gl-corner gl-c3" aria-hidden="true" /><span className="gl-corner gl-c4" aria-hidden="true" />
+        <div className="gl-stage-top mono"><span>PIANPANG GLYPH LAB / 001</span><span>{face.label} · {weight} · {tracking.toFixed(2)}EM</span></div>
+        <div className="gl-guides" aria-hidden="true"><i /><i /><i /></div>
+        <div className="gl-preview" style={{ fontFamily: face.css, fontWeight: weight, letterSpacing: `${tracking}em`, fontSize: previewSize }}>{text}</div>
+        <div className="gl-stage-bottom mono">
+          <span className="gl-dot" style={{ background: pal.accent }} /><span>{pal.label} / {pal.bg}</span><span>{text.length} 字 · 1600 × 900</span>
+        </div>
+      </div>
+      <div className="gl-panel">
+        <label className="gl-field">
+          <span className="mono">品牌名 / NAME — 最多 6 字</span>
+          <input type="text" value={name} maxLength={6} onChange={e => setName(e.target.value)} placeholder="写下你的品牌名" aria-label="品牌名" />
+        </label>
+        <div className="gl-field">
+          <span className="mono">字形 / FACE</span>
+          <div className="gl-chips" role="group" aria-label="字形">
+            {FACES.map(f => <button type="button" key={f.id} className={"gl-chip" + (f.id === faceId ? " is-on" : "")} onClick={() => setFaceId(f.id)} aria-pressed={f.id === faceId}>{f.label}</button>)}
+          </div>
+        </div>
+        <div className="gl-field">
+          <span className="mono">颜色 / PALETTE — {pal.label}</span>
+          <div className="gl-swatches" role="group" aria-label="颜色">
+            {PALETTES.map(p => <button type="button" key={p.id} className={"gl-swatch" + (p.id === paletteId ? " is-on" : "")} onClick={() => setPaletteId(p.id)}
+              aria-pressed={p.id === paletteId} aria-label={`配色：${p.label}`} title={p.label}>
+              <i style={{ background: p.bg }} /><b style={{ background: p.fg }} /><em style={{ background: p.accent }} />
+            </button>)}
+          </div>
+        </div>
+        <label className="gl-field">
+          <span className="mono">字重 / WEIGHT — {weight}</span>
+          <input type="range" min={300} max={900} step={50} value={weight} onChange={e => setWeight(Number(e.target.value))} />
+        </label>
+        <label className="gl-field">
+          <span className="mono">字距 / TRACKING — {tracking.toFixed(2)}EM</span>
+          <input type="range" min={-0.04} max={0.3} step={0.01} value={tracking} onChange={e => setTracking(Number(e.target.value))} />
+        </label>
+        <div className="gl-actions">
+          <button type="button" className="gl-btn gl-btn-solid" onClick={useInProject}>把这款字标用进项目 <span>↗</span></button>
+          <button type="button" className="gl-btn" onClick={downloadPng}>下载字标 PNG <span>↓</span></button>
+        </div>
+        <p className="gl-status" role="status">{status || "提示：这里的字标用于方向预览，正式交付会做字形修正与多尺寸适配。"}</p>
+      </div>
+    </div>
+  </section>;
+}
+
+/* ============================================================
+   SCENE 05 · 品牌体检 — 六题照见四维，生成偏方指数
+   ============================================================ */
+type DimId = "stand" | "recall" | "consist" | "act";
+const DIMS: { id: DimId; label: string; en: string; cat: string; tip: string }[] = [
+  { id: "stand", label: "辨识", en: "STAND OUT", cat: "visual", tip: "先把「一眼认出」交给视觉识别：一套能反复用的主色、符号与版式。" },
+  { id: "recall", label: "记忆", en: "RECALL", cat: "content", tip: "你需要的是一句能被复述的话，和围绕它持续产出的内容。" },
+  { id: "consist", label: "一致", en: "CONSISTENCY", cat: "brand", tip: "把散落的表达收拢成一套规范，让每个触点都像同一个人。" },
+  { id: "act", label: "行动", en: "ACTION", cat: "commerce", tip: "补上最后一公里：让看到你的人知道下一步做什么，把心动变成咨询与下单。" },
+];
+const QUESTIONS: { q: string; options: { text: string; add: Partial<Record<DimId, number>> }[] }[] = [
+  {
+    q: "第一次见到你的人，最可能因为什么记住你？",
+    options: [
+      { text: "一个很抢眼的颜色或符号", add: { stand: 15, recall: 7 } },
+      { text: "一句说得很准的话", add: { recall: 14, consist: 6 } },
+      { text: "一个用了很久、很稳的名字", add: { consist: 11, act: 5 } },
+    ],
+  },
+  {
+    q: "把头像、招牌、包装、海报摆在一起，看起来像一家人吗？",
+    options: [
+      { text: "完全像，一眼就认得出是同一家", add: { consist: 16, stand: 6 } },
+      { text: "有点像，但每次做出来都不太一样", add: { consist: 7, stand: 5 } },
+      { text: "各长各的，全凭当时心情", add: { stand: 8 } },
+    ],
+  },
+  {
+    q: "客户看完你的介绍，知道下一步该做什么吗？",
+    options: [
+      { text: "很清楚：加微信 / 到店 / 下单", add: { act: 16 } },
+      { text: "大概知道，但要多问几句", add: { act: 8, consist: 4 } },
+      { text: "看情况，很多时候就滑走了", add: { stand: 6, recall: 4 } },
+    ],
+  },
+  {
+    q: "如果别人只能用一两个词形容你，你希望是哪一种？",
+    options: [
+      { text: "好看、有设计感", add: { stand: 12, recall: 6 } },
+      { text: "靠谱、可以放心托付", add: { consist: 12, act: 6 } },
+      { text: "有意思、和别人不一样", add: { recall: 12, stand: 8 } },
+    ],
+  },
+  {
+    q: "过去一年，你对外露出的内容是什么节奏？",
+    options: [
+      { text: "每个月都有，风格稳定", add: { consist: 10, recall: 8 } },
+      { text: "偶尔发一发，看心情", add: { recall: 5, act: 4 } },
+      { text: "几乎没怎么更新", add: { stand: 4, act: 3 } },
+    ],
+  },
+  {
+    q: "如果现在能补一块短板，你最想先解决哪个？",
+    options: [
+      { text: "让人一眼认出我", add: { stand: 16, recall: 4 } },
+      { text: "让人记住我、还能复述给别人", add: { recall: 16 } },
+      { text: "让人立刻来咨询、来下单", add: { act: 16 } },
+    ],
+  },
+];
+
+const lowestPriceOf = (cat: Category) => {
+  const prices = cat.subcategories.flatMap(sub => sub.products)
+    .map(p => Number(p.price.match(/[\d,]+/)?.[0].replace(/,/g, "")))
+    .filter(Number.isFinite);
+  return prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
+};
+
+export function BrandCheck() {
+  const { go } = useStudioScroll();
+  const [stage, setStage] = useState<"intro" | "quiz" | "result">("intro");
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<(number | null)[]>(() => Array(QUESTIONS.length).fill(null));
+
+  const scores = useMemo(() => {
+    const base: Record<DimId, number> = { stand: 32, recall: 32, consist: 32, act: 32 };
+    answers.forEach((optIdx, qi) => {
+      if (optIdx == null) return;
+      const add = QUESTIONS[qi].options[optIdx].add;
+      (Object.keys(add) as DimId[]).forEach(k => { base[k] += add[k] || 0; });
+    });
+    (Object.keys(base) as DimId[]).forEach(k => { base[k] = clamp(Math.round(base[k]), 24, 98); });
+    return base;
+  }, [answers]);
+
+  const ranked = DIMS.map(d => ({ ...d, score: scores[d.id] })).sort((a, b) => a.score - b.score);
+  const low = ranked[0], high = ranked[ranked.length - 1];
+  const spread = high.score - low.score;
+  const typeName = low.score >= 74 ? "完整型品牌" : spread >= 30 ? "偏科型品牌" : "成长型品牌";
+  const typeNote = low.score >= 74
+    ? "四个维度都在线，你缺的不是补课，而是一次系统整合或一轮焕新，把已有的东西拧成一股绳。"
+    : spread >= 30
+      ? `有一味特别浓（${high.label} ${high.score} 分），也有一味明显偏淡（${low.label} ${low.score} 分）。先补短板，整体会立刻上一个台阶。`
+      : `四维比较平均（${ranked.map(r => r.score).join(" / ")}），像一块还没刻字的石料——先立一个能被记住的符号，再谈扩张。`;
+  const recCat = site.categories.find(c => c.id === low.cat);
+  const recPrice = recCat ? lowestPriceOf(recCat) : null;
+
+  const pick = (idx: number) => {
+    setAnswers(prev => { const next = [...prev]; next[step] = idx; return next; });
+    if (step === QUESTIONS.length - 1) setStage("result");
+    else setStep(s => s + 1);
+  };
+  const restart = () => { setAnswers(Array(QUESTIONS.length).fill(null)); setStep(0); setStage("intro"); };
+  const ask = () => {
+    if (recCat) window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: recCat.title }));
+    go("contact");
+  };
+
+  // radar geometry: 4 axes (top/right/bottom/left)
+  const R = 104, C = 150;
+  const pt = (i: number, v: number) => {
+    const a = (-90 + i * 90) * Math.PI / 180;
+    return [C + Math.cos(a) * R * v, C + Math.sin(a) * R * v] as const;
+  };
+  const poly = (v: (i: number) => number) => DIMS.map((_, i) => pt(i, v(i)).join(",")).join(" ");
+  const valPoly = poly(i => scores[DIMS[i].id] / 100);
+  const labelsPos: { x: number; y: number; anchor: "middle" | "start" | "end" }[] = [{ x: C, y: C - R - 30, anchor: "middle" }, { x: C + R + 40, y: C, anchor: "start" }, { x: C, y: C + R + 40, anchor: "middle" }, { x: C - R - 40, y: C, anchor: "end" }];
+
+  return <section id="checkup" className="checkup ink page-pad" aria-labelledby="checkup-title">
+    <div className="checkup-head">
+      <div className="section-tag mono"><i />BRAND CHECKUP <span>/ 场景 05 · 品牌体检</span></div>
+      <div className="checkup-title-row">
+        <h2 id="checkup-title">六个问题，<br />照见品牌四维。</h2>
+        <p>辨识、记忆、一致、行动——四个维度各 100 分。<br />答完 6 题，得到一张偏方指数雷达图与一条调理建议。</p>
+      </div>
+    </div>
+    <div className="ck-card">
+      {stage === "intro" && <div className="ck-intro">
+        <div className="ck-intro-dims">
+          {DIMS.map((d, i) => <div className="ck-intro-dim" key={d.id}>
+            <span className="mono">{pad2(i + 1)} / {d.en}</span>
+            <strong>{d.label}</strong>
+            <span className="ck-intro-bar"><i style={{ width: `${[72, 58, 46, 82][i]}%` }} /></span>
+          </div>)}
+        </div>
+        <div className="ck-intro-cta">
+          <div><span className="ck-big mono">06</span><span className="mono ck-big-note">QUESTIONS · ≈ 40 SEC</span></div>
+          <p>没有标准答案，凭第一感觉选就好。结果只留在你的浏览器里。</p>
+          <button type="button" className="ck-btn ck-btn-solid" onClick={() => { setStep(0); setStage("quiz"); }}>开始体检 <span>↗</span></button>
+        </div>
+      </div>}
+
+      {stage === "quiz" && <div className="ck-quiz">
+        <div className="ck-quiz-top">
+          <span className="mono">QUESTION {pad2(step + 1)} / {pad2(QUESTIONS.length)}</span>
+          <div className="ck-progress" aria-hidden="true"><i style={{ width: `${((step + (answers[step] != null ? 1 : 0)) / QUESTIONS.length) * 100}%` }} /></div>
+        </div>
+        <h3 key={step} className="ck-question">{QUESTIONS[step].q}</h3>
+        <div className="ck-options" role="group" aria-label={QUESTIONS[step].q}>
+          {QUESTIONS[step].options.map((o, i) => <button type="button" key={o.text} className={"ck-option" + (answers[step] === i ? " is-on" : "")} onClick={() => pick(i)}>
+            <span className="mono ck-option-letter">{String.fromCharCode(65 + i)}</span>
+            <span>{o.text}</span>
+            <span className="ck-option-arrow" aria-hidden="true">→</span>
+          </button>)}
+        </div>
+        <div className="ck-quiz-foot">
+          <button type="button" className="ck-back" onClick={() => (step > 0 ? setStep(s => s - 1) : setStage("intro"))}>← 上一题</button>
+          <button type="button" className="ck-back" onClick={restart}>重新开始</button>
+        </div>
+      </div>}
+
+      {stage === "result" && <div className="ck-result">
+        <div className="ck-radar">
+          <svg viewBox="-60 -30 420 380" role="img" aria-label={`四维指数：${DIMS.map(d => `${d.label} ${scores[d.id]}`).join("，")}`}>
+            {[.25, .5, .75, 1].map(v => <polygon key={v} points={poly(() => v)} fill="none" stroke="rgba(244,241,233,.16)" strokeWidth="1" />)}
+            {DIMS.map((d, i) => { const [x, y] = pt(i, 1); return <line key={d.id} x1={C} y1={C} x2={x} y2={y} stroke="rgba(244,241,233,.16)" strokeWidth="1" />; })}
+            <polygon points={valPoly} fill="rgba(124,140,255,.28)" stroke="#7c8cff" strokeWidth="1.6" strokeLinejoin="round" />
+            {DIMS.map((d, i) => { const [x, y] = pt(i, scores[d.id] / 100); return <circle key={d.id} cx={x} cy={y} r="3.4" fill="#f4f1e9" stroke="#7c8cff" strokeWidth="1.6" />; })}
+            {DIMS.map((d, i) => <text key={d.id} x={labelsPos[i].x} y={labelsPos[i].y} textAnchor={labelsPos[i].anchor} fill="rgba(244,241,233,.86)" fontSize="12" fontWeight="600">{d.label} {scores[d.id]}</text>)}
+          </svg>
+        </div>
+        <div className="ck-diagnosis">
+          <span className="mono ck-type-tag">DIAGNOSIS · {low.score >= 74 ? "BALANCED" : spread >= 30 ? "LOPSIDED" : "GROWING"}</span>
+          <h3>{typeName}</h3>
+          <p>{typeNote}</p>
+          <div className="ck-bars">
+            {DIMS.map(d => <div className="ck-bar-row" key={d.id}>
+              <span className="mono">{d.label}</span>
+              <span className="ck-bar"><i style={{ width: `${scores[d.id]}%`, background: d.id === low.id ? "#d8ff3e" : "#7c8cff" }} /></span>
+              <b className="mono">{scores[d.id]}</b>
+            </div>)}
+          </div>
+          <div className="ck-rx">
+            <span className="mono">推荐偏方 / LOWEST DIMENSION</span>
+            <strong>{low.tip}</strong>
+            {recCat && <span className="ck-rx-meta mono">{recCat.title}{recPrice ? ` · 起步 ¥${recPrice}` : ""}</span>}
+          </div>
+          <div className="ck-actions">
+            <button type="button" className="ck-btn ck-btn-solid" onClick={ask}>照这个方子聊聊 <span>↗</span></button>
+            <button type="button" className="ck-btn" onClick={restart}>重新测一次</button>
+          </div>
+        </div>
+      </div>}
+    </div>
+  </section>;
+}
+
+/* ============================================================
+   工作室年表 — 十三年，一个字一个字写
+   ============================================================ */
+const TIMELINE = [
+  { year: "2013", title: "一间小工作室", text: "三个人、两张桌子。在哈尔滨接下第一张海报，从此把「帮人把话讲清楚」当成一件正经事。" },
+  { year: "2016", title: "第一个品牌全案", text: "从命名到包装，第一次把散落的偏旁拼成一个完整的字。客户说：终于像一家店了。" },
+  { year: "2018", title: "成立影像小组", text: "买了第一台相机。开始自己拍片，发现 15 秒也能讲完一个完整的故事。" },
+  { year: "2020", title: "搬进新办公室", text: "多了一面墙，专门放客户寄回来的成品：样册、瓶贴、菜单、门票。" },
+  { year: "2022", title: "偏旁字典成型", text: "把十年做过的事归成八个偏旁——从「亻」到「囗」，服务第一次有了目录。" },
+  { year: "2024", title: "合作第 200 个品牌", text: "从街角小店到全国连锁，变的是预算，不变的是那句「先搞清楚你是谁」。" },
+  { year: "2025", title: "偏旁实验室", text: "开始把品牌做成可交互的网页与空间体验：声音、光、粒子，都成了传播的一部分。" },
+  { year: "2026", title: "你在这里", text: "下一个字，想和你一起写。把想法带来，剩下的交给偏旁。" },
+];
+
+export function Timeline() {
+  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const nodes = listRef.current?.querySelectorAll<HTMLElement>(".tl-item");
+    if (!nodes || !nodes.length) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i)); });
+    }, { rootMargin: "-42% 0px -42% 0px" });
+    nodes.forEach(n => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+  return <section id="timeline" className="timeline ink page-pad" aria-labelledby="timeline-title">
+    <div className="tl-head">
+      <div className="section-tag mono"><i />THE LONG WALK <span>/ 工作室年表</span></div>
+      <h2 id="timeline-title">一个字，<br />写了十三年。</h2>
+    </div>
+    <div className="tl-body">
+      <aside className="tl-side" aria-hidden="true">
+        <span className="tl-side-year">{TIMELINE[active].year}</span>
+        <span className="mono">CHAPTER {pad2(active + 1)} / {pad2(TIMELINE.length)}</span>
+        <div className="tl-side-bars">{TIMELINE.map((t, i) => <i key={t.year} className={i === active ? "is-on" : ""} />)}</div>
+      </aside>
+      <ol className="tl-list" ref={listRef}>
+        {TIMELINE.map((t, i) => <li className={"tl-item" + (i === active ? " is-on" : "")} data-i={i} key={t.year}>
+          <span className="tl-year mono">{t.year}</span>
+          <div className="tl-copy"><h3>{t.title}</h3><p>{t.text}</p></div>
+          <span className="tl-dot" aria-hidden="true" />
+        </li>)}
+      </ol>
+    </div>
+    <p className="tl-note mono">示例年表 · 仅作版式演示，以实际工作室历程为准</p>
+  </section>;
+}
+
+/* ============================================================
+   回声墙 — 客户说过的四句话
+   ============================================================ */
+const QUOTES = [
+  { quote: "没有推翻重来，而是把我们十年的老品牌，翻译成了年轻人愿意拍照的样子。", name: "北纬47° 品牌负责人", tag: "品牌焕新" },
+  { quote: "十五秒的片子，第一次让我们在展会上被陌生人主动提起。", name: "回响 LIVE 主理人", tag: "广告片" },
+  { quote: "字体、色卡、贴纸、菜单——同一套东西，我们照着用了一年都没走样。", name: "慢慢咖啡 店长", tag: "视觉识别" },
+  { quote: "他们问的问题比我们还较真，最后给的不是一叠方案，是一套能照着干的东西。", name: "山外山 品牌部", tag: "包装与内容" },
+];
+
+export function EchoWall() {
+  return <section id="echo" className="echo ink page-pad" aria-label="客户回声（示例）">
+    <div className="echo-head">
+      <div className="section-tag mono"><i />ECHO WALL <span>/ 回声墙</span></div>
+      <div className="echo-title-row"><h2>他们说完，<br />我们才动笔。</h2><span className="mono">04 VOICES · 示例语录</span></div>
+    </div>
+    <div className="echo-grid">
+      {QUOTES.map((q, i) => <figure className={"echo-card" + (i % 2 ? " echo-card-alt" : "")} key={q.name}>
+        <span className="echo-mark" aria-hidden="true">“</span>
+        <blockquote>{q.quote}</blockquote>
+        <figcaption><strong>{q.name}</strong><span className="mono">{q.tag} · 示例</span></figcaption>
+      </figure>)}
+    </div>
+  </section>;
+}

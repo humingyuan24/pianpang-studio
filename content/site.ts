@@ -35,11 +35,11 @@ export const site = {
   socials: [] as { label: string; href: string }[],
   nav: [
     { label: "服务", id: "categories" },
-    { label: "内容形态", id: "formats" },
     { label: "案例", id: "works" },
-    { label: "灵感拆解", id: "ideas" },
-    { label: "态度", id: "statement" },
     { label: "偏旁字典", id: "radicals" },
+    { label: "字形实验室", id: "glyphlab" },
+    { label: "品牌体检", id: "checkup" },
+    { label: "品牌偏方", id: "prescription" },
     { label: "联系", id: "contact" },
   ],
   categories: [
