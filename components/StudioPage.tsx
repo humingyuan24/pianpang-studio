@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
+import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -19,43 +20,6 @@ function Mark({ className = "" }: { className?: string }) {
   </svg>;
 }
 
-function HeroArt() {
-  return <div className="hero-art" aria-hidden="true">
-    <div className="art-top mono"><span>RADICAL STUDY</span><span>FIG. 01 / 05</span></div>
-    <figure className="hero-photo hero-photo-live">
-      <img src={asset("/media/live.webp")} alt="" />
-      <figcaption className="mono">SAY IT LOUD / 01</figcaption>
-    </figure>
-    <figure className="hero-photo hero-photo-books">
-      <img src={asset("/media/books.webp")} alt="" />
-      <figcaption className="mono">MAKE IT LAST / 02</figcaption>
-    </figure>
-    <span className="hero-sticker mono">IDEA<br />→ REAL</span>
-    <svg viewBox="0 0 420 420" className="art-svg">
-      <defs>
-        <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-          <path d="M28 0H0V28" fill="none" stroke="#F2EFE8" strokeOpacity=".13" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect x="14" y="14" width="392" height="392" fill="url(#grid)" stroke="#F2EFE8" strokeOpacity=".22" />
-      <g className="art-glyph" fill="#7C8CFF">
-        <path d="M102 54h41L72 196H30z" />
-        <path d="M85 151h39v215H85z" />
-        <path d="M165 62h203v32H165z" />
-        <path d="M181 108h170v31H181z" />
-        <path d="M157 153h218v34H157z" />
-        <path d="M178 202h175v36H178z" />
-        <path d="M178 202h35v117h-35zm140 0h35v117h-35zM178 287h175v32H178z" />
-        <path d="M247 218h33v81h-33z" />
-      </g>
-      <g fill="none" stroke="#F2EFE8" strokeOpacity=".45" strokeWidth="1">
-        <path d="M8 26V8h18M394 8h18v18M8 394v18h18m368 0h18v-18" />
-        <path d="M14 380h392M14 375v10m392-10v10" strokeDasharray="3 4" />
-      </g>
-    </svg>
-    <div className="art-bottom mono"><span>01 / THE RADICAL</span><span className="tiny-square" /></div>
-  </div>;
-}
 
 function Nav({ menu, setMenu }: { menu: boolean; setMenu: (v: boolean) => void }) {
   const { go } = useStudioScroll();
@@ -99,18 +63,21 @@ function Hero() {
   const { go } = useStudioScroll();
   return <section id="home" className="hero" aria-labelledby="hero-title">
     <div className="hero-stage">
-      <div className="hero-backdrop" aria-hidden="true">
-        <img src={asset("/media/studio.webp")} alt="" />
-      </div>
+      <ParticleCanvas className="hero-particles" />
+      <div className="hero-shafts" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="hero-ghost" aria-hidden="true">偏</div>
       <div className="hero-inner page-pad">
-        <div className="hero-main">
+        <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
-            <div className="hero-kicker mono"><i /> ADVERTISING & DESIGN STUDIO <span>— INDEPENDENT</span></div>
+            <div className="hero-kicker mono"><i /> PIANPANG STUDIO <span>— SCENE 01 / 04 · 粒子开场</span></div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
+            <div className="hero-actions">
+              <button type="button" className="hero-cta" onClick={() => go("works")}>进入环绕作品 <span>↓</span></button>
+              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("prescription")}>开一张品牌偏方 <span>↗</span></button>
+            </div>
           </div>
-          <HeroArt />
         </div>
         <div className="hero-foot">
           <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告片 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
@@ -458,54 +425,6 @@ function WorkVisual({ work, index, transitionName }: { work: Work; index: number
   </div>;
 }
 
-function Works({ open, openAll, selected }: { open: (i: number) => void; openAll: () => void; selected: number | "all" | null }) {
-  const track = useRef<HTMLDivElement>(null);
-  const move = useCallback((direction: -1 | 1) => {
-    const node = track.current;
-    if (!node) return;
-    const cards = Array.from(node.querySelectorAll<HTMLElement>(".work-card, .all-card"));
-    if (!cards.length) return;
-    const section = node.closest<HTMLElement>(".works");
-    const desktopMotion = section?.closest(".studio-site")?.classList.contains("desktop-motion");
-    if (desktopMotion && section) {
-      const distance = Math.max(0, node.scrollWidth - window.innerWidth);
-      const start = section.getBoundingClientRect().top + window.scrollY;
-      const progress = distance ? Math.max(0, Math.min(1, (window.scrollY - start) / distance)) : 0;
-      const current = Math.round(progress * (cards.length - 1));
-      const next = Math.max(0, Math.min(cards.length - 1, current + direction));
-      window.scrollTo({ top: start + distance * next / (cards.length - 1), behavior: "smooth" });
-      return;
-    }
-    const bounds = node.getBoundingClientRect();
-    const center = bounds.left + bounds.width / 2;
-    const current = cards.reduce((best, card, index) =>
-      Math.abs(card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2 - center) <
-        Math.abs(cards[best].getBoundingClientRect().left + cards[best].getBoundingClientRect().width / 2 - center) ? index : best, 0);
-    const next = Math.max(0, Math.min(cards.length - 1, current + direction));
-    node.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
-  }, []);
-  return <section id="works" className="works paper" aria-label="精选案例">
-    <div className="works-stage">
-      <div className="works-head page-pad"><SectionTag en="SELECTED WORK" cn="示例案例" />
-        <div className="works-controls" role="group" aria-label="翻阅案例">
-          <span className="mono">01 — {num(site.works.length - 1)}</span>
-          <button type="button" aria-label="上一个案例" onClick={() => move(-1)}>←</button>
-          <button type="button" aria-label="下一个案例" onClick={() => move(1)}>→</button>
-        </div>
-      </div>
-      <div className="works-track" ref={track}>
-        {site.works.map((work, i) => <button className={"work-card" + (work.visualTreatment === "campaign-poster" ? " work-card-featured" : "")} key={work.name} onClick={() => open(i)}>
-          <WorkVisual work={work} index={i} transitionName={selected === i ? undefined : "case-visual-" + i} />
-          <div className="work-info"><span className="mono">{num(i)}</span><div><h2>{work.name}</h2><p>{work.title}</p></div><b>↗</b></div>
-          <div className="work-tags mono">{work.tags.join(" / ")}</div>
-        </button>)}
-        <button className="all-card" onClick={openAll}><span className="mono">ALL WORKS / {num(site.works.length - 1)}</span><strong>查看全部<br />作品 ↗</strong></button>
-      </div>
-      <div className="works-progress"><i /></div>
-    </div>
-  </section>;
-}
-
 function IdeaNotes({ openCategory }: { openCategory: (id: string, subcategory?: string) => void }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const work = site.works[activeIndex];
@@ -724,7 +643,8 @@ function Prescription() {
 
 function Statement() {
   const { go } = useStudioScroll();
-  return <section id="statement" className="statement ink" aria-label="工作室态度">
+  return <section id="statement" className="statement ink" aria-label="工作室态度 · 灯带空间">
+    <LightFieldCanvas />
     <div className="statement-stage page-pad">
       <SectionTag en="OUR STATEMENT" cn="态度" />
       <div className="statement-text">
@@ -877,7 +797,19 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
     const ctx = gsap.context(() => {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(".hero .char", { yPercent: 110 }, { yPercent: 0, duration: .95, stagger: .035, ease: "expo.out", delay: .08 });
-        gsap.fromTo(".hero-art", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, ease: "expo.out" });
+        gsap.fromTo(".hero-cta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out", delay: .55 });
+        gsap.fromTo(".orbit-stage", { opacity: 0, y: 36 }, {
+          opacity: 1, y: 0, duration: 1.1, ease: "expo.out",
+          scrollTrigger: { trigger: ".orbit", start: "top 78%", once: true },
+        });
+        gsap.fromTo(".mirror-copy > *", { opacity: 0, y: 26 }, {
+          opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out",
+          scrollTrigger: { trigger: ".mirror", start: "top 72%", once: true },
+        });
+        gsap.fromTo(".mirror-wall-wrap", { opacity: 0, y: 46 }, {
+          opacity: 1, y: 0, duration: 1.1, ease: "expo.out",
+          scrollTrigger: { trigger: ".mirror", start: "top 72%", once: true },
+        });
         gsap.fromTo(".cat-card", { opacity: 0, y: 40, rotateX: -18 }, {
           opacity: 1, y: 0, rotateX: 0, duration: .9, stagger: .08, ease: "expo.out",
           scrollTrigger: { trigger: ".cat-grid", start: "top 82%", once: true },
@@ -923,21 +855,7 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
           .fromTo(".reel-frame", { clipPath: "inset(32% 31% round 20px)" }, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: .72 }, 0)
           .fromTo(".reel-frame video", { scale: 1.3 }, { scale: 1, ease: "none", duration: .72 }, 0)
           .fromTo(".reel-caption", { opacity: 0 }, { opacity: 1, ease: "none", duration: .18 }, .72);
-        const section = el.querySelector<HTMLElement>(".works")!;
-        const track = el.querySelector<HTMLElement>(".works-track")!;
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        const measure = () => { section.style.height = (window.innerHeight + distance()) + "px"; };
-        measure();
-        const travel = gsap.to(track, { x: () => -distance(), ease: "none",
-          scrollTrigger: { trigger: section, start: "top top", end: () => "+=" + distance(), scrub: 1,
-            anticipatePin: 1, invalidateOnRefresh: true, onRefreshInit: measure,
-            onUpdate: self => { const bar = el.querySelector(".works-progress i"); if (bar) gsap.set(bar, { scaleX: self.progress }); } } });
-        gsap.utils.toArray<HTMLElement>(".work-visual img").forEach(img => {
-          gsap.fromTo(img, { scale: 1.16 }, { scale: 1, ease: "none",
-            scrollTrigger: { trigger: img.closest(".work-card"), containerAnimation: travel,
-              start: "left right", end: "right left", scrub: 1, invalidateOnRefresh: true } });
-        });
-        return () => { el.classList.remove("desktop-motion"); section.style.height = ""; };
+        return () => { el.classList.remove("desktop-motion"); };
       });
     }, el);
     const refresh = () => ScrollTrigger.refresh();
@@ -1110,11 +1028,12 @@ function PageContent() {
       <Capabilities index={cap} openCategory={openCategory} />
       <Showreel />
       <ContentFormats onChoose={format => openCategory(format.categoryId, format.subcategory)} />
-      <Works open={transition} openAll={() => transition("all")} selected={selected} />
+      <OrbitWorks open={transition} />
       <IdeaNotes openCategory={openCategory} />
       <Statement />
       <RadicalDictionary openCategory={openCategory} />
       <Process index={step} /><Prescription /><FAQ /><Clients />
+      <MirrorField />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
