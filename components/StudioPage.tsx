@@ -133,13 +133,17 @@ function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: n
 
 /* ============ 服务分类：3D 旋转卡片 + 星点散开翻页 ============ */
 
-function CategoryCard({ cat, index }: {
-  cat: Category; index: number;
-}) {
+function startingPriceOf(cat: Category) {
   const prices = cat.subcategories.flatMap(sub => sub.products)
     .map(product => Number(product.price.match(/[\d,]+/)?.[0].replace(/,/g, "")))
     .filter(Number.isFinite);
-  const startingPrice = prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
+  return prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
+}
+
+function CategoryCard({ cat, index }: {
+  cat: Category; index: number;
+}) {
+  const startingPrice = startingPriceOf(cat);
   return <>
     <Link
       href={"/services/" + cat.id}
@@ -258,6 +262,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
   onCloseCategory: () => void;
 }) {
   const [index, setIndex] = useState(0);
+  const { go } = useStudioScroll();
   const pageSize = 5;
   const pageCount = Math.ceil(site.categories.length / pageSize);
   const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
@@ -308,6 +313,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
       <SectionTag en="SERVICES & PRICING" cn="服务分类" />
       <h2 ref={headingRef} tabIndex={-1}>{site.categories.length} 个大类，分明标价</h2>
       <p>共 {pageCount} 页，每页 {pageSize} 个大类。点开大类查看小类，再选择具体产品与价格。</p>
+      <button className="cat-rx-link mono" onClick={() => go("prescription")}>拿不定主意？先开一张品牌偏方 <span>↗</span></button>
     </div>
     <div className="cat-carousel">
       <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
@@ -558,6 +564,164 @@ function IdeaNotes({ openCategory }: { openCategory: (id: string, subcategory?: 
   </section>;
 }
 
+/* ============ 偏旁字典：八个偏旁，八块基本功 ============ */
+function RadicalDictionary({ openCategory }: { openCategory: (id: string) => void }) {
+  const items = site.radicals.map(radical => ({
+    ...radical,
+    cat: site.categories.find(cat => cat.id === radical.categoryId),
+  })).filter((item): item is typeof item & { cat: Category } => !!item.cat);
+  return <section id="radicals" className="radicals page-pad" aria-labelledby="radicals-title">
+    <div className="radicals-head">
+      <SectionTag en="A DICTIONARY OF RADICALS" cn="偏旁字典" />
+      <div className="radicals-title-row">
+        <h2 id="radicals-title">一个品牌，<br />需要几个偏旁。</h2>
+        <p>汉字靠偏旁拼出来，品牌也是。八个偏旁，八块基本功。<br />点开任意一块，看它对应哪项服务、从多少钱起步。</p>
+      </div>
+    </div>
+    <div className="radical-grid">
+      {items.map((radical, i) => {
+        const price = startingPriceOf(radical.cat);
+        return <button key={radical.glyph} className="radical-card" onClick={() => openCategory(radical.categoryId)}
+          style={{ "--rc": radical.cat.color, "--rc-contrast": contrastOn(radical.cat.color) } as React.CSSProperties}
+          aria-label={`${radical.name}：${radical.line} 查看${radical.cat.title}服务`}>
+          <span className="radical-card-top"><span className="mono">{num(i)} / {radical.en}</span><span className="mono radical-name">{radical.name}</span></span>
+          <span className="radical-figure" aria-hidden="true">
+            <span className="radical-char">{radical.char}</span>
+            <span className="radical-glyph">{radical.glyph}</span>
+          </span>
+          <span className="radical-copy">
+            <span className="mono radical-formula">{radical.glyph} + {radical.add} = {radical.char}</span>
+            <strong>{radical.line}</strong>
+            <span className="radical-desc">{radical.desc}</span>
+          </span>
+          <span className="radical-foot">
+            <span className="mono">{radical.cat.title}{price ? ` · 起步 ¥${price}` : ""}</span>
+            <span className="radical-arrow" aria-hidden="true">↗</span>
+          </span>
+        </button>;
+      })}
+    </div>
+    <div className="radical-marquee" aria-hidden="true">
+      <div className="radical-marquee-track">
+        {[0, 1].map(copy => <span className="radical-marquee-chunk" key={copy}>
+          {items.map((radical, i) => <span className={"radical-marquee-item radical-marquee-" + (i % 4)} key={radical.glyph + i}>
+            <b>{radical.glyph}</b><i>{radical.char}</i><em>·</em>
+          </span>)}
+        </span>)}
+      </div>
+    </div>
+  </section>;
+}
+
+/* ============ 品牌偏方：三个问题，配一剂药 ============ */
+function Prescription() {
+  const { go } = useStudioScroll();
+  const { goals, stages, budgets } = site.prescription;
+  const [goalId, setGoalId] = useState(goals[0].id);
+  const [stageId, setStageId] = useState(stages[0].id);
+  const [budgetId, setBudgetId] = useState(budgets[1].id);
+  const gIdx = Math.max(0, goals.findIndex(g => g.id === goalId));
+  const sIdx = Math.max(0, stages.findIndex(s => s.id === stageId));
+  const bIdx = Math.max(0, budgets.findIndex(b => b.id === budgetId));
+  const goal = goals[gIdx], stage = stages[sIdx], budget = budgets[bIdx];
+  const items = goal.categories.slice(0, budget.count).map(categoryId => {
+    const category = site.categories.find(cat => cat.id === categoryId);
+    if (!category) return null;
+    const subcategory = category.subcategories[stage.deep ? 1 : 0] ?? category.subcategories[0];
+    const product = subcategory.products[stage.deep ? 1 : 0] ?? subcategory.products[0];
+    const value = Number(product.price.match(/[\d,]+/)?.[0].replace(/,/g, "")) || 0;
+    return { category, subcategory, product, value };
+  }).filter((item): item is NonNullable<typeof item> => !!item);
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const rxNo = `${gIdx + 1}${sIdx + 1}${bIdx + 1}`;
+  const combo = [goalId, stageId, budgetId].join("-");
+  const advice = items.length ? `${budget.desc}先做「${items[0].product.name}」，把「${goal.line.replace(/。$/, "")}」这件事做实${items.length > 1 ? "，再按节奏推进其余几味" : "，做完再看下一步"}。` : "";
+  const consult = () => {
+    window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: items[0]?.category.title }));
+    go("contact");
+  };
+  return <section id="prescription" className="prescription page-pad" aria-labelledby="rx-title">
+    <div className="rx-head">
+      <SectionTag en="BRAND PRESCRIPTION" cn="品牌偏方" />
+      <div className="rx-title-row">
+        <div>
+          <h2 id="rx-title">先开一张偏方，<br />再谈一场合作。</h2>
+          <p>三个问题，配一剂药。推荐只从上面的公开服务里取，价目透明，可拆可换。</p>
+        </div>
+        <span className="rx-head-mark mono" aria-hidden="true">Rx<br />No. 2026</span>
+      </div>
+    </div>
+    <div className="rx-layout">
+      <div className="rx-picker">
+        <fieldset className="rx-group">
+          <legend><span className="mono">01</span>你现在最想先解决什么？</legend>
+          <div className="rx-options rx-options-2">
+            {goals.map(item => <button type="button" key={item.id} aria-pressed={item.id === goalId}
+              className={"rx-option" + (item.id === goalId ? " rx-option-on" : "")} onClick={() => setGoalId(item.id)}>
+              <strong>{item.label}</strong><span className="mono">{item.en}</span>
+            </button>)}
+          </div>
+        </fieldset>
+        <fieldset className="rx-group">
+          <legend><span className="mono">02</span>品牌现在处在哪个阶段？</legend>
+          <div className="rx-options rx-options-2">
+            {stages.map(item => <button type="button" key={item.id} aria-pressed={item.id === stageId}
+              className={"rx-option" + (item.id === stageId ? " rx-option-on" : "")} onClick={() => setStageId(item.id)}>
+              <strong>{item.label}</strong><span>{item.desc}</span>
+            </button>)}
+          </div>
+        </fieldset>
+        <fieldset className="rx-group">
+          <legend><span className="mono">03</span>这次打算投入多少？</legend>
+          <div className="rx-options rx-options-3">
+            {budgets.map(item => <button type="button" key={item.id} aria-pressed={item.id === budgetId}
+              className={"rx-option" + (item.id === budgetId ? " rx-option-on" : "")} onClick={() => setBudgetId(item.id)}>
+              <strong>{item.label}</strong><span>{item.desc}</span>
+            </button>)}
+          </div>
+        </fieldset>
+        <p className="rx-picker-note mono">价格取自本页公开标价，为起步参考 · 正式报价以确认范围为准</p>
+      </div>
+      <div className="rx-sheet" aria-live="polite">
+        <div className="rx-sheet-inner" key={combo}>
+          <div className="rx-sheet-top">
+            <div><span className="mono">偏旁处方笺</span><strong>PIANPANG Rx</strong></div>
+            <span className="mono rx-no">NO. {rxNo}</span>
+          </div>
+          <div className="rx-meta">
+            <div><span className="mono">主诉</span><strong>{goal.label} · {stage.label}</strong></div>
+            <div><span className="mono">脉象</span><p>{stage.desc}</p></div>
+          </div>
+          <ol className="rx-list">
+            {items.map((item, i) => <li className="rx-item" key={item.category.id}>
+              <span className="mono rx-item-tag">{i === 0 ? "主药" : "辅药"}</span>
+              <div className="rx-item-main">
+                <span className="mono">{item.category.title} / {item.subcategory.name}</span>
+                <strong>{item.product.name}</strong>
+                <p>{item.product.desc}</p>
+              </div>
+              <div className="rx-item-price"><strong>{item.product.price}</strong><span className="mono">{item.product.cycle}</span></div>
+            </li>)}
+          </ol>
+          <div className="rx-total">
+            <div><span className="mono">合计参考</span><strong>{total ? `¥${total.toLocaleString("zh-CN")} 起` : "面议"}</strong></div>
+            <span className="mono">共 {items.length} 味 · 可分阶段</span>
+          </div>
+          <p className="rx-advice"><span className="mono">医嘱</span>{advice}</p>
+          <div className="rx-sign">
+            <span className="mono">开方 / 偏旁广告 · {stage.label}</span>
+            <span className="rx-stamp" aria-hidden="true">偏旁<i>开方</i></span>
+          </div>
+          <div className="rx-actions">
+            <button type="button" className="rx-cta" onClick={consult}>照这张偏方聊聊 <span>↗</span></button>
+            <button type="button" className="rx-cta rx-cta-ghost" onClick={() => go("categories")}>自己再看看服务 <span>↗</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
 function Statement() {
   const { go } = useStudioScroll();
   return <section id="statement" className="statement ink" aria-label="工作室态度">
@@ -619,6 +783,21 @@ function Clients() {
 
 function InquiryForm() {
   const [status, setStatus] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const prefill = (event: Event) => {
+      const type = (event as CustomEvent<string>).detail;
+      const form = formRef.current;
+      if (!form || !type) return;
+      const field = form.elements.namedItem("type") as HTMLSelectElement | null;
+      if (field && Array.from(field.options).some(option => option.value === type)) {
+        field.value = type;
+        setStatus(`已按偏方预填项目类型「${type}」，补充说明后即可发送。`);
+      }
+    };
+    window.addEventListener("pianpang:prescribe", prefill);
+    return () => window.removeEventListener("pianpang:prescribe", prefill);
+  }, []);
   const briefText = (data: FormData) => ["项目咨询", "称呼：" + data.get("name"), "联系方式：" + data.get("contact"),
     "项目类型：" + data.get("type"), "预算：" + (data.get("budget") || "待沟通"), "项目说明：" + data.get("brief")].join("\n");
   const copyBrief = async (form: HTMLFormElement) => {
@@ -638,7 +817,7 @@ function InquiryForm() {
       catch { setStatus("暂未设置收件邮箱，请先联系网站负责人。"); }
     }
   };
-  return <form className="inquiry-form" onSubmit={submit}>
+  return <form ref={formRef} className="inquiry-form" onSubmit={submit}>
     <div className="form-heading"><span className="mono">PROJECT BRIEF</span><h2>留下项目需求</h2></div>
     <div className="form-fields">
       <label>你的称呼<input name="name" required placeholder="怎么称呼你" /></label>
@@ -647,7 +826,7 @@ function InquiryForm() {
         {site.categories.map(c => <option key={c.id}>{c.title}</option>)}<option>其他</option>
       </select></label>
       <label>预计预算<select name="budget" defaultValue="待沟通">
-        {["待沟通", "3000 元以内", "3000–10000 元", "10000–50000 元", "50000 元以上"].map(v => <option key={v}>{v}</option>)}
+        {["待沟通", "300 元以内", "300–500 元", "500–800 元", "800 元以上"].map(v => <option key={v}>{v}</option>)}
       </select></label>
       <label className="brief-field">项目说明<textarea name="brief" required rows={3} placeholder="想做什么、什么时候需要交付？" /></label>
     </div>
@@ -702,6 +881,10 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".cat-card", { opacity: 0, y: 40, rotateX: -18 }, {
           opacity: 1, y: 0, rotateX: 0, duration: .9, stagger: .08, ease: "expo.out",
           scrollTrigger: { trigger: ".cat-grid", start: "top 82%", once: true },
+        });
+        gsap.fromTo(".radical-card", { opacity: 0, y: 34 }, {
+          opacity: 1, y: 0, duration: .85, stagger: .06, ease: "expo.out",
+          scrollTrigger: { trigger: ".radical-grid", start: "top 86%", once: true },
         });
         gsap.utils.toArray<HTMLElement>(".cap-row, .process-row").forEach(row => {
           const title = row.querySelector("h2");
@@ -929,7 +1112,9 @@ function PageContent() {
       <ContentFormats onChoose={format => openCategory(format.categoryId, format.subcategory)} />
       <Works open={transition} openAll={() => transition("all")} selected={selected} />
       <IdeaNotes openCategory={openCategory} />
-      <Statement /><Process index={step} /><FAQ /><Clients />
+      <Statement />
+      <RadicalDictionary openCategory={openCategory} />
+      <Process index={step} /><Prescription /><FAQ /><Clients />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
