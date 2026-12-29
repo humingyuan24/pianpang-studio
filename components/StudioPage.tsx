@@ -8,7 +8,7 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
-import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall } from "./Expanded";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette } from "./Expanded";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -22,7 +22,7 @@ function Mark({ className = "" }: { className?: string }) {
 }
 
 
-function Nav({ menu, setMenu }: { menu: boolean; setMenu: (v: boolean) => void }) {
+function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boolean) => void; openPalette: () => void }) {
   const { go } = useStudioScroll();
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -45,12 +45,14 @@ function Nav({ menu, setMenu }: { menu: boolean; setMenu: (v: boolean) => void }
       </a>
       <nav className="desktop-nav" aria-label="主导航">
         {site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
+        <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">搜索<kbd className="mono">⌘K</kbd></button>
         <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>聊聊项目 <span>↗</span></a>
       </nav>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
     </header>
     {menu && <div id="mobile-menu" className="mobile-menu">
       {site.nav.map((n, i) => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
+      <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>搜索全站<span aria-hidden="true">⌕</span></button>
     </div>}
   </>;
 }
@@ -779,7 +781,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
-      <div className="footer-nav">{site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
@@ -834,6 +836,18 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".echo-card", { opacity: 0, y: 36 }, {
           opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out",
           scrollTrigger: { trigger: ".echo-grid", start: "top 84%", once: true },
+        });
+        gsap.fromTo(".pk-card", { opacity: 0, y: 44 }, {
+          opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out",
+          scrollTrigger: { trigger: ".pk-grid", start: "top 84%", once: true },
+        });
+        gsap.fromTo(".team-card", { opacity: 0, y: 40 }, {
+          opacity: 1, y: 0, duration: .95, stagger: .09, ease: "expo.out",
+          scrollTrigger: { trigger: ".team-grid", start: "top 84%", once: true },
+        });
+        gsap.fromTo(".team-facts > div", { opacity: 0, y: 26 }, {
+          opacity: 1, y: 0, duration: .8, stagger: .08, ease: "expo.out",
+          scrollTrigger: { trigger: ".team-facts", start: "top 88%", once: true },
         });
         gsap.utils.toArray<HTMLElement>(".cap-row, .process-row").forEach(row => {
           const title = row.querySelector("h2");
@@ -1018,9 +1032,17 @@ function PageContent() {
   const [cap, setCap] = useState(0), [step, setStep] = useState(0);
   const [menu, setMenu] = useState(false), [selected, setSelected] = useState<number | "all" | null>(null);
   const [categorySelection, setCategorySelection] = useState<{ categoryId: string; subcategoryName?: string } | null>(null);
-  const { setPaused } = useStudioScroll();
+  const [palette, setPalette] = useState(false);
+  const { setPaused, go } = useStudioScroll();
   useMotion(root, setCap, setStep);
-  useEffect(() => { setPaused(menu || selected !== null); return () => setPaused(false); }, [menu, selected, setPaused]);
+  useEffect(() => { setPaused(menu || selected !== null || palette); return () => setPaused(false); }, [menu, selected, palette, setPaused]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette(v => !v); }
+    };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, []);
+  const closePalette = useCallback(() => setPalette(false), []);
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
@@ -1037,8 +1059,23 @@ function PageContent() {
     setCategorySelection({ categoryId, subcategoryName });
   }, []);
   const closeCategory = useCallback(() => setCategorySelection(null), []);
+  useEffect(() => {
+    const onCat = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setPalette(false); setSelected(null); openCategory(id);
+      window.setTimeout(() => go("categories"), 90);
+    };
+    const onWork = (e: Event) => {
+      const i = (e as CustomEvent<number>).detail;
+      setPalette(false); setSelected(null);
+      window.setTimeout(() => transition(i), 90);
+    };
+    window.addEventListener("pianpang:palette-category", onCat);
+    window.addEventListener("pianpang:palette-work", onWork);
+    return () => { window.removeEventListener("pianpang:palette-category", onCat); window.removeEventListener("pianpang:palette-work", onWork); };
+  }, [openCategory, go, transition]);
   return <div ref={root} className="studio-site">
-    <Nav menu={menu} setMenu={setMenu} />
+    <Nav menu={menu} setMenu={setMenu} openPalette={() => { setMenu(false); setPalette(true); }} />
     <main>
       <Hero />
       <Categories selection={categorySelection} onSelectCategory={openCategory} onCloseCategory={closeCategory} />
@@ -1051,12 +1088,13 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><Timeline /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><PriceIndex /><Packages /><Timeline /><Team /><FAQ /><Clients />
       <EchoWall />
       <MirrorField />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
+    <CommandPalette open={palette} onClose={closePalette} />
     <SceneRail />
     <Soundscape />
     <Cursor root={root} />

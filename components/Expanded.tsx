@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { site } from "@/content/site";
 import type { Category } from "@/content/site";
 import { useStudioScroll } from "./SmoothScrollProvider";
@@ -17,7 +18,10 @@ const SCENES = [
   { id: "statement", no: "03", label: "灯带空间" },
   { id: "glyphlab", no: "04", label: "字形实验室" },
   { id: "checkup", no: "05", label: "品牌体检" },
-  { id: "mirror", no: "06", label: "机械镜面" },
+  { id: "pricing", no: "06", label: "价目总表" },
+  { id: "packages", no: "07", label: "合作方式" },
+  { id: "team", no: "08", label: "写字的人" },
+  { id: "mirror", no: "09", label: "机械镜面" },
 ];
 
 export function SceneRail() {
@@ -54,7 +58,7 @@ export function SceneRail() {
   return <>
     <div className="scroll-progress" aria-hidden="true"><i ref={bar} /></div>
     <nav className="scene-rail" aria-label="场景导轨">
-      <span className="scene-rail-cap mono" aria-hidden="true">SCENES</span>
+      <span className="scene-rail-cap mono" aria-hidden="true">INDEX</span>
       {SCENES.map(s => <button key={s.id} type="button" className={"scene-dot" + (active === s.id ? " is-on" : "")}
         onClick={() => go(s.id)} aria-label={`${s.no} ${s.label}`} aria-current={active === s.id ? "true" : undefined}>
         <span className="scene-dot-no mono">{s.no}</span>
@@ -553,4 +557,305 @@ export function EchoWall() {
       </figure>)}
     </div>
   </section>;
+}
+
+/* ============================================================
+   价目总表 — 全部服务、全部明码标价，可搜索可筛选
+   ============================================================ */
+const money = (price: string) => {
+  const m = price.match(/[\d,]+/);
+  return m ? Number(m[0].replace(/,/g, "")) : 0;
+};
+const CATALOG = site.categories.map((cat, idx) => {
+  const products = cat.subcategories.flatMap(sub => sub.products.map(p => ({ ...p, sub: sub.name })));
+  const nums = products.map(p => money(p.price)).filter(n => n > 0);
+  return { cat, idx, products, min: nums.length ? Math.min(...nums) : 0, from: lowestPriceOf(cat) };
+});
+const ALL_PRICES = CATALOG.flatMap(c => c.products.map(p => money(p.price))).filter(n => n > 0);
+const PRICE_MIN = ALL_PRICES.length ? Math.min(...ALL_PRICES) : 0;
+const PRICE_MAX = ALL_PRICES.length ? Math.max(...ALL_PRICES) : 0;
+const PRICE_COUNT = CATALOG.reduce((n, c) => n + c.products.length, 0);
+
+const BANDS = [
+  { id: "all", label: "全部", lo: 0, hi: 999999 },
+  { id: "low", label: "400 元以内", lo: 1, hi: 399 },
+  { id: "mid", label: "400–599 元", lo: 400, hi: 599 },
+  { id: "high", label: "600–799 元", lo: 600, hi: 799 },
+  { id: "top", label: "800 元以上", lo: 800, hi: 999999 },
+] as const;
+type BandId = typeof BANDS[number]["id"];
+const NEGOTIABLE = PRICE_COUNT - ALL_PRICES.length;
+
+export function PriceIndex() {
+  const [q, setQ] = useState("");
+  const [band, setBand] = useState<BandId>("all");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const query = q.trim().toLowerCase();
+  const bandDef = BANDS.find(b => b.id === band) || BANDS[0];
+  const bandCount = (b: (typeof BANDS)[number]) => b.id === "all" ? PRICE_COUNT : ALL_PRICES.filter(n => n >= b.lo && n <= b.hi).length;
+
+  const visible = CATALOG.map(entry => {
+    const catText = `${entry.cat.title} ${entry.cat.en} ${entry.cat.tagline} ${entry.cat.subcategories.map(s => s.name).join(" ")}`.toLowerCase();
+    const catHit = !!query && catText.includes(query);
+    const products = entry.products.filter(p => {
+      const price = money(p.price);
+      if (price && (price < bandDef.lo || price > bandDef.hi)) return false;
+      if (!price && band !== "all") return false;
+      if (!query || catHit) return true;
+      return `${p.name} ${p.desc} ${p.sub} ${p.price}`.toLowerCase().includes(query);
+    });
+    return { ...entry, products };
+  }).filter(e => e.products.length > 0);
+  const filtering = !!query || band !== "all";
+
+  return <section id="pricing" className="pricing paper page-pad" aria-labelledby="pricing-title">
+    <div className="pricing-head">
+      <div className="section-tag mono"><i />PRICE INDEX <span>/ 价目总表</span></div>
+      <div className="pricing-title-row">
+        <h2 id="pricing-title">所有价格，<br />摊开来讲。</h2>
+        <p>{site.categories.length} 类服务、{ALL_PRICES.length} 个明码标价{NEGOTIABLE > 0 ? `、${NEGOTIABLE} 项面议` : ""}，从 ¥{PRICE_MIN} 到 ¥{PRICE_MAX}。<br />按关键词或预算筛一筛，点开任意一类看明细。</p>
+      </div>
+    </div>
+    <div className="pr-tools">
+      <label className="pr-search">
+        <span className="mono">SEARCH</span>
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="搜服务、小类或产品，如「海报」「短片」「包装」" aria-label="搜索价目" />
+      </label>
+      <div className="pr-bands" role="group" aria-label="按价格筛选">
+        {BANDS.map(b => <button type="button" key={b.id} className={"pr-band" + (band === b.id ? " is-on" : "")} onClick={() => setBand(b.id)} aria-pressed={band === b.id}>
+          {b.label}<span className="mono">{bandCount(b)}</span>
+        </button>)}
+      </div>
+    </div>
+    <div className="pr-list">
+      {visible.map(entry => {
+        const isOpen = filtering || openId === entry.cat.id;
+        return <div className={"pr-cat" + (isOpen ? " is-open" : "") + (filtering ? " is-filtered" : "")} key={entry.cat.id} style={{ "--pc": entry.cat.color } as CSSProperties}>
+          <button type="button" className="pr-row" onClick={() => setOpenId(openId === entry.cat.id ? null : entry.cat.id)} aria-expanded={isOpen}>
+            <span className="mono pr-no">{pad2(entry.idx + 1)}</span>
+            <span className="pr-swatch" aria-hidden="true" />
+            <span className="pr-name"><strong>{entry.cat.title}</strong><small className="mono">{entry.cat.en} — {entry.cat.tagline}</small></span>
+            <span className="pr-count mono">{entry.products.length} 项</span>
+            <span className="pr-from mono">{entry.from ? `¥${entry.from} 起` : "面议"}</span>
+            <span className="pr-plus" aria-hidden="true">+</span>
+          </button>
+          {isOpen && <div className="pr-body">
+            {entry.products.map((p, i) => <div className="pr-prod" key={p.name + i}>
+              <span className="mono pr-sub">{p.sub}</span>
+              <strong className="pr-prod-name">{p.name}</strong>
+              <span className="pr-desc">{p.desc}</span>
+              <span className="pr-price"><b>{p.price}</b><small className="mono">{p.cycle}</small></span>
+            </div>)}
+            <Link className="pr-more" href={`/services/${entry.cat.id}`}>打开「{entry.cat.title}」完整页面 <span aria-hidden="true">↗</span></Link>
+          </div>}
+        </div>;
+      })}
+      {visible.length === 0 && <p className="pr-empty">没有匹配的价目。换个词试试，比如「品牌」「视频」「包装」，或点「全部」。</p>}
+    </div>
+    <p className="pr-note mono">价格均为起步参考，含修改轮次与交付范围以最终方案为准 · 共 {PRICE_COUNT} 项，{ALL_PRICES.length} 项明码标价{NEGOTIABLE > 0 ? `、${NEGOTIABLE} 项面议` : ""}</p>
+  </section>;
+}
+
+/* ============================================================
+   合作方式 — 单点 / 全案 / 年度陪跑
+   ============================================================ */
+export function Packages() {
+  const { go } = useStudioScroll();
+  const brand = site.categories.find(c => c.id === "brand");
+  const brandFrom = brand ? lowestPriceOf(brand) : null;
+  const plans = [
+    {
+      no: "01", name: "单点合作", en: "ONE THING", line: "先解决一个最要紧的问题。",
+      fit: "已经有基础，只缺一个爆点，或一件能马上用的成品。",
+      price: String(PRICE_MIN), unit: "起", cycle: "1–2 周", prefill: "其他", deep: false,
+      items: ["任选 1 项服务，聚焦一个交付物", "2 轮修改 + 可编辑源文件", "1 次 30 分钟需求对齐", "附赠一份上线前检查清单"],
+    },
+    {
+      no: "02", name: "标准全案", en: "THE FULL WORD", line: "把一个字，写完整。",
+      fit: "品牌刚起步、要焕新，或者要推一个新品。",
+      price: brandFrom || String(PRICE_MIN), unit: "起", cycle: "4–8 周", prefill: "品牌全案", deep: true,
+      items: ["品牌策略、命名或口号", "视觉识别：主色、字体、版式", "3 件核心物料落地设计", "1 条 15 秒短片或 1 套主视觉", "全部源文件 + 品牌使用规范"],
+    },
+    {
+      no: "03", name: "年度陪跑", en: "YEARLY PARTNER", line: "每个月，都有人替你盯着品牌。",
+      fit: "需要持续内容与稳定输出的成长型品牌。",
+      price: String(PRICE_MAX), unit: "起 / 月", cycle: "12 个月起", prefill: "文案与内容", deep: false,
+      items: ["每月 1 个主选题 + 4 条短内容", "月度排期与数据复盘", "季度品牌体检与优化", "优先排期 + 专属沟通群", "年度交付一套品牌资产合集"],
+    },
+  ];
+  const choose = (value: string) => {
+    window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: value }));
+    go("contact");
+  };
+  return <section id="packages" className="packages page-pad" aria-labelledby="packages-title">
+    <div className="packages-head">
+      <div className="section-tag mono"><i />WAYS TO WORK TOGETHER <span>/ 合作方式</span></div>
+      <div className="packages-title-row">
+        <h2 id="packages-title">三种在一起<br />的方式。</h2>
+        <p>不确定选哪种？先去做一次品牌体检，或者开一张偏方。<br />选定之后，会带着对应的项目类型进入咨询表单。</p>
+      </div>
+    </div>
+    <div className="pk-grid">
+      {plans.map(p => <article className={"pk-card" + (p.deep ? " pk-card-deep" : "")} key={p.name}>
+        <div className="pk-top"><span className="mono">{p.no} / {p.en}</span><span className="mono pk-cycle">{p.cycle}</span></div>
+        <h3>{p.name}</h3>
+        <p className="pk-line">{p.line}</p>
+        <p className="pk-fit"><span className="mono">适合</span>{p.fit}</p>
+        <div className="pk-price"><span className="mono">¥</span><strong>{p.price}</strong><span className="mono">{p.unit}</span></div>
+        <ul className="pk-items">
+          {p.items.map(item => <li key={item}><i aria-hidden="true">✓</i>{item}</li>)}
+        </ul>
+        <button type="button" className="pk-cta" onClick={() => choose(p.prefill)}>选这个方式聊聊 <span aria-hidden="true">↗</span></button>
+      </article>)}
+    </div>
+    <p className="pk-note mono">以上为起步参考价，最终报价以需求范围与周期为准</p>
+  </section>;
+}
+
+/* ============================================================
+   团队 · 写字的人
+   ============================================================ */
+const TEAM = [
+  { name: "林知远", en: "LIN ZHIYUAN", role: "创意总监", glyphs: ["讠", "心"], line: "先想清楚要说什么，再想怎么好看。", color: "#7c8cff" },
+  { name: "苏晚", en: "SU WAN", role: "品牌设计", glyphs: ["目", "扌"], line: "一套系统要能被别人照着用，才算做完。", color: "#ff7a3e" },
+  { name: "陈默", en: "CHEN MO", role: "影像导演", glyphs: ["耳", "足"], line: "十五秒，也要有一个完整的呼吸。", color: "#ff4fa0" },
+  { name: "周一", en: "ZHOU YI", role: "内容与增长", glyphs: ["亻", "囗"], line: "发出去不是终点，被回应才是。", color: "#3ee6ff" },
+];
+const TEAM_FACTS: [string, string][] = [
+  ["2013", "成立年份"],
+  [String(site.radicals.length), "个偏旁 · 核心方法"],
+  [String(site.categories.length), "类服务 · 明码标价"],
+  ["3", "种合作方式"],
+];
+
+export function Team() {
+  return <section id="team" className="team page-pad" aria-labelledby="team-title">
+    <div className="team-head">
+      <div className="section-tag mono"><i />THE PEOPLE <span>/ 团队</span></div>
+      <div className="team-title-row">
+        <h2 id="team-title">写字的人。</h2>
+        <p>四个主理人，八块偏旁各有所长。项目由主理人亲自跟，<br />从第一句话到最后一版文件，不转手。</p>
+      </div>
+    </div>
+    <div className="team-grid">
+      {TEAM.map(m => <article className="team-card" key={m.name} style={{ "--tc": m.color } as CSSProperties}>
+        <div className="team-avatar" aria-hidden="true">
+          <span className="team-monogram">{m.name.slice(0, 1)}</span>
+          <span className="team-glyphs">{m.glyphs.map(g => <i key={g}>{g}</i>)}</span>
+        </div>
+        <span className="mono team-role">{m.role} / {m.en}</span>
+        <h3>{m.name}</h3>
+        <p>{m.line}</p>
+        <div className="team-tags mono">{m.glyphs.map(g => <span key={g}>负责「{g}」</span>)}</div>
+      </article>)}
+    </div>
+    <div className="team-facts">
+      {TEAM_FACTS.map(([n, label]) => <div key={label}><strong>{n}</strong><span className="mono">{label}</span></div>)}
+    </div>
+    <p className="team-note mono">示例团队 · 仅作版式演示，实际成员以工作室为准</p>
+  </section>;
+}
+
+/* ============================================================
+   ⌘K 命令面板 — 全站快速索引（场景 / 区块 / 服务 / 案例）
+   ============================================================ */
+const SECTION_LINKS = [
+  { id: "categories", label: "服务分类", en: "SERVICES" },
+  { id: "formats", label: "内容形态", en: "FORMATS" },
+  { id: "ideas", label: "灵感拆解", en: "IDEAS" },
+  { id: "radicals", label: "偏旁字典", en: "RADICALS" },
+  { id: "glyphlab", label: "字形实验室", en: "GLYPH LAB" },
+  { id: "checkup", label: "品牌体检", en: "CHECKUP" },
+  { id: "prescription", label: "品牌偏方", en: "PRESCRIPTION" },
+  { id: "pricing", label: "价目总表", en: "PRICE INDEX" },
+  { id: "packages", label: "合作方式", en: "PACKAGES" },
+  { id: "timeline", label: "工作室年表", en: "TIMELINE" },
+  { id: "team", label: "团队", en: "TEAM" },
+  { id: "echo", label: "回声墙", en: "ECHO WALL" },
+  { id: "contact", label: "联系 / 咨询", en: "CONTACT" },
+];
+
+type PaletteEntry = { key: string; group: string; label: string; sub?: string; hint: string; text: string; run: () => void };
+
+export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { go } = useStudioScroll();
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setQ(""); setActive(0);
+    const t = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  const entries = useMemo<PaletteEntry[]>(() => {
+    const list: PaletteEntry[] = [];
+    const jump = (id: string) => { onClose(); window.setTimeout(() => go(id), 90); };
+    SCENES.forEach(s => list.push({ key: "scene-" + s.id, group: "场景", label: s.label, sub: s.no, hint: "SCENE " + s.no, text: `${s.label} ${s.id} 场景 scene ${s.no}`, run: () => jump(s.id) }));
+    SECTION_LINKS.forEach(s => {
+      if (SCENES.some(x => x.id === s.id) || s.id === "categories") return;
+      list.push({ key: "sec-" + s.id, group: "区块", label: s.label, hint: s.en, text: `${s.label} ${s.en} ${s.id}`, run: () => jump(s.id) });
+    });
+    site.categories.forEach(c => {
+      const from = lowestPriceOf(c);
+      list.push({
+        key: "cat-" + c.id, group: "服务", label: c.title, sub: c.tagline, hint: from ? `¥${from} 起` : "面议",
+        text: `${c.title} ${c.en} ${c.tagline} ${c.id} ${c.subcategories.map(s => s.name).join(" ")}`,
+        run: () => window.dispatchEvent(new CustomEvent("pianpang:palette-category", { detail: c.id })),
+      });
+    });
+    site.works.forEach((w, i) => list.push({
+      key: "work-" + i, group: "案例", label: w.name, sub: w.title, hint: "CASE",
+      text: `${w.name} ${w.title} ${w.tags.join(" ")} 案例 case work`,
+      run: () => window.dispatchEvent(new CustomEvent("pianpang:palette-work", { detail: i })),
+    }));
+    return list;
+  }, [go, onClose]);
+
+  const query = q.trim().toLowerCase();
+  const filtered = useMemo(() => query ? entries.filter(e => e.text.toLowerCase().includes(query)) : entries, [entries, query]);
+  useEffect(() => { setActive(0); }, [query]);
+  useEffect(() => {
+    if (!open) return;
+    const node = document.querySelector<HTMLElement>(".palette-item.is-on");
+    node?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(a => Math.min(Math.max(0, filtered.length - 1), a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(a => Math.max(0, a - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); filtered[active]?.run(); }
+    else if (e.key === "Escape") { e.preventDefault(); onClose(); }
+  };
+
+  return <div className="palette" role="dialog" aria-modal="true" aria-label="全站快速索引"
+    onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="palette-panel">
+      <div className="palette-input-row">
+        <span className="mono palette-tag">⌘K INDEX</span>
+        <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKeyDown}
+          placeholder="搜索场景、区块、服务、案例…" aria-label="搜索全站" />
+        <button type="button" className="mono palette-esc" onClick={onClose}>ESC</button>
+      </div>
+      <div className="palette-list" role="listbox" aria-label="搜索结果">
+        {filtered.length === 0 && <p className="palette-empty">没有找到「{q}」——试试「品牌」「视频」「价目」或「团队」。</p>}
+        {filtered.map((item, i) => <button type="button" role="option" aria-selected={i === active} key={item.key}
+          className={"palette-item" + (i === active ? " is-on" : "")} onMouseEnter={() => setActive(i)} onClick={() => item.run()}>
+          <span className="mono palette-item-group">{item.group}</span>
+          <span className="palette-item-label">{item.label}{item.sub && <small>{item.sub}</small>}</span>
+          <span className="mono palette-item-hint">{item.hint}</span>
+        </button>)}
+      </div>
+      <div className="palette-foot mono"><span>↑↓ 选择</span><span>↵ 打开</span><span>ESC 关闭</span><span>{filtered.length} 条结果</span></div>
+    </div>
+  </div>;
 }
