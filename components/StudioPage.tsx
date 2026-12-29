@@ -4,7 +4,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { flushSync } from "react-dom";
-import { asset, site } from "@/content/site";
+import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 
@@ -13,9 +13,9 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
 const useIsoLayout = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function Mark({ className = "" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M3 3h34v34H3z" fill="currentColor" />
-    <path d="M10 11h20v4H10zm0 9h14v4H10zm0 9h20v3H10z" fill="#0A0A0B" />
+  return <svg className={className} viewBox="0 0 40 40" aria-hidden="true" fill="none">
+    <rect x="2" y="2" width="36" height="36" stroke="currentColor" strokeWidth="2.4" />
+    <path d="M9 10.5h22v4.2H9zm0 7.6h15v4.2H9zm0 7.6h22v4.2H9z" fill="currentColor" />
   </svg>;
 }
 
@@ -169,7 +169,7 @@ function starBurst(x: number, y: number, host: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const layer = document.createElement("span");
   layer.className = "star-burst";
-  const COLORS = ["#d8ff3e", "#7c8cff", "#ff4fa0", "#3ee6ff", "#ffc46e"];
+  const COLORS = ["#7c8cff", "#f4f1e9", "#1e35ff", "#d8ff3e"];
   for (let i = 0; i < 14; i++) {
     const s = document.createElement("i");
     const a = (Math.PI * 2 * i) / 14 + Math.random() * .5;
@@ -202,7 +202,7 @@ function CategoryDetail({ cat, index, initialSubcategory, close }: {
     return () => window.removeEventListener("keydown", key);
   }, [close, go]);
   const sub = cat.subcategories[subIndex];
-  return <div className="category-detail" style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient } as React.CSSProperties}>
+  return <div className="category-detail" style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient, "--cat-contrast": contrastOn(cat.color) } as React.CSSProperties}>
     <div className="category-detail-bar">
       <button className="category-back" onClick={close} aria-label="返回服务分类页">← 返回分类</button>
       <span className="mono">SERVICE / {num(index)}</span>
@@ -287,7 +287,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
       s.className = "page-star";
       s.style.left = Math.random() * w + "px";
       s.style.top = Math.random() * h + "px";
-      s.style.background = ["#d8ff3e", "#7c8cff", "#ff4fa0", "#3ee6ff"][i % 4];
+      s.style.background = ["#7c8cff", "#f4f1e9", "#d8ff3e", "#1e35ff"][i % 4];
       grid.appendChild(s);
       gsap.fromTo(s, { scale: 0, opacity: 1 }, {
         scale: 1.6, opacity: 0, duration: .9, delay: Math.random() * .4, ease: "power2.out", onComplete: () => s.remove(),
@@ -440,12 +440,15 @@ function Showreel() {
 
 type Work = (typeof site.works)[number];
 function WorkVisual({ work, index, transitionName }: { work: Work; index: number; transitionName?: string }) {
-  return <div className={"work-visual work-visual-" + index} style={{ viewTransitionName: transitionName }}>
-    <img src={asset("/media/" + work.image + ".webp")} alt={work.alt} />
-    <div className="visual-label mono"><span>PIANPANG / CASE STUDY</span><span>{num(index)}</span></div>
-    <div className="visual-title">{work.name}</div>
+  const isCampaignPoster = work.visualTreatment === "campaign-poster";
+  return <div className={"work-visual work-visual-" + index + (isCampaignPoster ? " work-visual-campaign-poster" : "")} style={{ viewTransitionName: transitionName }}>
+    <img src={caseImage(work)} alt={work.alt} />
+    {!isCampaignPoster && <>
+      <div className="visual-label mono"><span>PIANPANG / CASE STUDY</span><span>{num(index)}</span></div>
+      <div className="visual-title">{work.name}</div>
+    </>}
     {work.film && <span className="work-film-badge mono"><span aria-hidden="true">▶</span> WATCH FILM · 00:15</span>}
-    <div className="visual-cross" aria-hidden="true">+</div>
+    {!isCampaignPoster && <div className="visual-cross" aria-hidden="true">+</div>}
   </div>;
 }
 
@@ -479,18 +482,18 @@ function Works({ open, openAll, selected }: { open: (i: number) => void; openAll
     <div className="works-stage">
       <div className="works-head page-pad"><SectionTag en="SELECTED WORK" cn="示例案例" />
         <div className="works-controls" role="group" aria-label="翻阅案例">
-          <span className="mono">01 — 04</span>
+          <span className="mono">01 — {num(site.works.length - 1)}</span>
           <button type="button" aria-label="上一个案例" onClick={() => move(-1)}>←</button>
           <button type="button" aria-label="下一个案例" onClick={() => move(1)}>→</button>
         </div>
       </div>
       <div className="works-track" ref={track}>
-        {site.works.map((work, i) => <button className="work-card" key={work.name} onClick={() => open(i)}>
+        {site.works.map((work, i) => <button className={"work-card" + (work.visualTreatment === "campaign-poster" ? " work-card-featured" : "")} key={work.name} onClick={() => open(i)}>
           <WorkVisual work={work} index={i} transitionName={selected === i ? undefined : "case-visual-" + i} />
           <div className="work-info"><span className="mono">{num(i)}</span><div><h2>{work.name}</h2><p>{work.title}</p></div><b>↗</b></div>
           <div className="work-tags mono">{work.tags.join(" / ")}</div>
         </button>)}
-        <button className="all-card" onClick={openAll}><span className="mono">ALL WORKS / 04</span><strong>查看全部<br />作品 ↗</strong></button>
+        <button className="all-card" onClick={openAll}><span className="mono">ALL WORKS / {num(site.works.length - 1)}</span><strong>查看全部<br />作品 ↗</strong></button>
       </div>
       <div className="works-progress"><i /></div>
     </div>
@@ -500,6 +503,7 @@ function Works({ open, openAll, selected }: { open: (i: number) => void; openAll
 function IdeaNotes({ openCategory }: { openCategory: (id: string, subcategory?: string) => void }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const work = site.works[activeIndex];
+  const isCampaignPoster = work.visualTreatment === "campaign-poster";
   return <section id="ideas" className="idea-notes paper page-pad" aria-labelledby="ideas-title">
     <div className="ideas-heading">
       <SectionTag en="IDEA NOTES / CONCEPT EXERCISES" cn="创意拆解" />
@@ -525,11 +529,13 @@ function IdeaNotes({ openCategory }: { openCategory: (id: string, subcategory?: 
           <span className="mono">{num(i)} / CONCEPT</span><strong>{item.name}</strong><span>{item.title}</span>
         </button>)}
       </div>
-      <article id="idea-panel" className="idea-panel" role="tabpanel" aria-labelledby={"idea-tab-" + activeIndex} tabIndex={0}>
-        <div className={"idea-art idea-art-" + activeIndex}>
-          <img src={asset("/media/" + work.image + ".webp")} alt={work.alt} />
-          <span className="idea-art-label mono">PIANPANG / IDEA STUDY</span>
-          <span className="idea-art-mark">{num(activeIndex)}</span>
+      <article id="idea-panel" className={"idea-panel" + (isCampaignPoster ? " idea-panel-campaign-poster" : "")} role="tabpanel" aria-labelledby={"idea-tab-" + activeIndex} tabIndex={0}>
+        <div className={"idea-art idea-art-" + activeIndex + (isCampaignPoster ? " idea-art-poster" : "")}>
+          <img src={caseImage(work)} alt={work.alt} />
+          {!isCampaignPoster && <>
+            <span className="idea-art-label mono">PIANPANG / IDEA STUDY</span>
+            <span className="idea-art-mark">{num(activeIndex)}</span>
+          </>}
         </div>
         <div className="idea-copy">
           <span className="idea-disclaimer mono">CONCEPT EXERCISE / 概念演绎</span>
@@ -662,9 +668,9 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     <div className="footer-works">
       <div className="footer-works-heading"><span className="mono">SELECTED / CONCEPT CASES</span><span className="mono">EXAMPLES — 03</span></div>
       <div className="footer-work-grid">
-        {site.works.slice(0, 3).map((work, i) => <button className="footer-work-card" key={work.name}
+        {site.works.slice(0, 3).map((work, i) => <button className={"footer-work-card" + (work.visualTreatment === "campaign-poster" ? " footer-work-card-poster" : "")} key={work.name}
           aria-label={`打开示例案例：${work.name}`} onClick={() => openCase(i)}>
-          <img src={asset("/media/" + work.image + ".webp")} alt="" />
+          <img src={caseImage(work)} alt="" />
           <span className="footer-work-index mono">{num(i)} / 示例</span>
           <strong>{work.name}</strong><span className="footer-work-arrow" aria-hidden="true">↗</span>
         </button>)}
@@ -839,7 +845,7 @@ function CaseDialog({ index, close, navigate }: { index: number; close: () => vo
         </div>
       </div>
       {work.film ? <div className="documentary-player">
-        <video ref={filmVideo} controls autoPlay playsInline preload="metadata" poster={asset("/media/" + work.film.poster + ".webp")}
+        <video ref={filmVideo} controls autoPlay playsInline preload="metadata" poster={caseImage(work)}
           src={asset("/media/" + work.film.source)} aria-label={`${work.name}纪录片风格概念短片`}
           onPlay={() => setFilmMessage("")} onError={() => setFilmMessage("视频暂时无法播放，请检查网络或稍后重试。")} />
         <span className="documentary-label mono">FIELD NOTES / CONCEPT FILM · 00:{String(work.film.duration).padStart(2, "0")}</span>
@@ -880,9 +886,11 @@ function GalleryDialog({ close, open }: { close: () => void; open: (i: number) =
     return () => { window.removeEventListener("keydown", key); prev?.focus({ preventScroll: true }); };
   }, [close]);
   return <div className="dialog-backdrop"><div ref={box} className="case-dialog paper" role="dialog" aria-modal="true" aria-label="全部示例作品">
-    <div className="dialog-bar"><span className="mono">ALL WORKS / 04</span><button onClick={close}>关闭 ×</button></div>
-    <div className="gallery-grid">{site.works.map((work, i) => <button key={work.name} onClick={() => open(i)}>
-      <img src={asset("/media/" + work.image + ".webp")} alt={work.alt} /><span>{num(i)} / {work.name} ↗</span>
+    <div className="dialog-bar"><span className="mono">ALL WORKS / {num(site.works.length - 1)}</span><button onClick={close}>关闭 ×</button></div>
+    <div className="gallery-grid">{site.works.map((work, i) => <button key={work.name}
+      className={work.visualTreatment === "campaign-poster" ? "gallery-poster" : undefined}
+      onClick={() => open(i)}>
+      <img src={caseImage(work)} alt={work.alt} /><span>{num(i)} / {work.name} ↗</span>
     </button>)}</div>
   </div></div>;
 }
@@ -926,6 +934,7 @@ function PageContent() {
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <Cursor root={root} />
+    <div className="grain" aria-hidden="true" />
   </div>;
 }
 

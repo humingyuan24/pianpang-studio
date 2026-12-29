@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import type { Category } from "@/content/site";
-import { asset, site } from "@/content/site";
+import { asset, contrastOn, site } from "@/content/site";
 
 const categoryImages: Record<string, string> = {
   brand: "corn",
@@ -36,7 +36,7 @@ export function ServiceSelectionPage({ category, categoryIndex }: {
   ].join("\n"))}`;
   const backdrop = categoryImages[category.id] || "studio";
 
-  return <main className="service-selection-page" style={{ "--cat-color": category.color, "--cat-grad": category.gradient } as CSSProperties}>
+  return <main className="service-selection-page" style={{ "--cat-color": category.color, "--cat-grad": category.gradient, "--cat-contrast": contrastOn(category.color) } as CSSProperties}>
     <div className="service-selection-backdrop" aria-hidden="true">
       <img src={asset(`/media/${backdrop}.webp`)} alt="" />
     </div>

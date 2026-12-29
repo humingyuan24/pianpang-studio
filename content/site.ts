@@ -17,6 +17,7 @@ export type DocumentaryFilm = { source: string; poster: string; duration: number
 export type CaseStudy = {
   name: string; title: string; tags: string[]; image: string; alt: string; challenge: string; idea: string;
   deliverables: string[]; categoryId: string; subcategory: string; film?: DocumentaryFilm;
+  imageExtension?: "webp" | "png"; visualTreatment?: "campaign-poster";
 };
 
 export const site = {
@@ -190,6 +191,7 @@ export const site = {
     { id:"deck", label:"PPT", en:"DECKS", title:"把复杂的事，讲得一眼就懂。", note:"教学课件与演示视觉；从信息结构到每一页的节奏。", image:"studio", alt:"桌面与工作空间的编辑式构图", categoryId:"education", subcategory:"教学课件", product:"基础课件" },
   ] as ContentFormat[],
   works: [
+    { name: "巷口修复室", title: "修好，继续生活。", tags: ["人物广告", "品牌故事", "概念主视觉"], image: "person-repair", imageExtension: "png", visualTreatment: "campaign-poster", alt: "人物广告概念海报：街角修复师手握一只修好的铜铃，主标题为“修好，继续生活”", challenge: "当东西坏了，大家第一反应是换新；一间街角修理铺，如何让“修”重新被看见？", idea: "让一只修好的铜铃成为叙事接力棒：从修理师的手、抬起的目光，到铃声回到清晨街巷。一个人的手艺，把旧物送回具体的日常。", deliverables: ["人物广告主视觉", "15 秒多镜头概念短片", "修复故事图文"], categoryId: "film", subcategory: "品牌形象片", film: { source: "person-repair-film.mp4", poster: "person-repair", duration: 15 } },
     { name: "北纬47° 鲜食玉米", title: "把一根玉米讲成一个产地", tags: ["品牌焕新", "包装系统", "电商视觉"], image: "corn", alt: "开阔的农田与地平线，概念案例摄影示意", challenge: "如何让日常农产品拥有清晰、好记的产地线索？", idea: "把北纬坐标转成识别符号，让田垄的节奏延伸到包装和商品页。", deliverables: ["包装主视觉", "电商详情页", "产地短片"], categoryId: "brand", subcategory: "品牌焕新", film: { source: "corn-documentary.mp4", poster: "corn", duration: 15 } },
     { name: "回响 LIVE", title: "让每场演出都值得拍照", tags: ["年度主视觉", "海报系统", "现场内容"], image: "live", alt: "舞台与演出现场，概念案例摄影示意", challenge: "演出结束后，怎样让现场记忆继续被分享？", idea: "把灯光和声音的节奏转译成一套可延展的现场识别，让海报、舞台和短片说同一种语言。", deliverables: ["年度主视觉", "现场导视", "竖版短片"], categoryId: "events", subcategory: "活动视觉", film: { source: "live-documentary.mp4", poster: "live", duration: 15 } },
     { name: "山外山 精酿", title: "苦一点，才像大人", tags: ["新品上市", "TVC", "快闪"], image: "beer", alt: "精酿啤酒摄影，概念案例摄影示意", challenge: "新品很多，如何让一款精酿在货架上先被看见？", idea: "用克制的瓶身信息和一句有态度的短句，把风味转成容易复述的品牌记忆。", deliverables: ["瓶标与包装", "上市海报", "社交短片"], categoryId: "visual", subcategory: "包装设计", film: { source: "beer-documentary.mp4", poster: "beer", duration: 15 } },
@@ -212,3 +214,11 @@ export const site = {
 };
 
 export const asset = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || "") + path;
+export const caseImage = (work: CaseStudy) => asset(`/media/${work.image}.${work.imageExtension || "webp"}`);
+/* 根据品牌色亮度选择其上的字色，保证大字号展示时的对比度 */
+export const contrastOn = (hex: string) => {
+  const raw = hex.replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map(c => c + c).join("") : raw;
+  const r = parseInt(full.slice(0, 2), 16), g = parseInt(full.slice(2, 4), 16), b = parseInt(full.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5 ? "#0c0c0d" : "#f4f1e9";
+};
