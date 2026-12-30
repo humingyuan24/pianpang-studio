@@ -811,6 +811,7 @@ const SECTION_LINKS = [
   { id: "makeover", label: "改造对比", en: "BEFORE / AFTER" },
   { id: "orderflow", label: "下单流程", en: "HOW TO ORDER" },
   { id: "booking", label: "预约沟通", en: "BOOK A CALL" },
+  { id: "portal", label: "我的进度 / 意向单", en: "CLIENT CONSOLE" },
   { id: "timeline", label: "工作室年表", en: "TIMELINE" },
   { id: "team", label: "团队", en: "TEAM" },
   { id: "echo", label: "回声墙", en: "ECHO WALL" },

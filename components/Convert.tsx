@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import { useStudioScroll } from "./SmoothScrollProvider";
-import { cartStore } from "./Shop";
+import { bookingStore, cartStore } from "./Shop";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const parsePrice = (price: string) => Number(price.match(/[\d,]+/)?.[0].replace(/,/g, "")) || 0;
@@ -241,6 +241,7 @@ export function BookingSlots() {
     const d = selectedDate;
     if (!d || !slot) return;
     const label = `${d.getMonth() + 1}月${d.getDate()}日 ${WEEK[d.getDay()]} ${slot}`;
+    bookingStore.add(label);
     window.dispatchEvent(new CustomEvent("pianpang:booking", {
       detail: `【预约沟通】期望时间：${label}\n沟通方式：线上语音 / 线下到店（可在下方补充）\n我想先聊：`,
     }));

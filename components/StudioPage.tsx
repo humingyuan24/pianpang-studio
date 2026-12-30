@@ -9,8 +9,9 @@ import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
 import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare, OrderFlow } from "./Expanded";
-import { CartDrawer, CartIcon } from "./Shop";
+import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { Estimator, PlanMatrix, BookingSlots } from "./Convert";
+import { OrderConsole } from "./Portal";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -48,6 +49,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
       <nav className="desktop-nav" aria-label="主导航">
         {site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
         <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">搜索<kbd className="mono">⌘K</kbd></button>
+        <PortalIcon />
         <CartIcon />
         <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>聊聊项目 <span>↗</span></a>
       </nav>
@@ -56,6 +58,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
     {menu && <div id="mobile-menu" className="mobile-menu">
       {site.nav.map((n, i) => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
       <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>搜索全站<span aria-hidden="true">⌕</span></button>
+      <button type="button" className="mobile-search" onClick={() => visit("portal")}><small className="mono">YOU</small>我的进度 / 意向单<span aria-hidden="true">↗</span></button>
     </div>}
   </>;
 }
@@ -730,7 +733,10 @@ function InquiryForm() {
       const form = formRef.current;
       if (!form || !text) return;
       const brief = form.elements.namedItem("brief") as HTMLTextAreaElement | null;
-      if (brief) brief.value = text;
+      if (brief) {
+        const bookingBlock = brief.value.match(/【预约沟通】[\s\S]*?(?=\n\n【意向订单|$)/)?.[0]?.trim();
+        brief.value = bookingBlock && !text.includes("【预约沟通】") ? `${text}\n\n${bookingBlock}` : text;
+      }
       const match = text.match(/合计参考：¥([\d,]+)/);
       const total = match ? Number(match[1].replace(/,/g, "")) : 0;
       const budget = form.elements.namedItem("budget") as HTMLSelectElement | null;
@@ -815,7 +821,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
-      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "booking", label: "预约沟通" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
@@ -1144,7 +1150,7 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><OrderFlow /><BookingSlots /><Timeline /><Team /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><OrderFlow /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><Clients />
       <EchoWall />
       <MirrorField />
     </main>

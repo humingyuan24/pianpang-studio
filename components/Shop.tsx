@@ -110,6 +110,91 @@ export function couponDiscount(code: string, subtotal: number): { amount: number
   return { amount: Math.min(c.off, subtotal), coupon: c };
 }
 
+/* ---------- 意向单记录 / 预约记录（本地客户工作台） ---------- */
+export type OrderRecord = {
+  id: string;
+  createdAt: number;
+  items: CartItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  coupon?: string;
+  brief: string;
+  contactedAt?: number;
+};
+
+export type BookingRecord = {
+  id: string;
+  createdAt: number;
+  label: string;
+};
+
+const ORDER_KEY = "pianpang-orders-v1";
+const BOOKING_KEY = "pianpang-bookings-v1";
+
+function loadJSON<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) as T : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let orders: OrderRecord[] = loadJSON<OrderRecord[]>(ORDER_KEY, []);
+let bookings: BookingRecord[] = loadJSON<BookingRecord[]>(BOOKING_KEY, []);
+const orderListeners = new Set<() => void>();
+const bookingListeners = new Set<() => void>();
+
+function emitOrders() {
+  try { window.localStorage.setItem(ORDER_KEY, JSON.stringify(orders)); } catch { /* ignore */ }
+  orderListeners.forEach(fn => fn());
+}
+function emitBookings() {
+  try { window.localStorage.setItem(BOOKING_KEY, JSON.stringify(bookings)); } catch { /* ignore */ }
+  bookingListeners.forEach(fn => fn());
+}
+
+export const orderStore = {
+  subscribe(fn: () => void) { orderListeners.add(fn); return () => { orderListeners.delete(fn); }; },
+  getSnapshot() { return orders; },
+  add(order: OrderRecord) { orders = [order, ...orders].slice(0, 30); emitOrders(); },
+  markContacted(id: string) {
+    orders = orders.map(o => o.id === id ? { ...o, contactedAt: Date.now() } : o);
+    emitOrders();
+  },
+  remove(id: string) { orders = orders.filter(o => o.id !== id); emitOrders(); },
+};
+
+export const bookingStore = {
+  subscribe(fn: () => void) { bookingListeners.add(fn); return () => { bookingListeners.delete(fn); }; },
+  getSnapshot() { return bookings; },
+  add(label: string) {
+    const booking: BookingRecord = {
+      id: "BK" + Date.now().toString(36).toUpperCase().slice(-6),
+      createdAt: Date.now(),
+      label,
+    };
+    bookings = [booking, ...bookings].slice(0, 20);
+    emitBookings();
+    return booking;
+  },
+  remove(id: string) { bookings = bookings.filter(b => b.id !== id); emitBookings(); },
+};
+
+const EMPTY_ORDERS: OrderRecord[] = [];
+const EMPTY_BOOKINGS: BookingRecord[] = [];
+export const useOrders = () => useSyncExternalStore(orderStore.subscribe, orderStore.getSnapshot, () => EMPTY_ORDERS);
+export const useBookings = () => useSyncExternalStore(bookingStore.subscribe, bookingStore.getSnapshot, () => EMPTY_BOOKINGS);
+
+export function makeOrderId() {
+  const d = new Date();
+  const date = `${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `PP${date}${rand}`;
+}
+
 export const openCart = () => {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_EVENT));
 };
@@ -168,6 +253,29 @@ export function CartIcon({ iconOnly = false, className = "" }: { iconOnly?: bool
   );
 }
 
+/* ---------- 客户进度台入口 ---------- */
+export function PortalIcon({ className = "" }: { className?: string }) {
+  const orders = useOrders();
+  const bookings = useBookings();
+  const { go } = useStudioScroll();
+  const active = orders.length + bookings.length;
+  return (
+    <button
+      type="button"
+      className={"cart-icon portal-icon" + (active ? " has-items" : "") + (className ? " " + className : "")}
+      onClick={() => go("portal")}
+      aria-label={`我的进度，${orders.length} 个意向单，${bookings.length} 条预约`}
+    >
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <rect x="4" y="4.5" width="16" height="15" rx="2.5" />
+        <path d="M8 9h8M8 13h5M8 16h3" />
+      </svg>
+      <span>进度</span>
+      {active > 0 && <i className="cart-badge">{active > 99 ? "99+" : active}</i>}
+    </button>
+  );
+}
+
 /* ---------- 方案单抽屉 ---------- */
 export function CartDrawer() {
   const list = useCart();
@@ -200,11 +308,12 @@ export function CartDrawer() {
 
   if (!open) return null;
 
-  const orderText = () => {
+  const orderText = (orderId?: string) => {
     const lines = list.map((it, i) =>
       `${i + 1}. ${it.name}${it.meta ? ` / ${it.meta}` : ""} ×${it.qty} — ¥${(it.price * it.qty).toLocaleString("zh-CN")}`);
     return [
       "【意向订单 · 偏旁广告】",
+      orderId ? `意向单号：${orderId}（可在「我的进度」中查看）` : "",
       ...lines,
       `商品小计：¥${subtotal.toLocaleString("zh-CN")}`,
       discount > 0 ? `优惠（${code}）：-¥${discount.toLocaleString("zh-CN")}` : "优惠：无",
@@ -245,7 +354,20 @@ export function CartDrawer() {
 
   const checkout = () => {
     if (!list.length) return;
-    window.dispatchEvent(new CustomEvent("pianpang:order", { detail: orderText() }));
+    const id = makeOrderId();
+    const brief = orderText(id);
+    orderStore.add({
+      id,
+      createdAt: Date.now(),
+      items: list.map(it => ({ ...it })),
+      subtotal,
+      discount,
+      total,
+      coupon: discount > 0 ? code : undefined,
+      brief,
+    });
+    window.dispatchEvent(new CustomEvent("pianpang:order", { detail: brief }));
+    window.dispatchEvent(new CustomEvent("pianpang:order-created", { detail: id }));
     cartStore.clear();
     couponStore.clear();
     setCouponInput(""); setCouponMsg("");
