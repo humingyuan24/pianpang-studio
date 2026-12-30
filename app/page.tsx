@@ -1,2 +1,5 @@
 import { StudioPage } from "@/components/StudioPage";
-export default function Home() { return <StudioPage />; }
+
+export default function Home() {
+  return <StudioPage view="home" />;
+}

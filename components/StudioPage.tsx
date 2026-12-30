@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { flushSync } from "react-dom";
@@ -15,6 +16,8 @@ import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
+import { consumeInquiryHandoff, clearInquiryHandoff } from "@/lib/inquiryHandoff";
+import { routeForSection, SUB_NAV, takeScrollTarget, VIEW_PATHS, type StudioView } from "@/lib/routes";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -30,7 +33,13 @@ function Mark({ className = "" }: { className?: string }) {
 
 function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boolean) => void; openPalette: () => void }) {
   const { go } = useStudioScroll();
+  const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const isActive = (id: string) => {
+    const route = routeForSection(id);
+    return route === normalizedPath || (route === "/services" && normalizedPath.startsWith("/services/"));
+  };
   useEffect(() => {
     const trigger = ScrollTrigger.create({
       start: 0, end: "max",
@@ -50,7 +59,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
         <Mark /><span>偏旁<sup>®</sup><small>PIANPANG</small></span>
       </a>
       <nav className="desktop-nav" aria-label="主导航">
-        {site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
+        {site.nav.map(n => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} aria-current={isActive(n.id) ? "page" : undefined} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
         <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">搜索<kbd className="mono">⌘K</kbd></button>
         <PortalIcon />
         <CartIcon />
@@ -59,7 +68,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
     </header>
     {menu && <div id="mobile-menu" className="mobile-menu">
-      {site.nav.map((n, i) => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
+      {site.nav.map((n, i) => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
       <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>搜索全站<span aria-hidden="true">⌕</span></button>
       <button type="button" className="mobile-search" onClick={() => visit("portal")}><small className="mono">YOU</small>我的进度 / 意向单<span aria-hidden="true">↗</span></button>
     </div>}
@@ -151,6 +160,51 @@ function Hero() {
       </div>
     </div>
   </section>;
+}
+
+function RouteGateway() {
+  const cards = [
+    { path: VIEW_PATHS.services, n: "01", glyph: "价", title: "看服务与价目", desc: "25 个大类、150 项明码标价，小预算也知道钱花在哪。", meta: "¥229 起", tone: "blue" },
+    { path: VIEW_PATHS.work, n: "02", glyph: "作", title: "看创意作品", desc: "海报、短片、门店改造和概念案例，先看活儿对不对脾气。", meta: "CONCEPT WORKS", tone: "orange" },
+    { path: VIEW_PATHS.pricing, n: "03", glyph: "算", title: "算套餐预算", desc: "三档套餐、详细对比、智能报价和优惠券，不搞结账时加价。", meta: "30 秒算清", tone: "lime" },
+    { path: VIEW_PATHS.studio, n: "04", glyph: "字", title: "进品牌实验室", desc: "偏旁字典、字形实验、品牌体检和偏方推荐，先给自己号号脉。", meta: "INTERACTIVE", tone: "violet" },
+    { path: VIEW_PATHS.booking, n: "05", glyph: "约", title: "约主理人唠唠", desc: "挑个方便时间，自动填进咨询单；30 分钟，先给可执行建议。", meta: "不推销套餐", tone: "cyan" },
+    { path: VIEW_PATHS.portal, n: "06", glyph: "单", title: "查我的进度", desc: "方案单、预约记录、优惠券和本地意向单，不用翻聊天记录。", meta: "LOCAL ONLY", tone: "dark" },
+  ];
+  return <section className="route-gateway paper page-pad" aria-labelledby="gateway-title">
+    <div className="rg-head">
+      <div>
+        <SectionTag en="CHOOSE YOUR ROOM" cn="分页导航" />
+        <h2 id="gateway-title">网页太长不扒拉，<br />直接进你要的那间屋。</h2>
+      </div>
+      <p>看价、看作品、算预算、约时间、查方案单，各成一页。该细的地方细，该快的地方快，不把所有内容硬堆成一条长街。</p>
+    </div>
+    <div className="rg-grid">
+      {cards.map(card => (
+        <Link key={card.path} href={card.path} className={"rg-card rg-" + card.tone}>
+          <span className="rg-top mono"><i>{card.n}</i>{card.meta}<b aria-hidden="true">↗</b></span>
+          <span className="rg-glyph" aria-hidden="true">{card.glyph}</span>
+          <h3>{card.title}</h3>
+          <p>{card.desc}</p>
+          <span className="rg-line" aria-hidden="true"><i /></span>
+        </Link>
+      ))}
+    </div>
+  </section>;
+}
+
+function ModuleSwitcher() {
+  const pathname = usePathname();
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const group = SUB_NAV.find(item => item.match.includes(normalizedPath));
+  if (!group) return null;
+  return <div className="module-switch-shell">
+    <nav className="module-switch page-pad" aria-label="同组页面切换">
+      {group.items.map(item => (
+        <Link key={item.path} href={item.path} className={normalizedPath === item.path ? "is-on" : ""}>{item.label}</Link>
+      ))}
+    </nav>
+  </div>;
 }
 
 function SideIndex({ en, cn, index, phrase }: { en: string; cn: string; index: number; phrase: string }) {
@@ -745,6 +799,38 @@ function FAQ() {
 function InquiryForm() {
   const [status, setStatus] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const handoff = consumeInquiryHandoff();
+    const form = formRef.current;
+    if (!form) return;
+    const brief = form.elements.namedItem("brief") as HTMLTextAreaElement | null;
+    const budget = form.elements.namedItem("budget") as HTMLSelectElement | null;
+    const typeField = form.elements.namedItem("type") as HTMLSelectElement | null;
+
+    if (handoff.type && typeField && Array.from(typeField.options).some(o => o.value === handoff.type)) {
+      typeField.value = handoff.type;
+    }
+    if (handoff.brief && brief) {
+      brief.value = handoff.brief;
+      const match = handoff.brief.match(/合计参考：¥([\d,]+)/);
+      const total = match ? Number(match[1].replace(/,/g, "")) : 0;
+      if (budget && total > 0) {
+        const label = total <= 300 ? "300 元以内" : total <= 500 ? "300–500 元" : total <= 800 ? "500–800 元" : "800 元以上";
+        if (Array.from(budget.options).some(o => o.value === label)) budget.value = label;
+      }
+      setStatus(
+        handoff.source === "booking"
+          ? "已带入你选择的预约时间，补上称呼和联系方式即可发送；时间以最终确认邮件为准。"
+          : handoff.source === "mixed"
+            ? "意向单和预约时间已带入项目说明，补上称呼和联系方式即可发送。"
+            : "意向单已填入项目说明，补上称呼和联系方式即可发送；当前为人工确认，不会产生线上扣款。"
+      );
+    } else if (handoff.type) {
+      setStatus(`已为你预填项目类型「${handoff.type}」，补充说明后即可发送。`);
+    }
+  }, []);
+
   useEffect(() => {
     const prefill = (event: Event) => {
       const type = (event as CustomEvent<string>).detail;
@@ -797,7 +883,7 @@ function InquiryForm() {
     "项目类型：" + data.get("type"), "预算：" + (data.get("budget") || "待沟通"), "项目说明：" + data.get("brief")].join("\n");
   const copyBrief = async (form: HTMLFormElement) => {
     if (!form.reportValidity()) return;
-    try { await navigator.clipboard.writeText(briefText(new FormData(form))); setStatus("咨询内容已复制，可粘贴到邮件中发送。"); }
+    try { await navigator.clipboard.writeText(briefText(new FormData(form))); clearInquiryHandoff(); setStatus("咨询内容已复制，可粘贴到邮件中发送。"); }
     catch { setStatus("无法自动复制，请直接发送邮件至 " + site.email); }
   };
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -805,6 +891,7 @@ function InquiryForm() {
     const data = new FormData(event.currentTarget);
     const body = briefText(data);
     if (site.email) {
+      clearInquiryHandoff();
       window.location.href = "mailto:" + site.email + "?subject=" + encodeURIComponent("项目咨询 · " + data.get("name")) + "&body=" + encodeURIComponent(body);
       setStatus("已打开邮件应用，请在邮件中确认发送。");
     } else {
@@ -833,13 +920,13 @@ function InquiryForm() {
   </form>;
 }
 
-function Footer({ openCase }: { openCase: (index: number) => void }) {
+function Footer({ openCase, withInquiry = false }: { openCase: (index: number) => void; withInquiry?: boolean }) {
   const { go } = useStudioScroll();
-  return <footer id="contact" className="footer ink page-pad">
-    <SectionTag en="NEXT PROJECT" cn="下一个项目" />
-    <a className="footer-cta" href="#inquiry" onClick={e => { e.preventDefault(); go("inquiry"); }}>聊聊你的品牌 <span>↗</span></a>
-    <div id="inquiry"><InquiryForm /></div>
-    <div className="footer-works">
+  return <footer id="contact" className={"footer ink page-pad" + (withInquiry ? " footer-with-form" : " footer-route")}>
+    <SectionTag en="NEXT PROJECT" cn={withInquiry ? "下一个项目" : "偏旁广告"} />
+    <a className="footer-cta" href="#inquiry" onClick={e => { e.preventDefault(); go("inquiry"); }}>{withInquiry ? "聊聊你的品牌" : "去咨询页聊需求"} <span>↗</span></a>
+    {withInquiry && <div id="inquiry"><InquiryForm /></div>}
+    {withInquiry && <div className="footer-works">
       <div className="footer-works-heading"><span className="mono">SELECTED / CONCEPT CASES</span><span className="mono">EXAMPLES — 03</span></div>
       <div className="footer-work-grid">
         {site.works.slice(0, 3).map((work, i) => <button className={"footer-work-card" + (work.visualTreatment === "campaign-poster" ? " footer-work-card-poster" : "")} key={work.name}
@@ -850,7 +937,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
         </button>)}
       </div>
       <p className="footer-work-note">案例为概念演绎示例；正式合作案例将持续更新。</p>
-    </div>
+    </div>}
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
       <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "成交保障" }, { id: "fit", label: "合作筛选" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
@@ -1120,15 +1207,54 @@ function GalleryDialog({ close, open }: { close: () => void; open: (i: number) =
   </div></div>;
 }
 
-function PageContent() {
+const CATEGORY_HANDOFF_KEY = "pianpang-category-handoff-v1";
+
+function PageContent({ view }: { view: StudioView }) {
   const root = useRef<HTMLDivElement>(null);
   const [cap, setCap] = useState(0), [step, setStep] = useState(0);
   const [menu, setMenu] = useState(false), [selected, setSelected] = useState<number | "all" | null>(null);
   const [categorySelection, setCategorySelection] = useState<{ categoryId: string; subcategoryName?: string } | null>(null);
   const [palette, setPalette] = useState(false);
   const { setPaused, go } = useStudioScroll();
+  const router = useRouter();
+  const hideConversion = view === "booking" || view === "portal" || view === "contact";
   useMotion(root, setCap, setStep);
   useEffect(() => { setPaused(menu || selected !== null || palette); return () => setPaused(false); }, [menu, selected, palette, setPaused]);
+
+  useEffect(() => {
+    const initialHash = window.location.hash.replace("#", "");
+    if (view === "home" && initialHash) {
+      const legacyRoute = routeForSection(initialHash);
+      if (legacyRoute && legacyRoute !== "/") {
+        router.replace(legacyRoute + "#" + initialHash);
+        return;
+      }
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    let categoryId: string | null = null;
+    let subcategoryName: string | undefined;
+    try {
+      const raw = window.sessionStorage.getItem(CATEGORY_HANDOFF_KEY);
+      if (raw) {
+        window.sessionStorage.removeItem(CATEGORY_HANDOFF_KEY);
+        const parsed = JSON.parse(raw) as { categoryId?: string; subcategoryName?: string };
+        categoryId = parsed.categoryId || null;
+        subcategoryName = parsed.subcategoryName;
+      }
+    } catch {
+      // ignore
+    }
+    if (categoryId) setCategorySelection({ categoryId, subcategoryName });
+
+    const target = takeScrollTarget() || (initialHash && document.getElementById(initialHash) ? initialHash : null);
+    const timer = window.setTimeout(() => {
+      if (target) go(target);
+      else window.scrollTo({ top: 0, behavior: "auto" });
+    }, categoryId ? 280 : 160);
+    return () => window.clearTimeout(timer);
+  }, [view, go, router]);
+
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette(v => !v); }
@@ -1155,7 +1281,13 @@ function PageContent() {
   useEffect(() => {
     const onCat = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
-      setPalette(false); setSelected(null); openCategory(id);
+      setPalette(false); setSelected(null);
+      try {
+        window.sessionStorage.setItem(CATEGORY_HANDOFF_KEY, JSON.stringify({ categoryId: id }));
+      } catch {
+        // ignore
+      }
+      openCategory(id);
       window.setTimeout(() => go("categories"), 90);
     };
     const onWork = (e: Event) => {
@@ -1167,36 +1299,65 @@ function PageContent() {
     window.addEventListener("pianpang:palette-work", onWork);
     return () => { window.removeEventListener("pianpang:palette-category", onCat); window.removeEventListener("pianpang:palette-work", onWork); };
   }, [openCategory, go, transition]);
-  return <div ref={root} className="studio-site">
+  return <div ref={root} className={"studio-site route-page route-" + view}>
     <Nav menu={menu} setMenu={setMenu} openPalette={() => { setMenu(false); setPalette(true); }} />
     <main>
-      <Hero />
-      <Categories selection={categorySelection} onSelectCategory={openCategory} onCloseCategory={closeCategory} />
-      <Capabilities index={cap} openCategory={openCategory} />
-      <Showreel />
-      <ContentFormats onChoose={format => openCategory(format.categoryId, format.subcategory)} />
-      <OrbitWorks open={transition} />
-      <IdeaNotes openCategory={openCategory} />
-      <Statement />
-      <RadicalDictionary openCategory={openCategory} />
-      <GlyphLab />
-      <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PricingHub /><MakeoverCompare /><DealPromise /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><FitFilter />
-      <EchoWall />
-      <MirrorField />
+      {view !== "home" && <ModuleSwitcher />}
+
+      {view === "home" && <>
+        <Hero />
+        <RouteGateway />
+        <MirrorField />
+      </>}
+
+      {view === "services" && (
+        <Categories selection={categorySelection} onSelectCategory={openCategory} onCloseCategory={closeCategory} />
+      )}
+      {view === "capabilities" && <Capabilities index={cap} openCategory={openCategory} />}
+      {view === "formats" && <ContentFormats onChoose={format => openCategory(format.categoryId, format.subcategory)} />}
+      {view === "diagnose" && <Prescription />}
+
+      {view === "work" && <OrbitWorks open={transition} />}
+      {view === "showreel" && <Showreel />}
+      {view === "ideas" && <IdeaNotes openCategory={openCategory} />}
+      {view === "makeover" && <MakeoverCompare />}
+      {view === "reviews" && <EchoWall />}
+
+      {view === "studio" && <RadicalDictionary openCategory={openCategory} />}
+      {view === "glyph-lab" && <GlyphLab />}
+      {view === "slogan" && <SloganForge />}
+      {view === "checkup" && <BrandCheck />}
+      {view === "story" && <>
+        <Statement />
+        <Timeline />
+      </>}
+      {view === "team" && <Team />}
+
+      {view === "pricing" && <>
+        <PricingHub />
+        <DealPromise />
+        <FAQ />
+      </>}
+
+      {view === "booking" && <BookingSlots />}
+      {view === "portal" && <OrderConsole />}
+
+      {view === "contact" && <FitFilter />}
+
+      <Process index={step} />
     </main>
-    <Footer openCase={i => transition(i)} />
+    <Footer openCase={i => transition(i)} withInquiry={view === "contact"} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <CommandPalette open={palette} onClose={closePalette} />
     <CartDrawer />
-    {!menu && selected === null && !categorySelection && !palette && (
+    {!hideConversion && !menu && selected === null && !categorySelection && !palette && (
       <div className="mobile-cta-bar">
         <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>
         <CartIcon iconOnly className="mcb-cart" />
         <button type="button" className="mcb-main" onClick={() => go("contact")}>免费聊方案 ↗</button>
       </div>
     )}
-    <ConversionDock />
+    {!hideConversion && <ConversionDock />}
     <SceneRail />
     <Soundscape />
     <Cursor root={root} />
@@ -1204,6 +1365,6 @@ function PageContent() {
   </div>;
 }
 
-export function StudioPage() {
-  return <SmoothScrollProvider><PageContent /></SmoothScrollProvider>;
+export function StudioPage({ view = "home" }: { view?: StudioView }) {
+  return <SmoothScrollProvider><PageContent view={view} /></SmoothScrollProvider>;
 }

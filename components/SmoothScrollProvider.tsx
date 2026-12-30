@@ -1,9 +1,11 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "lenis/dist/lenis.css";
+import { rememberScrollTarget, routeForSection } from "@/lib/routes";
 
 gsap.registerPlugin(ScrollTrigger);
 type ScrollContext = { go: (id: string) => void; setPaused: (value: boolean) => void };
@@ -12,6 +14,8 @@ export const useStudioScroll = () => useContext(Context);
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const instance = useRef<Lenis | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,12 +66,21 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       pricing: "pricing",
     };
     const tab = pricingTabs[id];
+    const targetRoute = routeForSection(id);
+    const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+
+    if (targetRoute && targetRoute !== normalizedPath) {
+      rememberScrollTarget(id);
+      router.push(targetRoute + "#" + id);
+      return;
+    }
+
     if (tab) {
       window.dispatchEvent(new CustomEvent("pianpang:pricing-tab-request", { detail: tab }));
-      window.setTimeout(() => scrollToId(id), 170);
+      window.setTimeout(() => scrollToId(id), 190);
       return;
     }
     scrollToId(id);
-  }, [scrollToId]);
+  }, [pathname, router, scrollToId]);
   return <Context.Provider value={{ go, setPaused }}>{children}</Context.Provider>;
 }

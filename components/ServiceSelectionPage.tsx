@@ -42,7 +42,7 @@ export function ServiceSelectionPage({ category, categoryIndex }: {
     </div>
     <div className="service-selection-inner">
       <nav className="service-selection-nav" aria-label="服务页面导航">
-        <Link href="/#categories" className="service-back-link">← 返回服务分类</Link>
+        <Link href="/services" className="service-back-link">← 返回服务分类</Link>
         <span className="mono">PIANPANG / SERVICE SELECTOR</span>
         <Link href="/" className="service-brand-link">偏旁<sup>®</sup> <span>PIANPANG</span></Link>
       </nav>
