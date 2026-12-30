@@ -46,12 +46,28 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     document.documentElement.classList.toggle("overlay-open", paused);
     return () => document.documentElement.classList.remove("overlay-open");
   }, [paused]);
-  const go = useCallback((id: string) => {
+  const scrollToId = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
     if (instance.current) instance.current.scrollTo(el, { force: true, duration: 1.4, offset: -64, easing: (t: number) => Math.min(1, 1 - Math.pow(2, -10 * t)) });
     else el.scrollIntoView();
     window.history.replaceState(null, "", "#" + id);
   }, []);
+
+  const go = useCallback((id: string) => {
+    const pricingTabs: Record<string, string> = {
+      packages: "packages",
+      matrix: "matrix",
+      estimator: "estimator",
+      pricing: "pricing",
+    };
+    const tab = pricingTabs[id];
+    if (tab) {
+      window.dispatchEvent(new CustomEvent("pianpang:pricing-tab-request", { detail: tab }));
+      window.setTimeout(() => scrollToId(id), 170);
+      return;
+    }
+    scrollToId(id);
+  }, [scrollToId]);
   return <Context.Provider value={{ go, setPaused }}>{children}</Context.Provider>;
 }

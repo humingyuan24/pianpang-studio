@@ -8,12 +8,13 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
-import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare } from "./Expanded";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, Team, CommandPalette, SloganForge, MakeoverCompare } from "./Expanded";
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
-import { Estimator, PlanMatrix, BookingSlots } from "./Convert";
+import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck } from "./HeroDeck";
 import { DealPromise, FitFilter } from "./Campaign";
+import { PricingHub } from "./PricingHub";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -67,6 +68,49 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
 
 function SectionTag({ en, cn }: { en: string; cn: string }) {
   return <div className="section-tag mono"><i />{en} <span>/ {cn}</span></div>;
+}
+
+function ConversionDock() {
+  const { go } = useStudioScroll();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let scrolled = false;
+    let nearAction = false;
+    const update = () => setVisible(scrolled && !nearAction);
+    const onScroll = () => {
+      scrolled = window.scrollY > window.innerHeight * 0.72;
+      update();
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const observer = new IntersectionObserver(entries => {
+      nearAction = entries.some(entry => entry.isIntersecting);
+      update();
+    }, { rootMargin: "-72px 0px -42% 0px" });
+    ["price-hub", "booking", "inquiry"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className={"conv-dock" + (visible ? " is-show" : "")} aria-label="快速算价与咨询">
+      <button type="button" className="cd-price" onClick={() => go("estimator")} aria-label="从229元开始算价">
+        <b>¥229</b><span>起 / 明码算账</span>
+      </button>
+      <i className="cd-sep" aria-hidden="true" />
+      <button type="button" className="cd-btn" onClick={() => go("matrix")}>看套餐</button>
+      <button type="button" className="cd-btn" onClick={() => go("booking")}>约时间</button>
+      <button type="button" className="cd-primary" onClick={() => go("inquiry")}>免费聊方案 <span>↗</span></button>
+    </div>
+  );
 }
 
 function Hero() {
@@ -1136,7 +1180,7 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><DealPromise /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><FitFilter />
+      <Process index={step} /><Prescription /><SloganForge /><PricingHub /><MakeoverCompare /><DealPromise /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><FitFilter />
       <EchoWall />
       <MirrorField />
     </main>
@@ -1151,6 +1195,7 @@ function PageContent() {
         <button type="button" className="mcb-main" onClick={() => go("contact")}>免费聊方案 ↗</button>
       </div>
     )}
+    <ConversionDock />
     <SceneRail />
     <Soundscape />
     <Cursor root={root} />
