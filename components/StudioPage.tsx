@@ -10,6 +10,7 @@ import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
 import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare, OrderFlow } from "./Expanded";
 import { CartDrawer, CartIcon } from "./Shop";
+import { Estimator, PlanMatrix, BookingSlots } from "./Convert";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -742,6 +743,18 @@ function InquiryForm() {
     window.addEventListener("pianpang:order", onOrder);
     return () => window.removeEventListener("pianpang:order", onOrder);
   }, []);
+  useEffect(() => {
+    const onBooking = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      const form = formRef.current;
+      if (!form || !text) return;
+      const brief = form.elements.namedItem("brief") as HTMLTextAreaElement | null;
+      if (brief) brief.value = brief.value.trim() ? `${text}\n\n${brief.value}` : text;
+      setStatus("已带入你选择的预约时间，补上称呼和联系方式即可发送；时间以最终确认邮件为准。");
+    };
+    window.addEventListener("pianpang:booking", onBooking);
+    return () => window.removeEventListener("pianpang:booking", onBooking);
+  }, []);
   const briefText = (data: FormData) => ["项目咨询", "称呼：" + data.get("name"), "联系方式：" + data.get("contact"),
     "项目类型：" + data.get("type"), "预算：" + (data.get("budget") || "待沟通"), "项目说明：" + data.get("brief")].join("\n");
   const copyBrief = async (form: HTMLFormElement) => {
@@ -802,7 +815,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
-      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "booking", label: "预约沟通" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
@@ -873,6 +886,12 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".of-step", { opacity: 0, y: 34 }, {
           opacity: 1, y: 0, duration: .85, stagger: .08, ease: "expo.out",
           scrollTrigger: { trigger: ".of-steps", start: "top 84%", once: true },
+        });
+        [".mx-table", ".est-panel", ".bk-card"].forEach(sel => {
+          gsap.fromTo(sel, { opacity: 0, y: 42 }, {
+            opacity: 1, y: 0, duration: 1, ease: "expo.out",
+            scrollTrigger: { trigger: sel, start: "top 86%", once: true },
+          });
         });
         gsap.fromTo(".rv-card", { opacity: 0, y: 30 }, {
           opacity: 1, y: 0, duration: .8, stagger: .07, ease: "expo.out",
@@ -1125,7 +1144,7 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><MakeoverCompare /><OrderFlow /><Timeline /><Team /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><OrderFlow /><BookingSlots /><Timeline /><Team /><FAQ /><Clients />
       <EchoWall />
       <MirrorField />
     </main>

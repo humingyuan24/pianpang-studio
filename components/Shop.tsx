@@ -81,6 +81,35 @@ export const cartStore = {
 const EMPTY_ITEMS: CartItem[] = [];
 export const useCart = () => useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, () => EMPTY_ITEMS);
 
+/* ---------- 优惠券 / 口令（满减，规则可在此直接调整） ---------- */
+export type Coupon = { code: string; label: string; min: number; off: number };
+export const COUPONS: Coupon[] = [
+  { code: "XINKE30", label: "新客满 300 减 30", min: 300, off: 30 },
+  { code: "SHIZAI60", label: "实在满 500 减 60", min: 500, off: 60 },
+];
+const COUPON_KEY = "pianpang-coupon-v1";
+let couponCode = typeof window !== "undefined" ? (() => { try { return window.localStorage.getItem(COUPON_KEY) || ""; } catch { return ""; } })() : "";
+const couponListeners = new Set<() => void>();
+function emitCoupon() {
+  try { window.localStorage.setItem(COUPON_KEY, couponCode); } catch { /* ignore */ }
+  couponListeners.forEach(fn => fn());
+}
+export const couponStore = {
+  subscribe(fn: () => void) { couponListeners.add(fn); return () => { couponListeners.delete(fn); }; },
+  getSnapshot() { return couponCode; },
+  set(code: string) { couponCode = code.trim().toUpperCase(); emitCoupon(); },
+  clear() { couponCode = ""; emitCoupon(); },
+};
+export const useCoupon = () => useSyncExternalStore(couponStore.subscribe, couponStore.getSnapshot, () => "");
+
+export function couponDiscount(code: string, subtotal: number): { amount: number; coupon?: Coupon; reason?: string } {
+  const c = COUPONS.find(x => x.code === code.trim().toUpperCase());
+  if (!code) return { amount: 0 };
+  if (!c) return { amount: 0, reason: "口令不存在，检查拼写后再试。" };
+  if (subtotal < c.min) return { amount: 0, coupon: c, reason: `还差 ¥${c.min - subtotal} 可用「${c.label}」。` };
+  return { amount: Math.min(c.off, subtotal), coupon: c };
+}
+
 export const openCart = () => {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_EVENT));
 };
@@ -142,10 +171,16 @@ export function CartIcon({ iconOnly = false, className = "" }: { iconOnly?: bool
 /* ---------- 方案单抽屉 ---------- */
 export function CartDrawer() {
   const list = useCart();
+  const code = useCoupon();
   const { go } = useStudioScroll();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const total = cartTotal(list);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponMsg, setCouponMsg] = useState("");
+  const subtotal = cartTotal(list);
+  const discountInfo = couponDiscount(code, subtotal);
+  const discount = discountInfo.amount;
+  const total = Math.max(0, subtotal - discount);
   const count = cartCount(list);
 
   useEffect(() => {
@@ -171,6 +206,8 @@ export function CartDrawer() {
     return [
       "【意向订单 · 偏旁广告】",
       ...lines,
+      `商品小计：¥${subtotal.toLocaleString("zh-CN")}`,
+      discount > 0 ? `优惠（${code}）：-¥${discount.toLocaleString("zh-CN")}` : "优惠：无",
       `合计参考：¥${total.toLocaleString("zh-CN")}（起步价，最终以确认范围为准）`,
       "称呼 / 联系方式：",
       "期望交付时间：",
@@ -192,10 +229,26 @@ export function CartDrawer() {
     window.setTimeout(() => setCopied(false), 1600);
   };
 
+  const applyCoupon = (preset?: string) => {
+    const value = (preset || couponInput).trim();
+    if (!value) return;
+    const info = couponDiscount(value, subtotal);
+    if (info.coupon && info.amount > 0 && !info.reason) {
+      couponStore.set(value);
+      setCouponInput("");
+      setCouponMsg("");
+    } else {
+      couponStore.clear();
+      setCouponMsg(info.reason || "这个口令暂时不可用。");
+    }
+  };
+
   const checkout = () => {
     if (!list.length) return;
     window.dispatchEvent(new CustomEvent("pianpang:order", { detail: orderText() }));
     cartStore.clear();
+    couponStore.clear();
+    setCouponInput(""); setCouponMsg("");
     setOpen(false);
     window.setTimeout(() => go("inquiry"), 120);
   };
@@ -241,6 +294,31 @@ export function CartDrawer() {
             </ul>
 
             <div className="cart-foot">
+              <div className="cart-coupon">
+                {discount > 0 && discountInfo.coupon ? (
+                  <div className="coupon-applied">
+                    <span><i>✓</i>{discountInfo.coupon.label}（{code}）</span>
+                    <button type="button" onClick={() => { couponStore.clear(); setCouponMsg(""); }}>移除</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="coupon-row">
+                      <input value={couponInput} onChange={e => setCouponInput(e.target.value)}
+                        placeholder="输入优惠口令，如 XINKE30" aria-label="优惠口令"
+                        onKeyDown={e => { if (e.key === "Enter") applyCoupon(); }} />
+                      <button type="button" onClick={() => applyCoupon()}>使用</button>
+                    </div>
+                    <div className="coupon-chips">
+                      {COUPONS.map(c => <button type="button" key={c.code} onClick={() => applyCoupon(c.code)}>{c.label}</button>)}
+                    </div>
+                    {(couponMsg || (code && discountInfo.reason)) && (
+                      <p className="coupon-msg">{couponMsg || discountInfo.reason}</p>
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="cart-sum-row"><span className="mono">小计</span><b>¥{subtotal.toLocaleString("zh-CN")}</b></div>
+              {discount > 0 && <div className="cart-sum-row is-discount"><span className="mono">优惠（{code}）</span><b>-¥{discount.toLocaleString("zh-CN")}</b></div>}
               <div className="cart-total">
                 <span className="mono">合计参考 / ESTIMATE</span>
                 <strong>¥{total.toLocaleString("zh-CN")}<small> 起</small></strong>
