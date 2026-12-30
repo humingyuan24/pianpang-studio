@@ -8,10 +8,12 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
-import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare, OrderFlow } from "./Expanded";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare } from "./Expanded";
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { Estimator, PlanMatrix, BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
+import { FlipWords, HeroDeck } from "./HeroDeck";
+import { DealPromise, FitFilter } from "./Campaign";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -82,11 +84,13 @@ function Hero() {
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
+            <FlipWords />
             <div className="hero-actions">
               <button type="button" className="hero-cta" onClick={() => go("works")}>进入环绕作品 <span>↓</span></button>
               <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("prescription")}>开一张品牌偏方 <span>↗</span></button>
             </div>
           </div>
+          <HeroDeck />
         </div>
         <div className="hero-foot">
           <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告片 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
@@ -697,19 +701,6 @@ function FAQ() {
   </section>;
 }
 
-function Clients() {
-  const { go } = useStudioScroll();
-  return <section className="clients page-pad" aria-label="合作客户示例">
-    <SectionTag en="IN GOOD COMPANY" cn="合作伙伴示例" />
-    {[0, 1].map(row => <div className={"marquee marquee-" + row} key={row}>
-      <div className="marquee-track">{[0, 1].flatMap(copy => site.clients.slice(row * 5, row * 5 + 5).map((c, i) =>
-        <button key={copy + c} className={"client-mark client-mark-" + ((i + row) % 5)} onClick={() => go("works")}>{c}</button>))}</div>
-    </div>)}
-    <blockquote>“偏旁把我们十年的老品牌，翻译成了年轻人愿意拍照的样子。”</blockquote>
-    <p className="mono quote-credit">北纬47° 品牌负责人 · 示例</p>
-  </section>;
-}
-
 function InquiryForm() {
   const [status, setStatus] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
@@ -821,7 +812,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
-      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "成交保障" }, { id: "fit", label: "合作筛选" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
@@ -841,6 +832,8 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(".hero .char", { yPercent: 110 }, { yPercent: 0, duration: .95, stagger: .035, ease: "expo.out", delay: .08 });
         gsap.fromTo(".hero-cta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out", delay: .55 });
+        gsap.fromTo(".hero-flip-line", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .85, ease: "expo.out", delay: .48 });
+        gsap.fromTo(".hero-deck", { opacity: 0, y: 46, rotateY: -18, scale: .96 }, { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 1.15, ease: "expo.out", delay: .52 });
         gsap.fromTo(".orbit-stage", { opacity: 0, y: 36 }, {
           opacity: 1, y: 0, duration: 1.1, ease: "expo.out",
           scrollTrigger: { trigger: ".orbit", start: "top 78%", once: true },
@@ -888,10 +881,6 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".mk-compare, .mk-notes", { opacity: 0, y: 40 }, {
           opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out",
           scrollTrigger: { trigger: ".mk-body", start: "top 82%", once: true },
-        });
-        gsap.fromTo(".of-step", { opacity: 0, y: 34 }, {
-          opacity: 1, y: 0, duration: .85, stagger: .08, ease: "expo.out",
-          scrollTrigger: { trigger: ".of-steps", start: "top 84%", once: true },
         });
         [".mx-table", ".est-panel", ".bk-card"].forEach(sel => {
           gsap.fromTo(sel, { opacity: 0, y: 42 }, {
@@ -1150,7 +1139,7 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><OrderFlow /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><PlanMatrix /><Estimator /><MakeoverCompare /><DealPromise /><BookingSlots /><OrderConsole /><Timeline /><Team /><FAQ /><FitFilter />
       <EchoWall />
       <MirrorField />
     </main>
