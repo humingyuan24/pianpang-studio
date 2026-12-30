@@ -80,14 +80,19 @@ function Hero() {
       <div className="hero-inner page-pad">
         <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
-            <div className="hero-kicker mono"><i /> PIANPANG STUDIO <span>— SCENE 01 / 04 · 粒子开场</span></div>
+            <div className="hero-kicker mono"><i /> PIANPANG STUDIO <span>小预算品牌增长设计</span></div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
             <FlipWords />
             <div className="hero-actions">
-              <button type="button" className="hero-cta" onClick={() => go("works")}>进入环绕作品 <span>↓</span></button>
-              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("prescription")}>开一张品牌偏方 <span>↗</span></button>
+              <button type="button" className="hero-cta" onClick={() => go("packages")}>看套餐与价格 <span>↗</span></button>
+              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("estimator")}>先算我的预算 <span>¥</span></button>
+            </div>
+            <div className="hero-trust">
+              <span><i>✓</i>¥229 起，明码算账</span>
+              <span><i>✓</i>可编辑源文件</span>
+              <span><i>✓</i>合同 / 发票 / 分阶段付款</span>
             </div>
           </div>
           <HeroDeck />
@@ -672,18 +677,9 @@ function Statement() {
   </section>;
 }
 
-function Process({ index }: { index: number }) {
-  const { go } = useStudioScroll();
-  return <section id="process" className="process paper page-pad" aria-label="工作流程">
-    <div className="split-layout">
-      <SideIndex en="PROCESS" cn="流程" index={index} phrase={site.process[index].title} />
-      <div>{site.process.map((step, i) => <button className="process-row" data-process={i} key={step.title} onClick={() => go("contact")}>
-        <span className="mono row-number">{num(i)} / 05</span>
-        <h2>{step.title}</h2><p>{step.text}</p><p className="process-detail">{step.detail}</p>
-        <span className="process-link mono">咨询这个流程 ↗</span>
-      </button>)}</div>
-    </div>
-  </section>;
+function Process(_: { index: number }) {
+  // 旧版五步流程已由 Campaign.tsx 的 DealPromise 成交保障替代，避免同页重复。
+  return null;
 }
 
 function FAQ() {
@@ -932,7 +928,8 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
           .to(".hero-line.line-0", { yPercent: -8, opacity: .15, ease: "none" }, 0)
           .to(".hero-line.line-1", { yPercent: -18, opacity: .15, ease: "none" }, 0)
           .to(".hero-line.line-2", { yPercent: -30, opacity: .15, ease: "none" }, 0)
-          .to(".hero-inner", { scale: .94, opacity: .6, ease: "none" }, 0);
+          .to(".hero-deck", { yPercent: 7, rotateY: -10, scale: .965, opacity: .72, ease: "none" }, 0)
+          .to(".hero-inner", { scale: .965, opacity: .72, ease: "none" }, 0);
         gsap.timeline({ scrollTrigger: { trigger: ".showreel", start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true } })
           .fromTo(".reel-frame", { clipPath: "inset(32% 31% round 20px)" }, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: .72 }, 0)
           .fromTo(".reel-frame video", { scale: 1.3 }, { scale: 1, ease: "none", duration: .72 }, 0)

@@ -82,9 +82,7 @@ export function HeroDeck() {
   return (
     <div className="hero-deck" aria-label="偏旁广告能力展示卡">
       <div className="hd-halo" aria-hidden="true" />
-      <div className="hd-grid-lines" aria-hidden="true" />
       <div className="hd-orbit hd-orbit-a" aria-hidden="true"><i /></div>
-      <div className="hd-orbit hd-orbit-b" aria-hidden="true" />
 
       <div
         ref={stageRef}
@@ -129,12 +127,7 @@ export function HeroDeck() {
         </button>
       </div>
 
-      <div className="hd-chip hd-chip-a">
-        <i /> 实在价 · 不玩套路
-      </div>
-      <div className="hd-chip hd-chip-b">3–14 天起步交付</div>
-      <div className="hd-chip hd-chip-c">方案单可直接拍</div>
-      <div className="hd-stamp" aria-hidden="true">靠谱<br />板正</div>
+      <div className="hd-caption mono">BRAND SYSTEM · FROM ¥229</div>
     </div>
   );
 }
