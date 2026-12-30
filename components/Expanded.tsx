@@ -767,6 +767,7 @@ const SECTION_LINKS = [
   { id: "glyphlab", label: "字形实验室", en: "GLYPH LAB" },
   { id: "checkup", label: "品牌体检", en: "CHECKUP" },
   { id: "prescription", label: "品牌偏方", en: "PRESCRIPTION" },
+  { id: "slogan", label: "口号造句机", en: "SLOGAN FORGE" },
   { id: "pricing", label: "价目总表", en: "PRICE INDEX" },
   { id: "packages", label: "合作方式", en: "PACKAGES" },
   { id: "timeline", label: "工作室年表", en: "TIMELINE" },
@@ -858,4 +859,185 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       <div className="palette-foot mono"><span>↑↓ 选择</span><span>↵ 打开</span><span>ESC 关闭</span><span>{filtered.length} 条结果</span></div>
     </div>
   </div>;
+}
+
+
+/* ============================================================
+   口号造句机 — 选行业 / 语气，实时生成可复制的口号
+   ============================================================ */
+const FORGE_WORDS: Record<string, string[]> = {
+  brand: ["好名字", "清晰定位", "品牌底气", "被记住的样子"],
+  visual: ["标志", "配色", "整套视觉", "门面"],
+  film: ["镜头", "短片", "故事感", "画面"],
+  social: ["爆款选题", "日常更新", "粉丝互动", "网感"],
+  offline: ["门店形象", "空间体验", "导视", "氛围感"],
+  digital: ["小程序", "网页体验", "交互细节", "线上门面"],
+  content: ["文案", "好故事", "心里话", "表达"],
+  campaign: ["整合传播", "大事件", "声量", "节奏"],
+  culture: ["文创", "IP 形象", "伴手礼", "文化味"],
+  photo: ["照片", "美术指导", "质感", "光影"],
+  artwork: ["插画", "海报", "手绘", "设计稿"],
+  government: ["政策表达", "形象展示", "宣传物料", "公信力"],
+  education: ["课件", "招生内容", "校园形象", "知识表达"],
+  industry: ["产品手册", "工厂形象", "B 端信任", "硬实力"],
+  fmcg: ["包装", "货架表现", "促销物料", "复购理由"],
+  medical: ["专业形象", "科普内容", "信任感", "清晰说明"],
+  automotive: ["车型亮点", "试驾内容", "门店物料", "速度感"],
+  tech: ["产品发布", "技术表达", "发布会视觉", "科技感"],
+  food: ["锅气", "招牌菜", "实在味道", "烟火气"],
+  hotel: ["入住体验", "好环境", "回头客", "人情味"],
+  motion: ["动态视觉", "3D 画面", "片头片尾", "节奏感"],
+  media: ["投放策略", "媒介组合", "曝光", "转化"],
+  events: ["发布会", "现场氛围", "活动视觉", "排面"],
+  audio: ["播客", "声音标识", "配音", "听觉记忆"],
+  commerce: ["详情页", "转化话术", "主图", "下单理由"],
+};
+const FORGE_FALLBACK = ["真本事", "好口碑", "过硬质量", "用心服务"];
+
+type ToneId = "local" | "premium" | "warm" | "punch";
+const FORGE_TONES: { id: ToneId; label: string; en: string }[] = [
+  { id: "local", label: "东北实在嗑", en: "LOCAL" },
+  { id: "premium", label: "高级感", en: "PREMIUM" },
+  { id: "warm", label: "人情味", en: "WARM" },
+  { id: "punch", label: "短平快", en: "PUNCH" },
+];
+
+const FORGE_TEMPLATES: Record<ToneId, ((n: string, w: string, c: string) => string)[]> = {
+  local: [
+    (n, w) => `${n}的${w}，这一块拿捏得死死的。`,
+    (n, w) => `不整虚的，${n}只拿${w}说话。`,
+    (n, w) => `东北人的实在，全在${n}的${w}里。`,
+    (n, w) => `别的不敢说，${w}这方面，${n}是真不含糊。`,
+    (n, w) => `来了就是自家人，${w}管够，${n}管到位。`,
+    (n, w, c) => `在东北做${c}，靠的就是${w}和回头客。`,
+    (n, w) => `日子要红火，${n}的${w}得先到位。`,
+    (n, w) => `${n}不玩套路，${w}就是最大的排面。`,
+  ],
+  premium: [
+    (n, w) => `${n}｜让每一次${w}，都值得被记住。`,
+    (n, w) => `把${w}做到极致，是${n}给出的答案。`,
+    (n, w, c) => `${c}的下一种可能，从${n}的${w}开始。`,
+    (n, w) => `少即是多，${n}把${w}留给真正懂的人。`,
+    (n, w) => `${n}，以克制的设计，放大${w}的价值。`,
+    (n, w) => `时间会筛选${w}，而${n}选择长期主义。`,
+    (n, w) => `不止是${w}，更是一套完整的品牌表达。`,
+    (n, w) => `${n}——让品牌的每一面，都保持同一口气。`,
+  ],
+  warm: [
+    (n, w) => `${n}知道，你要的不只是${w}，更是一份放心。`,
+    (n, w) => `每一个认真生活的人，都值得被${n}认真对待。`,
+    (n, w) => `${w}有温度，${n}有老朋友。`,
+    (n) => `从第一次到每一次，${n}都在。`,
+    (n, w) => `把${w}做好，把人放在心上，这是${n}的笨办法。`,
+    (n, w) => `你负责好好生活，${n}负责把${w}安排明白。`,
+    (n) => `熟悉的味道没变，${n}一直都在。`,
+    (n, w) => `愿这份${w}，陪你走过很多个平常日子。`,
+  ],
+  punch: [
+    (n, w) => `${n}：${w}到位，价格不废话。`,
+    (n, w) => `好${w}，自己会说话。`,
+    (n) => `选${n}，省心、省时、不花冤枉钱。`,
+    (n, w) => `${w}拉满，就在${n}。`,
+    (n, w) => `${n}一出手，${w}就有。`,
+    (n, w) => `同样的预算，${n}给你更能打的${w}。`,
+    (n) => `先解决问题，再谈好看——${n}。`,
+    (n, w) => `${w}不将就，${n}不凑合。`,
+  ],
+};
+
+const forgePick = <T,>(arr: T[], seed: number, salt: number): T =>
+  arr[Math.abs(Math.floor(Math.sin(seed * 9973 + salt * 131) * 1e9)) % arr.length];
+
+export function SloganForge() {
+  const { go } = useStudioScroll();
+  const [catId, setCatId] = useState("food");
+  const [tone, setTone] = useState<ToneId>("local");
+  const [name, setName] = useState("");
+  const [seed, setSeed] = useState(1);
+  const [copied, setCopied] = useState<number | null>(null);
+
+  const cat = site.categories.find(c => c.id === catId) || site.categories[0];
+  const words = FORGE_WORDS[cat.id] || FORGE_FALLBACK;
+  const brand = name.trim() || (tone === "local" ? "咱这家店" : cat.title);
+
+  const slogans = useMemo(() => {
+    const tpls = FORGE_TEMPLATES[tone];
+    const out: string[] = [];
+    const used = new Set<number>();
+    for (let i = 0; i < 6; i++) {
+      let ti = Math.abs(Math.floor(Math.sin(seed * 7919 + i * 104729 + tone.length * 13) * 1e9)) % tpls.length;
+      let guard = 0;
+      while (used.has(ti) && guard++ < 12) ti = (ti + 1) % tpls.length;
+      used.add(ti);
+      const w = forgePick(words, seed, i + 3);
+      out.push(tpls[ti](brand, w, cat.title));
+    }
+    return out;
+  }, [tone, seed, brand, words, cat.title]);
+
+  const copy = async (text: string, i: number) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch { /* noop */ }
+      ta.remove();
+    }
+    setCopied(i);
+    window.setTimeout(() => setCopied(c => (c === i ? null : c)), 1600);
+  };
+
+  const askHuman = () => {
+    window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: cat.title }));
+    go("contact");
+  };
+
+  return <section id="slogan" className="forge ink page-pad" aria-labelledby="forge-title">
+    <div className="forge-head">
+      <div className="section-tag mono"><i />SLOGAN FORGE <span>/ 口号造句机</span></div>
+      <div className="forge-title-row">
+        <h2 id="forge-title">好句子，<br />先造一炉。</h2>
+        <p>选个行当、挑个语气，输入你的店名或产品名，先出 6 句找感觉。<br />机器写的是毛坯，真人文案还能接着打磨。</p>
+      </div>
+    </div>
+
+    <div className="forge-panel">
+      <div className="forge-controls">
+        <label className="forge-field">
+          <span className="mono">行业 / 服务</span>
+          <select value={catId} onChange={e => setCatId(e.target.value)} aria-label="选择行业">
+            {site.categories.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+          </select>
+        </label>
+        <label className="forge-field forge-name">
+          <span className="mono">店名 / 产品名（可不填）</span>
+          <input value={name} onChange={e => setName(e.target.value.slice(0, 18))} placeholder="比如：巷口修理铺" maxLength={18} />
+        </label>
+        <div className="forge-tones" role="group" aria-label="选择语气">
+          {FORGE_TONES.map(t => <button type="button" key={t.id}
+            className={"forge-tone" + (tone === t.id ? " is-on" : "")}
+            onClick={() => { setTone(t.id); setSeed(s => s + 1); }} aria-pressed={tone === t.id}>
+            {t.label}<small className="mono">{t.en}</small>
+          </button>)}
+        </div>
+        <button type="button" className="forge-shuffle" onClick={() => setSeed(s => s + 1)}>换一批 <span aria-hidden="true">↻</span></button>
+      </div>
+
+      <div className="forge-grid">
+        {slogans.map((s, i) => <article className="forge-card" key={`${tone}-${seed}-${i}`}>
+          <span className="mono forge-no">{String(i + 1).padStart(2, "0")}</span>
+          <p>{s}</p>
+          <button type="button" className="forge-copy" onClick={() => copy(s, i)} aria-label={`复制第 ${i + 1} 句`}>
+            {copied === i ? "已复制 ✓" : "复制"}
+          </button>
+        </article>)}
+      </div>
+
+      <div className="forge-foot">
+        <p className="mono">概念生成结果，可免费找灵感；正式命名、口号与商标可用性以真人交付为准。</p>
+        <button type="button" className="forge-cta" onClick={askHuman}>让真人文案改一版 <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </section>;
 }

@@ -8,7 +8,7 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
-import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette } from "./Expanded";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge } from "./Expanded";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -841,6 +841,10 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
           opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out",
           scrollTrigger: { trigger: ".pk-grid", start: "top 84%", once: true },
         });
+        gsap.fromTo(".forge-card", { opacity: 0, y: 30 }, {
+          opacity: 1, y: 0, duration: .8, stagger: .06, ease: "expo.out",
+          scrollTrigger: { trigger: ".forge-grid", start: "top 86%", once: true },
+        });
         gsap.fromTo(".team-card", { opacity: 0, y: 40 }, {
           opacity: 1, y: 0, duration: .95, stagger: .09, ease: "expo.out",
           scrollTrigger: { trigger: ".team-grid", start: "top 84%", once: true },
@@ -1088,13 +1092,19 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><PriceIndex /><Packages /><Timeline /><Team /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><Timeline /><Team /><FAQ /><Clients />
       <EchoWall />
       <MirrorField />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <CommandPalette open={palette} onClose={closePalette} />
+    {!menu && selected === null && !categorySelection && !palette && (
+      <div className="mobile-cta-bar">
+        <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>
+        <button type="button" className="mcb-main" onClick={() => go("contact")}>免费聊方案 ↗</button>
+      </div>
+    )}
     <SceneRail />
     <Soundscape />
     <Cursor root={root} />
