@@ -8,7 +8,8 @@ import { asset, caseImage, contrastOn, site } from "@/content/site";
 import type { Category, ContentFormat } from "@/content/site";
 import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
-import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge } from "./Expanded";
+import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, PriceIndex, Packages, Team, CommandPalette, SloganForge, MakeoverCompare, OrderFlow } from "./Expanded";
+import { CartDrawer, CartIcon } from "./Shop";
 
 gsap.registerPlugin(ScrollTrigger);
 const num = (n: number) => String(n + 1).padStart(2, "0");
@@ -46,6 +47,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
       <nav className="desktop-nav" aria-label="主导航">
         {site.nav.map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
         <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">搜索<kbd className="mono">⌘K</kbd></button>
+        <CartIcon />
         <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>聊聊项目 <span>↗</span></a>
       </nav>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
@@ -721,6 +723,25 @@ function InquiryForm() {
     window.addEventListener("pianpang:prescribe", prefill);
     return () => window.removeEventListener("pianpang:prescribe", prefill);
   }, []);
+  useEffect(() => {
+    const onOrder = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      const form = formRef.current;
+      if (!form || !text) return;
+      const brief = form.elements.namedItem("brief") as HTMLTextAreaElement | null;
+      if (brief) brief.value = text;
+      const match = text.match(/合计参考：¥([\d,]+)/);
+      const total = match ? Number(match[1].replace(/,/g, "")) : 0;
+      const budget = form.elements.namedItem("budget") as HTMLSelectElement | null;
+      if (budget && total > 0) {
+        const label = total <= 300 ? "300 元以内" : total <= 500 ? "300–500 元" : total <= 800 ? "500–800 元" : "800 元以上";
+        if (Array.from(budget.options).some(o => o.value === label)) budget.value = label;
+      }
+      setStatus("意向单已填入项目说明，补上称呼和联系方式即可发送；当前为人工确认，不会产生线上扣款。");
+    };
+    window.addEventListener("pianpang:order", onOrder);
+    return () => window.removeEventListener("pianpang:order", onOrder);
+  }, []);
   const briefText = (data: FormData) => ["项目咨询", "称呼：" + data.get("name"), "联系方式：" + data.get("contact"),
     "项目类型：" + data.get("type"), "预算：" + (data.get("budget") || "待沟通"), "项目说明：" + data.get("brief")].join("\n");
   const copyBrief = async (form: HTMLFormElement) => {
@@ -781,7 +802,7 @@ function Footer({ openCase }: { openCase: (index: number) => void }) {
     </div>
     <div className="footer-grid">
       <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
-      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "下单流程" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
@@ -841,9 +862,21 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
           opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out",
           scrollTrigger: { trigger: ".pk-grid", start: "top 84%", once: true },
         });
-        gsap.fromTo(".forge-card", { opacity: 0, y: 30 }, {
+        gsap.fromTo(".forge-card, .kit-row", { opacity: 0, y: 30 }, {
           opacity: 1, y: 0, duration: .8, stagger: .06, ease: "expo.out",
-          scrollTrigger: { trigger: ".forge-grid", start: "top 86%", once: true },
+          scrollTrigger: { trigger: ".forge-panel", start: "top 86%", once: true },
+        });
+        gsap.fromTo(".mk-compare, .mk-notes", { opacity: 0, y: 40 }, {
+          opacity: 1, y: 0, duration: 1, stagger: .1, ease: "expo.out",
+          scrollTrigger: { trigger: ".mk-body", start: "top 82%", once: true },
+        });
+        gsap.fromTo(".of-step", { opacity: 0, y: 34 }, {
+          opacity: 1, y: 0, duration: .85, stagger: .08, ease: "expo.out",
+          scrollTrigger: { trigger: ".of-steps", start: "top 84%", once: true },
+        });
+        gsap.fromTo(".rv-card", { opacity: 0, y: 30 }, {
+          opacity: 1, y: 0, duration: .8, stagger: .07, ease: "expo.out",
+          scrollTrigger: { trigger: ".echo-grid", start: "top 86%", once: true },
         });
         gsap.fromTo(".team-card", { opacity: 0, y: 40 }, {
           opacity: 1, y: 0, duration: .95, stagger: .09, ease: "expo.out",
@@ -1092,16 +1125,18 @@ function PageContent() {
       <RadicalDictionary openCategory={openCategory} />
       <GlyphLab />
       <BrandCheck />
-      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><Timeline /><Team /><FAQ /><Clients />
+      <Process index={step} /><Prescription /><SloganForge /><PriceIndex /><Packages /><MakeoverCompare /><OrderFlow /><Timeline /><Team /><FAQ /><Clients />
       <EchoWall />
       <MirrorField />
     </main>
     <Footer openCase={i => transition(i)} />
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <CommandPalette open={palette} onClose={closePalette} />
+    <CartDrawer />
     {!menu && selected === null && !categorySelection && !palette && (
       <div className="mobile-cta-bar">
         <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>
+        <CartIcon iconOnly className="mcb-cart" />
         <button type="button" className="mcb-main" onClick={() => go("contact")}>免费聊方案 ↗</button>
       </div>
     )}

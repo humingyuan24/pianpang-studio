@@ -5,6 +5,7 @@ import Link from "next/link";
 import { site } from "@/content/site";
 import type { Category } from "@/content/site";
 import { useStudioScroll } from "./SmoothScrollProvider";
+import { AddCartButton, openCart } from "./Shop";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -537,24 +538,43 @@ export function Timeline() {
    回声墙 — 客户说过的四句话
    ============================================================ */
 const QUOTES = [
-  { quote: "没有推翻重来，而是把我们十年的老品牌，翻译成了年轻人愿意拍照的样子。", name: "北纬47° 品牌负责人", tag: "品牌焕新" },
-  { quote: "十五秒的片子，第一次让我们在展会上被陌生人主动提起。", name: "回响 LIVE 主理人", tag: "广告片" },
-  { quote: "字体、色卡、贴纸、菜单——同一套东西，我们照着用了一年都没走样。", name: "慢慢咖啡 店长", tag: "视觉识别" },
-  { quote: "他们问的问题比我们还较真，最后给的不是一叠方案，是一套能照着干的东西。", name: "山外山 品牌部", tag: "包装与内容" },
+  { quote: "没有推翻重来，而是把我们十年的老品牌，翻译成了年轻人愿意拍照的样子。", name: "北纬47° 品牌负责人", tag: "品牌焕新", stars: 5 },
+  { quote: "十五秒的片子，第一次让我们在展会上被陌生人主动提起。", name: "回响 LIVE 主理人", tag: "广告片", stars: 5 },
+  { quote: "字体、色卡、贴纸、菜单——同一套东西，我们照着用了一年都没走样。", name: "慢慢咖啡 店长", tag: "视觉识别", stars: 5 },
+  { quote: "他们问的问题比我们还较真，最后给的不是一叠方案，是一套能照着干的东西。", name: "山外山 品牌部", tag: "包装与内容", stars: 4 },
+  { quote: "预算不高，本来只敢做一张海报，结果连朋友圈文案和菜单一起理顺了，进店的人明显多了。", name: "巷口小馆 老板", tag: "餐饮起步包", stars: 5 },
+  { quote: "改到第三版我们自己都没方向了，他们反而把第一版的优点捡回来，成品比预期稳。", name: "青屿民宿 主理人", tag: "品牌视觉", stars: 5 },
 ];
 
+function Stars({ n }: { n: number }) {
+  return <span className="rv-stars" aria-label={`${n} 星评价`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? "is-on" : ""}>★</i>)}</span>;
+}
+
 export function EchoWall() {
+  const { go } = useStudioScroll();
   return <section id="echo" className="echo ink page-pad" aria-label="客户回声（示例）">
     <div className="echo-head">
-      <div className="section-tag mono"><i />ECHO WALL <span>/ 回声墙</span></div>
-      <div className="echo-title-row"><h2>他们说完，<br />我们才动笔。</h2><span className="mono">04 VOICES · 示例语录</span></div>
+      <div className="section-tag mono"><i />ECHO WALL <span>/ 客户评价</span></div>
+      <div className="echo-title-row">
+        <h2>他们说完，<br />我们才动笔。</h2>
+        <div className="rv-summary">
+          <strong>4.9<small>/5.0</small></strong>
+          <Stars n={5} />
+          <span className="mono">评价为版式示例 · 上线前替换为经授权的真实客户反馈</span>
+        </div>
+      </div>
     </div>
     <div className="echo-grid">
-      {QUOTES.map((q, i) => <figure className={"echo-card" + (i % 2 ? " echo-card-alt" : "")} key={q.name}>
+      {QUOTES.map((q, i) => <figure className={"echo-card rv-card" + (i % 2 ? " echo-card-alt" : "")} key={q.name}>
+        <div className="rv-top"><Stars n={q.stars} /><span className="mono">{q.tag}</span></div>
         <span className="echo-mark" aria-hidden="true">“</span>
         <blockquote>{q.quote}</blockquote>
-        <figcaption><strong>{q.name}</strong><span className="mono">{q.tag} · 示例</span></figcaption>
+        <figcaption><strong>{q.name}</strong><span className="mono">示例评价 · 待真实授权替换</span></figcaption>
       </figure>)}
+    </div>
+    <div className="rv-cta">
+      <p>下一条评价，希望来自你的品牌。</p>
+      <button type="button" className="rv-btn" onClick={() => go("contact")}>免费聊一次需求 <span>↗</span></button>
     </div>
   </section>;
 }
@@ -644,7 +664,15 @@ export function PriceIndex() {
               <span className="mono pr-sub">{p.sub}</span>
               <strong className="pr-prod-name">{p.name}</strong>
               <span className="pr-desc">{p.desc}</span>
-              <span className="pr-price"><b>{p.price}</b><small className="mono">{p.cycle}</small></span>
+              <span className="pr-buy">
+                <span className="pr-price"><b>{p.price}</b><small className="mono">{p.cycle}</small></span>
+                {money(p.price) > 0 && <AddCartButton compact item={{
+                  id: `price-${entry.cat.id}-${i}`,
+                  name: p.name,
+                  meta: `${entry.cat.title} / ${p.sub}`,
+                  price: money(p.price),
+                }} />}
+              </span>
             </div>)}
             <Link className="pr-more" href={`/services/${entry.cat.id}`}>打开「{entry.cat.title}」完整页面 <span aria-hidden="true">↗</span></Link>
           </div>}
@@ -705,7 +733,15 @@ export function Packages() {
         <ul className="pk-items">
           {p.items.map(item => <li key={item}><i aria-hidden="true">✓</i>{item}</li>)}
         </ul>
-        <button type="button" className="pk-cta" onClick={() => choose(p.prefill)}>选这个方式聊聊 <span aria-hidden="true">↗</span></button>
+        <div className="pk-actions">
+          <button type="button" className="pk-cta" onClick={() => choose(p.prefill)}>选这个方式聊聊 <span aria-hidden="true">↗</span></button>
+          <AddCartButton compact className="pk-add" item={{
+            id: `pkg-${p.no}`,
+            name: p.name,
+            meta: p.cycle,
+            price: Number(p.price) || PRICE_MIN,
+          }} />
+        </div>
       </article>)}
     </div>
     <p className="pk-note mono">以上为起步参考价，最终报价以需求范围与周期为准</p>
@@ -770,6 +806,8 @@ const SECTION_LINKS = [
   { id: "slogan", label: "口号造句机", en: "SLOGAN FORGE" },
   { id: "pricing", label: "价目总表", en: "PRICE INDEX" },
   { id: "packages", label: "合作方式", en: "PACKAGES" },
+  { id: "makeover", label: "改造对比", en: "BEFORE / AFTER" },
+  { id: "orderflow", label: "下单流程", en: "HOW TO ORDER" },
   { id: "timeline", label: "工作室年表", en: "TIMELINE" },
   { id: "team", label: "团队", en: "TEAM" },
   { id: "echo", label: "回声墙", en: "ECHO WALL" },
@@ -948,13 +986,60 @@ const FORGE_TEMPLATES: Record<ToneId, ((n: string, w: string, c: string) => stri
 const forgePick = <T,>(arr: T[], seed: number, salt: number): T =>
   arr[Math.abs(Math.floor(Math.sin(seed * 9973 + salt * 131) * 1e9)) % arr.length];
 
+/* 整套文案包：副标语 / 海报标题 / 正文 / CTA / 朋友圈 / 短视频开头 */
+type KitFns = {
+  sub: ((n: string, w: string, c: string) => string)[];
+  hero: ((n: string, w: string) => string)[];
+  body: ((n: string, w: string, c: string) => string)[];
+  cta: ((n: string) => string)[];
+  moments: ((n: string, w: string) => string)[];
+  hook: ((n: string, w: string, c: string) => string)[];
+};
+const KIT_COPY: Record<ToneId, KitFns> = {
+  local: {
+    sub: [(n, w) => `${n}，一家把${w}当回事的店。`, (n, w, c) => `在${c}这条街上，${n}靠实在攒口碑。`],
+    hero: [(n, w) => `${w}到位，价格不废话`, (n, w) => `东北人的${w}，就认${n}`],
+    body: [(n, w) => `不整花哨套路，${n}把${w}做扎实，让你花的每一分钱都看得见。`, (n, w) => `从进门到离开，${n}想让你感受到的就俩字：踏实。${w}管够，服务不糊弄。`],
+    cta: [n => `现在就来${n}，尝一口实在的。`, n => `有需要直接招呼${n}，给你安排明白。`],
+    moments: [(n, w) => `今天的${w}已就位，就等懂行的你。——${n}`, (n, w) => `老规矩：${w}不糊弄，价格不玩套路。${n}等你。`],
+    hook: [(n, w, c) => `在东北做${c}，凭啥回头客越来越多？就靠${w}。`, (n, w) => `别划走，看看${n}家的${w}，是不是你想要的那口。`],
+  },
+  premium: {
+    sub: [(n, w) => `${n}｜以克制的表达，重新定义${w}。`, (n, w, c) => `属于${c}的高级感，从${n}的每一处细节开始。`],
+    hero: [(n, w) => `让${w}，成为一种审美`, (n) => `少即是多，${n}的长期主义`],
+    body: [(n, w) => `${n}相信，真正的高级来自取舍。我们把${w}提炼成统一的视觉与语言，让品牌在每个触点都保持同一口气。`, (n, w) => `从第一印象到长期陪伴，${n}用系统的方法管理${w}，让一次选择成为可被反复验证的信任。`],
+    cta: [n => `预约一次品牌沟通，看看${n}的答案。`, n => `与${n}一起，把下一次表达做到位。`],
+    moments: [(n, w) => `关于${w}，${n}选择把时间花在细节里。`, (n, w) => `好的品牌不必大声，${w}自会被看见。——${n}`],
+    hook: [(n, w) => `为什么越成熟的品牌，越在${w}上做减法？`, (n, w) => `30 秒，看${n}如何把${w}讲成一个完整的品牌故事。`],
+  },
+  warm: {
+    sub: [(n) => `${n}，把你当老朋友的那家店。`, (n, w) => `关于${w}，${n}更在意你过得好不好。`],
+    hero: [(n, w) => `${w}有温度，${n}有老朋友`, n => `从第一次，到每一次`],
+    body: [(n, w) => `${n}记得你的偏好，也珍惜每一次相遇。我们把${w}做好，更把你放在心上。`, (n, w) => `日子由小事组成，${n}愿意把${w}这件小事，认真陪你做很久。`],
+    cta: [n => `来坐坐，${n}给你留了位置。`, n => `有任何需要，随时找${n}，我们一直在。`],
+    moments: [(n, w) => `熟悉的${w}，熟悉的位置，${n}等你回来。`, (n) => `被人放在心上的感觉，从${n}的一句问候开始。`],
+    hook: [(n) => `你有多久，没被一家店认真记住了？`, (n) => `这一次，${n}想先听听你的故事。`],
+  },
+  punch: {
+    sub: [(n, w) => `${n}：${w}能打，价格不废话。`, (n, w, c) => `做${c}，${n}只看结果。`],
+    hero: [(n, w) => `${w}拉满，就在${n}`, n => `先解决问题，再谈好看`],
+    body: [(n, w) => `同样的预算，${n}把${w}做到更能打。不绕弯、不注水，交付能直接用的结果。`, (n, w) => `从需求到成品，${n}砍掉无效环节，让${w}更快上线、更快被看见。`],
+    cta: [n => `现在咨询，马上开干。`, n => `点这里，让${n}帮你搞定。`],
+    moments: [(n, w) => `${w}到位，价格到位，${n}不墨迹。`, n => `别等同行先出圈——${n}，今天就能启动。`],
+    hook: [(n, c) => `${c}的钱该怎么花？30 秒给你讲明白。`, (n, w) => `预算几百块，${n}能帮你解决什么？`],
+  },
+};
+
+type KitRow = { key: string; label: string; en: string; text: string };
+
 export function SloganForge() {
   const { go } = useStudioScroll();
   const [catId, setCatId] = useState("food");
   const [tone, setTone] = useState<ToneId>("local");
   const [name, setName] = useState("");
   const [seed, setSeed] = useState(1);
-  const [copied, setCopied] = useState<number | null>(null);
+  const [mode, setMode] = useState<"lines" | "kit">("lines");
+  const [copied, setCopied] = useState<string | null>(null);
 
   const cat = site.categories.find(c => c.id === catId) || site.categories[0];
   const words = FORGE_WORDS[cat.id] || FORGE_FALLBACK;
@@ -975,7 +1060,30 @@ export function SloganForge() {
     return out;
   }, [tone, seed, brand, words, cat.title]);
 
-  const copy = async (text: string, i: number) => {
+  const kit = useMemo<KitRow[]>(() => {
+    const k = KIT_COPY[tone];
+    const w = forgePick(words, seed, 21);
+    const pick = (fns: ((...a: string[]) => string)[], salt: number, ...args: string[]) =>
+      forgePick(fns, seed, salt)(...args);
+    return [
+      { key: "slogan", label: "主 Slogan", en: "HEADLINE", text: slogans[0] },
+      { key: "sub", label: "品牌副标语", en: "SUBLINE", text: pick(k.sub, 1, brand, w, cat.title) },
+      { key: "hero", label: "海报主标题", en: "POSTER TITLE", text: pick(k.hero, 2, brand, w) },
+      { key: "body", label: "海报 / 详情正文", en: "BODY COPY", text: pick(k.body, 3, brand, w, cat.title) },
+      { key: "cta", label: "行动号召", en: "CALL TO ACTION", text: pick(k.cta, 4, brand) },
+      { key: "moments", label: "朋友圈文案", en: "MOMENTS", text: pick(k.moments, 5, brand, w) },
+      { key: "hook", label: "短视频前 3 秒", en: "VIDEO HOOK", text: pick(k.hook, 6, brand, w, cat.title) },
+    ];
+  }, [tone, seed, brand, words, cat.title, slogans]);
+
+  const kitFullText = useMemo(
+    () => `【${brand} · 整套文案初稿 / ${FORGE_TONES.find(t => t.id === tone)?.label}】\n` +
+      kit.map(r => `\n${r.label}：\n${r.text}`).join("\n") +
+      `\n\n——由偏旁广告「口号造句机」生成，正式交付以真人策划为准。`,
+    [kit, brand, tone],
+  );
+
+  const copy = async (text: string, key: string) => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -984,8 +1092,8 @@ export function SloganForge() {
       try { document.execCommand("copy"); } catch { /* noop */ }
       ta.remove();
     }
-    setCopied(i);
-    window.setTimeout(() => setCopied(c => (c === i ? null : c)), 1600);
+    setCopied(key);
+    window.setTimeout(() => setCopied(c => (c === key ? null : c)), 1600);
   };
 
   const askHuman = () => {
@@ -1003,6 +1111,16 @@ export function SloganForge() {
     </div>
 
     <div className="forge-panel">
+      <div className="forge-modes" role="tablist" aria-label="生成模式">
+        <button type="button" role="tab" aria-selected={mode === "lines"}
+          className={"forge-mode" + (mode === "lines" ? " is-on" : "")} onClick={() => setMode("lines")}>
+          灵感口号 <small className="mono">6 LINES</small>
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "kit"}
+          className={"forge-mode" + (mode === "kit" ? " is-on" : "")} onClick={() => setMode("kit")}>
+          整套文案包 <small className="mono">FULL KIT · 7 个位置</small>
+        </button>
+      </div>
       <div className="forge-controls">
         <label className="forge-field">
           <span className="mono">行业 / 服务</span>
@@ -1024,20 +1142,217 @@ export function SloganForge() {
         <button type="button" className="forge-shuffle" onClick={() => setSeed(s => s + 1)}>换一批 <span aria-hidden="true">↻</span></button>
       </div>
 
-      <div className="forge-grid">
-        {slogans.map((s, i) => <article className="forge-card" key={`${tone}-${seed}-${i}`}>
-          <span className="mono forge-no">{String(i + 1).padStart(2, "0")}</span>
-          <p>{s}</p>
-          <button type="button" className="forge-copy" onClick={() => copy(s, i)} aria-label={`复制第 ${i + 1} 句`}>
-            {copied === i ? "已复制 ✓" : "复制"}
-          </button>
-        </article>)}
-      </div>
+      {mode === "lines" ? (
+        <div className="forge-grid">
+          {slogans.map((s, i) => <article className="forge-card" key={`${tone}-${seed}-${i}`}>
+            <span className="mono forge-no">{String(i + 1).padStart(2, "0")}</span>
+            <p>{s}</p>
+            <button type="button" className="forge-copy" onClick={() => copy(s, "line-" + i)} aria-label={`复制第 ${i + 1} 句`}>
+              {copied === "line-" + i ? "已复制 ✓" : "复制"}
+            </button>
+          </article>)}
+        </div>
+      ) : (
+        <div className="kit">
+          <div className="kit-bar">
+            <span className="mono">已按「{cat.title} · {FORGE_TONES.find(t => t.id === tone)?.label}」生成 {kit.length} 个常用位置，店名与行业可继续调整。</span>
+            <button type="button" className="kit-copy-all" onClick={() => copy(kitFullText, "all")}>
+              {copied === "all" ? "整套已复制 ✓" : "一键复制整套文案"}
+            </button>
+          </div>
+          <div className="kit-grid">
+            {kit.map((row, i) => <article className="kit-row" key={row.key}>
+              <div className="kit-label"><span className="mono">{String(i + 1).padStart(2, "0")} / {row.en}</span><strong>{row.label}</strong></div>
+              <p>{row.text}</p>
+              <button type="button" className="forge-copy" onClick={() => copy(row.text, row.key)}>
+                {copied === row.key ? "已复制 ✓" : "复制"}
+              </button>
+            </article>)}
+          </div>
+        </div>
+      )}
 
       <div className="forge-foot">
         <p className="mono">概念生成结果，可免费找灵感；正式命名、口号与商标可用性以真人交付为准。</p>
         <button type="button" className="forge-cta" onClick={askHuman}>让真人文案改一版 <span aria-hidden="true">↗</span></button>
       </div>
     </div>
+  </section>;
+}
+
+/* ============================================================
+   改造对比 — 概念版「改造前 / 改造后」拖拽对比
+   说明：视觉为代码绘制的概念演示，非真实客户稿件；接入真实案例后
+   可把 before/after 节点替换为图片。
+   ============================================================ */
+type Makeover = {
+  id: string;
+  industry: string;
+  name: string;
+  color: string;
+  beforeTitle: string;
+  beforeLines: string[];
+  afterKicker: string;
+  afterTitle: [string, string];
+  afterSub: string;
+  afterCta: string;
+  points: string[];
+};
+
+const MAKEOVERS: Makeover[] = [
+  {
+    id: "eat", industry: "餐饮小馆", name: "巷口小馆", color: "#d07a49",
+    beforeTitle: "开业大酬宾",
+    beforeLines: ["全场 8 折", "啤酒买一送一", "充 500 送 100", "招牌菜特价 19.9", "地址：XX 路 XX 号"],
+    afterKicker: "巷口小馆 · 东北家常菜",
+    afterTitle: ["锅气", "不糊弄"],
+    afterSub: "现炒现卖 · 回头客的第二食堂",
+    afterCta: "今日营业中 11:00–21:00",
+    points: ["一句主张替代五条促销堆砌，先让人记住", "暖棕 + 米白统一门头、菜单与外卖视觉", "营业时间与招牌菜前置，降低到店决策成本"],
+  },
+  {
+    id: "shop", industry: "零售门店", name: "南风制菓", color: "#d9567d",
+    beforeTitle: "周年庆 全场特惠",
+    beforeLines: ["满 199 减 50", "会员双倍积分", "礼盒 8.8 折", "扫码进群领券", "限时 3 天"],
+    afterKicker: "南风制菓 · 手作点心",
+    afterTitle: ["一口", "回到小时候"],
+    afterSub: "当日现烤 · 城市伴手礼",
+    afterCta: "到店试吃 / 礼盒可预订",
+    points: ["把折扣海报换成有温度的品牌主张", "包装、价签、手提袋形成同一套识别", "礼盒场景明确，提升客单价与送礼转化"],
+  },
+  {
+    id: "stay", industry: "民宿文旅", name: "青屿民宿", color: "#4e9c88",
+    beforeTitle: "特价房 欢迎预订",
+    beforeLines: ["标准间 268 起", "免费 WiFi", "独立卫浴", "接送服务", "电话 138-XXXX-XXXX"],
+    afterKicker: "青屿民宿 · 山野小院",
+    afterTitle: ["把日子", "过慢一点"],
+    afterSub: "山景房 · 庭院早餐 · 团建包院",
+    afterCta: "本周房态可约 · 点击咨询",
+    points: ["从参数罗列改为可感知的度假场景", "统一摄影色调与房型命名，提升点击欲", "包院/早餐等溢价服务被清楚看见"],
+  },
+];
+
+function BeforePoster({ m }: { m: Makeover }) {
+  return <div className="mk-poster mk-before-poster">
+    <span className="mk-poster-tag mono">BEFORE / 改造前</span>
+    <div className="mk-before-head">{m.beforeTitle}</div>
+    <div className="mk-before-lines">
+      {m.beforeLines.map((t, i) => <p key={t} className={i === 0 ? "is-hot" : ""} style={{ fontSize: i % 2 ? "clamp(9px,1.5vw,15px)" : "clamp(11px,1.9vw,19px)" }}>{t}</p>)}
+    </div>
+    <div className="mk-before-qr" aria-hidden="true" />
+  </div>;
+}
+
+function AfterPoster({ m }: { m: Makeover }) {
+  return <div className="mk-poster mk-after-poster" style={{ "--mk": m.color } as CSSProperties}>
+    <span className="mk-poster-tag mono">AFTER / 改造后</span>
+    <div className="mk-after-kicker mono">{m.afterKicker}</div>
+    <div className="mk-after-title">
+      <span>{m.afterTitle[0]}</span>
+      <span>{m.afterTitle[1]}</span>
+      <i aria-hidden="true" />
+    </div>
+    <p className="mk-after-sub">{m.afterSub}</p>
+    <span className="mk-after-cta">{m.afterCta}</span>
+    <span className="mk-after-seal" aria-hidden="true">偏</span>
+  </div>;
+}
+
+export function MakeoverCompare() {
+  const { go } = useStudioScroll();
+  const [activeId, setActiveId] = useState(MAKEOVERS[0].id);
+  const [pos, setPos] = useState(50);
+  const m = MAKEOVERS.find(x => x.id === activeId) || MAKEOVERS[0];
+
+  const choose = (id: string) => { setActiveId(id); setPos(50); };
+  const ask = () => {
+    window.dispatchEvent(new CustomEvent("pianpang:prescribe", { detail: "视觉识别" }));
+    go("contact");
+  };
+
+  return <section id="makeover" className="makeover paper page-pad" aria-labelledby="makeover-title">
+    <div className="mk-head">
+      <div className="section-tag mono"><i />BEFORE / AFTER <span>/ 改造对比</span></div>
+      <div className="mk-title-row">
+        <h2 id="makeover-title">同样的预算，<br />换一种被看见的方式。</h2>
+        <p>拖动中间的分隔线，对比「信息堆砌」和「品牌表达」的差别。<br />以下为代码绘制的概念演示，正式案例可替换为你的真实稿件。</p>
+      </div>
+    </div>
+
+    <div className="mk-tabs" role="tablist" aria-label="选择行业示例">
+      {MAKEOVERS.map(x => <button type="button" role="tab" aria-selected={x.id === activeId} key={x.id}
+        className={"mk-tab" + (x.id === activeId ? " is-on" : "")} onClick={() => choose(x.id)}>
+        <small className="mono">{x.industry}</small>{x.name}
+      </button>)}
+    </div>
+
+    <div className="mk-body">
+      <div className="mk-compare">
+        <BeforePoster m={m} />
+        <div className="mk-after-layer" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          <AfterPoster m={m} />
+        </div>
+        <div className="mk-divider" style={{ left: `${pos}%` }} aria-hidden="true">
+          <span>⇆</span>
+        </div>
+        <input className="mk-range" type="range" min={4} max={96} value={pos}
+          onChange={e => setPos(Number(e.target.value))} aria-label="拖动对比改造前后" />
+      </div>
+      <aside className="mk-notes">
+        <span className="mono">WHAT CHANGED / 改造要点</span>
+        <h3>{m.name} · {m.industry}</h3>
+        <ul>
+          {m.points.map((p, i) => <li key={p}><i className="mono">{pad2(i + 1)}</i>{p}</li>)}
+        </ul>
+        <button type="button" className="mk-cta" onClick={ask}>我也要这样改造 <span>↗</span></button>
+        <p className="mono mk-disclaimer">概念演示 · 非真实客户数据；效果因行业与执行范围而异。</p>
+      </aside>
+    </div>
+  </section>;
+}
+
+/* ============================================================
+   下单流程可视化 — 从方案单到交付的六步
+   ============================================================ */
+const ORDER_STEPS = [
+  { no: "01", title: "挑选服务", desc: "在价目表、套餐或方案单里选定内容，价格公开透明。" },
+  { no: "02", title: "生成意向单", desc: "填写称呼与联系方式，不产生任何扣款，先把需求说清楚。" },
+  { no: "03", title: "确认范围", desc: "主理人沟通确认交付清单、工期、修改轮次与最终报价。" },
+  { no: "04", title: "签约启动", desc: "合同与发票齐全，按阶段支付启动金，项目排期开工。" },
+  { no: "05", title: "初稿与修改", desc: "按节点同步初稿，在约定轮次内修改，不无限拉扯。" },
+  { no: "06", title: "验收交付", desc: "结清尾款，交付可编辑源文件、字体规范与使用说明。" },
+];
+const ORDER_TRUST = ["明码标价", "约定修改轮次", "源文件交付", "合同 / 发票", "分阶段付款", "资料保密"];
+
+export function OrderFlow() {
+  const { go } = useStudioScroll();
+  return <section id="orderflow" className="orderflow ink page-pad" aria-labelledby="orderflow-title">
+    <div className="of-head">
+      <div className="section-tag mono"><i />HOW TO ORDER <span>/ 成交流程</span></div>
+      <div className="of-title-row">
+        <h2 id="orderflow-title">从挑选项到拿到文件，<br />六步走完。</h2>
+        <p>几百元的小单也按同一套流程走：先确认、再开工，每一步都有交代。</p>
+      </div>
+    </div>
+
+    <ol className="of-steps">
+      {ORDER_STEPS.map((s, i) => <li className="of-step" key={s.no}>
+        <div className="of-dot"><span className="mono">{s.no}</span>{i < ORDER_STEPS.length - 1 && <i aria-hidden="true" />}</div>
+        <h3>{s.title}</h3>
+        <p>{s.desc}</p>
+      </li>)}
+    </ol>
+
+    <div className="of-trust">
+      {ORDER_TRUST.map(t => <span key={t}><i aria-hidden="true">✓</i>{t}</span>)}
+    </div>
+
+    <div className="of-actions">
+      <button type="button" className="of-primary" onClick={() => go("packages")}>去选套餐 <span>↗</span></button>
+      <button type="button" className="of-ghost" onClick={openCart}>打开我的方案单</button>
+    </div>
+    <p className="of-note mono">
+      当前为「意向订单 + 人工确认」：提交后由主理人对接付款与合同；接入微信 / 支付宝商户号后可升级为在线直接下单支付。
+    </p>
   </section>;
 }
