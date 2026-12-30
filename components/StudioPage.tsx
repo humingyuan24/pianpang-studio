@@ -12,7 +12,7 @@ import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, Team, 
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
-import { FlipWords, HeroDeck } from "./HeroDeck";
+import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
 
@@ -119,6 +119,7 @@ function Hero() {
   return <section id="home" className="hero" aria-labelledby="hero-title">
     <div className="hero-stage">
       <ParticleCanvas className="hero-particles" />
+      <RadicalField />
       <div className="hero-shafts" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="hero-ghost" aria-hidden="true">偏</div>
       <div className="hero-inner page-pad">
