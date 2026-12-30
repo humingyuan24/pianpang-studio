@@ -257,26 +257,45 @@ export function BookingSlots() {
         <div className="bk-trust">
           <span>30 分钟初步沟通</span><span>不推销套餐</span><span>给一份可执行建议</span>
         </div>
+        <div className="bk-flow" aria-label="预约流程">
+          <div><b>01</b><span>选好日期和时段，自动填进咨询单</span></div>
+          <div><b>02</b><span>补充想做的物料，复制或发邮件</span></div>
+          <div><b>03</b><span>主理人邮件 / 微信确认后锁定时间</span></div>
+        </div>
       </div>
       <div className="bk-picker">
+        <div className="bk-field-head">
+          <span>选择日期</span>
+          <small className="mono">未来 14 天</small>
+        </div>
         <div className="bk-dates" role="group" aria-label="选择日期">
-          {dates.length === 0 && Array.from({ length: 7 }).map((_, i) => <span className="bk-date is-skeleton" key={i} />)}
+          {dates.length === 0 && Array.from({ length: 14 }).map((_, i) => <span className="bk-date is-skeleton" key={i} />)}
           {dates.map((d, i) => (
             <button type="button" key={i} className={"bk-date" + (i === day ? " is-on" : "")}
               aria-pressed={i === day} onClick={() => setDay(i)}>
-              <small>{WEEK[d.getDay()]}</small>
+              <small>{i === 0 ? "明天" : WEEK[d.getDay()]}</small>
               <b>{d.getMonth() + 1}/{d.getDate()}</b>
             </button>
           ))}
         </div>
+
+        <div className="bk-field-head bk-time-head">
+          <span>选择时段</span>
+          <small className="mono">{dateShort || "--/--"}</small>
+        </div>
         <div className="bk-slots" role="group" aria-label="选择时间">
           {SLOTS.map(s => <button type="button" key={s} className={"bk-slot" + (slot === s ? " is-on" : "")}
-            aria-pressed={slot === s} onClick={() => setSlot(s)}>{s}</button>)}
+            aria-pressed={slot === s} onClick={() => setSlot(s)}>
+            <span>{s}</span>
+            {slot === s && <i aria-hidden="true">✓</i>}
+          </button>)}
         </div>
+
         <button type="button" className="bk-confirm" disabled={!slot} onClick={confirm}>
-          {slot ? `预约 ${dateShort} ${slot} 沟通` : "请选择时间"} <span>↗</span>
+          <span>{slot ? `预约 ${dateShort} ${slot} 沟通` : "请选择日期和时间"}</span>
+          <b aria-hidden="true">↗</b>
         </button>
-        <p className="bk-note mono">时段为演示排期，正式可用性以主理人邮件 / 微信确认为准。</p>
+        <p className="bk-note">时段为演示排期，正式可用性以主理人邮件 / 微信确认为准。</p>
       </div>
     </div>
   </section>;
