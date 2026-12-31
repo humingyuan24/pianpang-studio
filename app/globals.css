@@ -6005,3 +6005,67 @@ html, body {
   .lux-marquee-track { animation: none !important; }
   .bp-panel, .bp-bg, .bp-desc, .bp-cta { transition: none !important; }
 }
+
+
+/* ============================================================
+   HOTFIX v5.1 · RESTORE NATIVE MOUSE CURSOR & TRUE VIEWPORT FIXED POSITIONING
+   ============================================================ */
+
+/* 1. Never trap position:fixed descendants inside a transform containing block */
+.route-page {
+  transform: none !important;
+  filter: none !important;
+  animation: routeFadeClean .42s ease-out both !important;
+}
+@keyframes routeFadeClean {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 2. Always keep native OS mouse cursor visible and fully usable */
+.cursor-ready {
+  cursor: auto !important;
+}
+.cursor-ready a,
+.cursor-ready button,
+.cursor-ready [role="button"],
+.cursor-ready [role="tab"],
+.cursor-ready summary,
+.cursor-ready label,
+.cursor-ready select {
+  cursor: pointer !important;
+}
+.cursor-ready input,
+.cursor-ready textarea {
+  cursor: text !important;
+}
+
+/* 3. Refine ambient gold halo follower (hollow ring, non-blocking, never obscures pointer) */
+.cursor {
+  pointer-events: none !important;
+  mix-blend-mode: normal !important;
+  z-index: 95 !important;
+}
+.cursor i {
+  width: 28px !important;
+  height: 28px !important;
+  left: -14px !important;
+  top: -14px !important;
+  background: transparent !important;
+  border: 1px solid rgba(216, 181, 114, .48) !important;
+  opacity: .72 !important;
+}
+.cursor::after,
+.cursor span {
+  display: none !important;
+}
+.cursor-link i {
+  transform: scale(1.42) !important;
+  border-color: rgba(243, 220, 168, .85) !important;
+  background: rgba(216, 181, 114, .08) !important;
+}
+
+/* 4. Opening curtain never blocks pointer interaction */
+.opening-curtain {
+  pointer-events: none !important;
+}
