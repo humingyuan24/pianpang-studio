@@ -15,6 +15,7 @@ import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
+import { NeoOrientalAiLab } from "./NeoOrientalAiLab";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
 import { consumeInquiryHandoff, clearInquiryHandoff } from "@/lib/inquiryHandoff";
@@ -149,14 +150,22 @@ function Hero() {
         </div>
         <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
-            <div className="hero-kicker mono"><i /> PIANPANG STUDIO · MMXIV — MMXXVI <span>东方金石 × 雅典秩序 × 广告影像</span></div>
+            <div className="hero-kicker mono">
+              <i /> PIANPANG STUDIO · MMXIV — MMXXVI
+              <span className="hero-ai-pill"><b aria-hidden="true" />AI-NATIVE ORIENTAL ATELIER</span>
+            </div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
             <FlipWords />
             <div className="hero-actions">
               <button type="button" className="hero-cta hero-cta-gold" onClick={scrollToFilm}>观看 60s 品牌片 <span>▶</span></button>
-              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("categories")}>探索服务与报价 <span>↗</span></button>
+              <button type="button" className="hero-cta hero-cta-celadon" onClick={() => {
+                const el = document.getElementById("ai-atelier");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+                else go("categories");
+              }}>体验 AI 墨算推演 <span>✦</span></button>
+              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("categories")}>公开价目 <span>↗</span></button>
             </div>
             <div className="hero-trust">
               <span><i>·</i>¥229 起明码标价</span>
@@ -1635,9 +1644,11 @@ function PageContent({ view }: { view: StudioView }) {
         <OpeningCurtain />
         <Hero />
         <Showreel />
-        <MeanderDivider roman="III" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
+        <MeanderDivider roman="III" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
+        <NeoOrientalAiLab />
+        <MeanderDivider roman="IV" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
         <AthenianOrientalSanctuary />
-        <MeanderDivider roman="IV" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
+        <MeanderDivider roman="V" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
         <HomeBrandPhilosophy />
         <RouteGateway />
         <HomeFeaturedWorks open={transition} />

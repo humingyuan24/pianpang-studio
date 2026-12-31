@@ -16,13 +16,14 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const SCENES = [
   { id: "home", no: "I", label: "剧场首屏" },
   { id: "showreel", no: "II", label: "品牌形象片" },
-  { id: "sanctuary", no: "III", label: "东西星殿" },
-  { id: "philosophy", no: "IV", label: "偏旁四象" },
-  { id: "gateway", no: "V", label: "偏旁六境" },
-  { id: "home-works", no: "VI", label: "精选作品" },
-  { id: "statement", no: "VII", label: "品牌态度" },
-  { id: "mirror", no: "VIII", label: "机械镜面" },
-  { id: "contact", no: "IX", label: "东印西缄" },
+  { id: "ai-atelier", no: "III", label: "墨算 AI" },
+  { id: "sanctuary", no: "IV", label: "东西星殿" },
+  { id: "philosophy", no: "V", label: "偏旁四象" },
+  { id: "gateway", no: "VI", label: "偏旁六境" },
+  { id: "home-works", no: "VII", label: "精选作品" },
+  { id: "statement", no: "VIII", label: "品牌态度" },
+  { id: "mirror", no: "IX", label: "机械镜面" },
+  { id: "contact", no: "X", label: "东印西缄" },
 ];
 
 export function SceneRail() {
