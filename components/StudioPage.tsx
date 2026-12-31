@@ -224,22 +224,45 @@ function startingPriceOf(cat: Category) {
   return prices.length ? Math.min(...prices).toLocaleString("zh-CN") : null;
 }
 
-function CategoryCard({ cat, index }: {
-  cat: Category; index: number;
+function CategoryCard({ cat, index, order = 0 }: {
+  cat: Category; index: number; order?: number;
 }) {
   const startingPrice = startingPriceOf(cat);
-  return <>
+  const tilt = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const rx = ((y / rect.height) - 0.5) * -7;
+    const ry = ((x / rect.width) - 0.5) * 9;
+    card.style.setProperty("--mx", `${x}px`);
+    card.style.setProperty("--my", `${y}px`);
+    card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+    card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+  };
+  const resetTilt = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    const card = event.currentTarget;
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
+  };
+
+  return (
     <Link
       href={"/services/" + cat.id}
       className={"cat-card cat-card-style-" + (index % 5)}
       aria-label={`查看${cat.title}服务，${startingPrice ? `轻量项起步价 ¥${startingPrice}` : "价格按项目确认"}`}
-      style={{ "--cat-color": cat.color, "--cat-grad": cat.gradient, "--cat-glyph": `"${cat.title.slice(0, 1)}"` } as React.CSSProperties}
-      onPointerDown={event => {
-        if (event.pointerType !== "mouse") return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        starBurst(event.clientX - rect.left, event.clientY - rect.top, event.currentTarget);
-      }}
+      style={{
+        "--cat-color": cat.color,
+        "--cat-grad": cat.gradient,
+        "--cat-glyph": `"${cat.title.slice(0, 1)}"`,
+        "--card-order": order,
+      } as React.CSSProperties}
+      onPointerMove={tilt}
+      onPointerLeave={resetTilt}
     >
+      <span className="cat-liquid" aria-hidden="true" />
+      <span className="cat-edge" aria-hidden="true" />
       <span className="cat-face cat-front">
         <span className="cat-num mono">{num(index)}</span>
         <span className="cat-title">{cat.title}</span>
@@ -249,30 +272,7 @@ function CategoryCard({ cat, index }: {
       </span>
       <span className="cat-face cat-back" aria-hidden="true"><span className="cat-mark">偏</span></span>
     </Link>
-  </>;
-}
-
-/* star particle burst, appended to the card element then self-removed */
-function starBurst(x: number, y: number, host: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const layer = document.createElement("span");
-  layer.className = "star-burst";
-  const COLORS = ["#7c8cff", "#f4f1e9", "#1e35ff", "#d8ff3e"];
-  for (let i = 0; i < 14; i++) {
-    const s = document.createElement("i");
-    const a = (Math.PI * 2 * i) / 14 + Math.random() * .5;
-    const d = 30 + Math.random() * 55;
-    s.style.left = x + "px"; s.style.top = y + "px";
-    s.style.background = COLORS[i % COLORS.length];
-    layer.appendChild(s);
-    gsap.fromTo(s, { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 }, {
-      x: Math.cos(a) * d, y: Math.sin(a) * d, scale: 0, opacity: 0,
-      rotate: 180 + Math.random() * 180, duration: .7 + Math.random() * .4,
-      ease: "power2.out", onComplete: () => s.remove(),
-    });
-  }
-  host.appendChild(layer);
-  setTimeout(() => layer.remove(), 1300);
+  );
 }
 
 function CategoryDetail({ cat, index, initialSubcategory, close }: {
@@ -346,11 +346,12 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
   onCloseCategory: () => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const touchStartX = useRef<number | null>(null);
   const { go } = useStudioScroll();
   const pageSize = 5;
   const pageCount = Math.ceil(site.categories.length / pageSize);
   const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
-  const gridRef = useRef<HTMLDivElement>(null);
   const selectedCategory = selection ? site.categories.find(cat => cat.id === selection.categoryId) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasCategoryOpen = useRef(false);
@@ -358,31 +359,25 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
     if (!selectedCategory && wasCategoryOpen.current) requestAnimationFrame(() => headingRef.current?.focus());
     wasCategoryOpen.current = !!selectedCategory;
   }, [selectedCategory]);
-  // flip all cards with a page-turn: rotate + star dissolve
+  const goPage = useCallback((next: number, dir?: 1 | -1) => {
+    setDirection(dir ?? (next > index ? 1 : -1));
+    setIndex(((next % pageCount) + pageCount) % pageCount);
+  }, [index, pageCount]);
+
   const flipAll = useCallback((dir: 1 | -1) => {
-    const grid = gridRef.current;
-    if (!grid) return;
+    setDirection(dir);
     setIndex(v => (v + dir + pageCount) % pageCount);
-    const cards = grid.querySelectorAll<HTMLElement>(".cat-card");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    cards.forEach((card, i) => {
-      gsap.fromTo(card, { rotateY: dir * 90 * (i % 2 === 0 ? 1 : -1), opacity: .2 },
-        { rotateY: 0, opacity: 1, duration: .8, delay: i * .06, ease: "back.out(1.6)", overwrite: "auto" });
-    });
-    // star dissolve across the grid
-    const w = grid.clientWidth, h = grid.clientHeight;
-    for (let i = 0; i < 26; i++) {
-      const s = document.createElement("i");
-      s.className = "page-star";
-      s.style.left = Math.random() * w + "px";
-      s.style.top = Math.random() * h + "px";
-      s.style.background = ["#7c8cff", "#f4f1e9", "#d8ff3e", "#1e35ff"][i % 4];
-      grid.appendChild(s);
-      gsap.fromTo(s, { scale: 0, opacity: 1 }, {
-        scale: 1.6, opacity: 0, duration: .9, delay: Math.random() * .4, ease: "power2.out", onComplete: () => s.remove(),
-      });
-    }
   }, [pageCount]);
+
+  const onTouchStart = (event: React.TouchEvent) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+  const onTouchEnd = (event: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const delta = (event.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    if (Math.abs(delta) > 48) flipAll(delta < 0 ? 1 : -1);
+    touchStartX.current = null;
+  };
   if (selectedCategory) {
     const selectedIndex = site.categories.findIndex(c => c.id === selectedCategory.id);
     return <section id="categories" className="categories category-detail-section sheet page-pad" aria-label={selectedCategory.title}>
@@ -399,20 +394,45 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
       <p>共 {pageCount} 页，每页 {pageSize} 个大类。点开大类查看小类，再选择具体产品与价格。</p>
       <button className="cat-rx-link mono" onClick={() => go("prescription")}>拿不定主意？先开一张品牌偏方 <span>↗</span></button>
     </div>
-    <div className="cat-carousel">
-      <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>‹</button>
-      <div className="cat-grid" ref={gridRef} role="group" aria-label={`第 ${index + 1} 页服务分类`} aria-live="polite">
-        {visibleCategories.map((cat, i) => <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} />)}
+    <div className="cat-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="cat-carousel">
+        <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>
+          <span>←</span>
+        </button>
+        <div
+          key={index}
+          className={"cat-grid cat-page-" + (direction === 1 ? "forward" : "back")}
+          role="group"
+          aria-label={`第 ${index + 1} 页服务分类`}
+          aria-live="polite"
+        >
+          {visibleCategories.map((cat, i) => (
+            <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} order={i} />
+          ))}
+        </div>
+        <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>
+          <span>→</span>
+        </button>
       </div>
-      <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>›</button>
+      <div className="cat-pager">
+        <span className="cat-count mono">
+          {String(index + 1).padStart(2, "0")}<i> / {String(pageCount).padStart(2, "0")}</i>
+        </span>
+        <nav className="cat-dots" aria-label="服务分类页码">
+          {Array.from({ length: pageCount }, (_, i) => (
+            <button key={i}
+              aria-current={i === index ? "page" : undefined}
+              aria-label={`第 ${i + 1} 页，共 ${pageCount} 页`}
+              className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
+              onClick={() => { if (i !== index) goPage(i); }} />
+          ))}
+        </nav>
+        <span className="cat-swipe-hint mono">SWIPE / 滑动换页</span>
+        <span className="cat-progress" aria-hidden="true">
+          <i style={{ transform: `scaleX(${(index + 1) / pageCount})` }} />
+        </span>
+      </div>
     </div>
-    <nav className="cat-dots" aria-label="服务分类页码">
-      {Array.from({ length: pageCount }, (_, i) => <button key={i}
-        aria-current={i === index ? "page" : undefined}
-        aria-label={`第 ${i + 1} 页，共 ${pageCount} 页`}
-        className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
-        onClick={() => { if (i !== index) setIndex(i); }} />)}
-    </nav>
   </section>;
 }
 
