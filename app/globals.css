@@ -3820,11 +3820,11 @@ html, body { overflow-x: clip; }
   transform-style: preserve-3d;
 }
 .cat-grid.cat-page-forward .cat-card {
-  animation: catGlassInForward .76s cubic-bezier(.18,.86,.24,1) both;
+  animation: catGlassInForward .76s cubic-bezier(.18,.86,.24,1) backwards;
   animation-delay: calc(var(--card-order, 0) * 68ms);
 }
 .cat-grid.cat-page-back .cat-card {
-  animation: catGlassInBack .76s cubic-bezier(.18,.86,.24,1) both;
+  animation: catGlassInBack .76s cubic-bezier(.18,.86,.24,1) backwards;
   animation-delay: calc(var(--card-order, 0) * 68ms);
 }
 @keyframes catGlassInForward {
@@ -4053,4 +4053,171 @@ html, body { overflow-x: clip; }
   .cat-liquid,
   .cat-stage::before { animation: none !important; }
   .cat-card, .cat-front::before, .cat-progress i { transition: none !important; }
+}
+
+/* ============================================================
+   EXPANDED 15 · 首页玻璃入口 / 悬浮子导航坞
+   ============================================================ */
+.module-switch-shell {
+  top: 64px;
+  padding: 10px var(--pad);
+  border-bottom: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+.module-switch {
+  width: max-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04)),
+    rgba(9,11,18,.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 18px 44px rgba(0,0,0,.24);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  pointer-events: auto;
+}
+.module-switch a {
+  padding: 9px 16px;
+  border-color: transparent;
+  background: transparent;
+  transition: color .24s, background .24s, border-color .24s, transform .24s, box-shadow .24s;
+}
+.module-switch a:hover {
+  border-color: rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08);
+  transform: translateY(-1px);
+}
+.module-switch a.is-on {
+  border-color: rgba(255,255,255,.72);
+  background: linear-gradient(145deg, #ffffff, #dfe7ff 58%, #cfd8ff);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 28px rgba(124,140,255,.28);
+  animation: modulePillIn .48s cubic-bezier(.18,.86,.24,1) backwards;
+}
+@keyframes modulePillIn {
+  from { transform: scale(.92); filter: brightness(.78); }
+  to { transform: scale(1); filter: brightness(1); }
+}
+
+.route-gateway {
+  overflow: clip;
+  background:
+    radial-gradient(720px 420px at 92% -8%, rgba(124,140,255,.16), transparent 66%),
+    radial-gradient(560px 380px at -8% 72%, rgba(255,122,42,.08), transparent 68%),
+    var(--paper);
+}
+.route-gateway .rg-grid { gap: 18px; }
+.route-gateway .rg-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  isolation: isolate;
+  border-color: rgba(255,255,255,.72);
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, -12%),
+      color-mix(in srgb, var(--rg) 17%, #ffffff) 0%,
+      rgba(255,255,255,.66) 46%,
+      rgba(255,255,255,.50) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.38);
+  backdrop-filter: blur(22px) saturate(1.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 -18px 40px rgba(20,22,40,.035),
+    0 22px 58px rgba(20,22,40,.08);
+  transform:
+    perspective(1200px)
+    translate3d(0, var(--lift), 0)
+    rotateX(var(--rx))
+    rotateY(var(--ry));
+  transition: transform .18s ease-out, box-shadow .34s, border-color .34s, background .34s;
+  animation: rgCardEnter .72s cubic-bezier(.18,.86,.24,1) backwards;
+  animation-delay: calc(var(--card-order, 0) * 72ms);
+}
+.route-gateway .rg-card:hover {
+  --lift: -8px;
+  border-color: color-mix(in srgb, var(--rg) 34%, rgba(255,255,255,.8));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 32px 80px rgba(20,22,40,.14),
+    0 0 46px color-mix(in srgb, var(--rg) 12%, transparent);
+}
+@keyframes rgCardEnter {
+  from { opacity: 0; translate: 0 28px; filter: blur(10px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+.rg-liquid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .72;
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(44% 40% at 12% 4%, color-mix(in srgb, var(--rg) 20%, transparent), transparent 72%),
+    radial-gradient(46% 44% at 92% 100%, color-mix(in srgb, var(--rg) 13%, transparent), transparent 72%);
+  filter: blur(12px) saturate(1.2);
+  animation: rgLiquidDrift 8.5s ease-in-out infinite alternate;
+}
+@keyframes rgLiquidDrift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1.02); }
+  to { transform: translate3d(4%, 4%, 0) scale(1.09); }
+}
+.rg-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(145deg,
+    rgba(255,255,255,.95),
+    rgba(255,255,255,.16) 28%,
+    color-mix(in srgb, var(--rg) 30%, rgba(255,255,255,.2)) 66%,
+    rgba(255,255,255,.72));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.route-gateway .rg-top,
+.route-gateway .rg-glyph,
+.route-gateway .rg-card h3,
+.route-gateway .rg-card p,
+.route-gateway .rg-line { z-index: 2; }
+.route-gateway .rg-glyph { opacity: .82; }
+.route-gateway .rg-line { background: rgba(12,12,13,.07); }
+
+@media (max-width: 767px) {
+  .module-switch-shell {
+    top: 56px;
+    padding: 8px var(--pad);
+  }
+  .module-switch {
+    width: 100%;
+    max-width: calc(100vw - 2 * var(--pad));
+  }
+  .module-switch a { padding: 8px 13px; font-size: 11.5px; }
+  .route-gateway .rg-card { animation-duration: .58s; }
+  .rg-liquid { animation-duration: 10s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-gateway .rg-card,
+  .rg-liquid,
+  .module-switch a.is-on { animation: none !important; }
+  .route-gateway .rg-card,
+  .rg-glyph,
+  .rg-line i,
+  .rg-top b,
+  .module-switch a { transition: none !important; }
 }

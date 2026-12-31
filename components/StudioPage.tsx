@@ -163,6 +163,21 @@ function Hero() {
 }
 
 function RouteGateway() {
+  const tiltCard = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    card.style.setProperty("--mx", `${x}px`);
+    card.style.setProperty("--my", `${y}px`);
+    card.style.setProperty("--rx", `${(((y / rect.height) - 0.5) * -4).toFixed(2)}deg`);
+    card.style.setProperty("--ry", `${(((x / rect.width) - 0.5) * 5).toFixed(2)}deg`);
+  };
+  const resetTilt = (event: React.PointerEvent<HTMLAnchorElement>) => {
+    event.currentTarget.style.setProperty("--rx", "0deg");
+    event.currentTarget.style.setProperty("--ry", "0deg");
+  };
   const cards = [
     { path: VIEW_PATHS.services, n: "01", glyph: "价", title: "看服务与价目", desc: "25 个大类、150 项明码标价，小预算也知道钱花在哪。", meta: "¥229 起", tone: "blue" },
     { path: VIEW_PATHS.work, n: "02", glyph: "作", title: "看创意作品", desc: "海报、短片、门店改造和概念案例，先看活儿对不对脾气。", meta: "CONCEPT WORKS", tone: "orange" },
@@ -180,8 +195,17 @@ function RouteGateway() {
       <p>看价、看作品、算预算、约时间、查方案单，各成一页。该细的地方细，该快的地方快，不把所有内容硬堆成一条长街。</p>
     </div>
     <div className="rg-grid">
-      {cards.map(card => (
-        <Link key={card.path} href={card.path} className={"rg-card rg-" + card.tone}>
+      {cards.map((card, i) => (
+        <Link
+          key={card.path}
+          href={card.path}
+          className={"rg-card rg-" + card.tone}
+          style={{ "--card-order": i } as React.CSSProperties}
+          onPointerMove={tiltCard}
+          onPointerLeave={resetTilt}
+        >
+          <span className="rg-liquid" aria-hidden="true" />
+          <span className="rg-edge" aria-hidden="true" />
           <span className="rg-top mono"><i>{card.n}</i>{card.meta}<b aria-hidden="true">↗</b></span>
           <span className="rg-glyph" aria-hidden="true">{card.glyph}</span>
           <h3>{card.title}</h3>
@@ -198,8 +222,8 @@ function ModuleSwitcher() {
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const group = SUB_NAV.find(item => item.match.includes(normalizedPath));
   if (!group) return null;
-  return <div className="module-switch-shell">
-    <nav className="module-switch page-pad" aria-label="同组页面切换">
+  return <div className="module-switch-shell page-pad">
+    <nav className="module-switch" aria-label="同组页面切换">
       {group.items.map(item => (
         <Link key={item.path} href={item.path} className={normalizedPath === item.path ? "is-on" : ""}>{item.label}</Link>
       ))}
