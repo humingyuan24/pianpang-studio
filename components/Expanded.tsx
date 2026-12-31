@@ -14,15 +14,14 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
    GLOBAL CHROME · 场景导轨 + 阅读进度
    ============================================================ */
 const SCENES = [
-  { id: "home", no: "01", label: "粒子开场" },
-  { id: "works", no: "02", label: "环绕作品" },
-  { id: "statement", no: "03", label: "灯带空间" },
-  { id: "glyphlab", no: "04", label: "字形实验室" },
-  { id: "checkup", no: "05", label: "品牌体检" },
-  { id: "pricing", no: "06", label: "价目总表" },
-  { id: "packages", no: "07", label: "合作方式" },
-  { id: "team", no: "08", label: "写字的人" },
-  { id: "mirror", no: "09", label: "机械镜面" },
+  { id: "home", no: "01", label: "剧场首屏" },
+  { id: "showreel", no: "02", label: "品牌形象片" },
+  { id: "philosophy", no: "03", label: "偏旁四象" },
+  { id: "gateway", no: "04", label: "偏旁六境" },
+  { id: "home-works", no: "05", label: "精选作品" },
+  { id: "statement", no: "06", label: "品牌态度" },
+  { id: "mirror", no: "07", label: "机械镜面" },
+  { id: "contact", no: "08", label: "开启对话" },
 ];
 
 export function SceneRail() {

@@ -24,10 +24,9 @@ const num = (n: number) => String(n + 1).padStart(2, "0");
 const useIsoLayout = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function Mark({ className = "" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 40 40" aria-hidden="true" fill="none">
-    <rect x="2" y="2" width="36" height="36" stroke="currentColor" strokeWidth="2.4" />
-    <path d="M9 10.5h22v4.2H9zm0 7.6h15v4.2H9zm0 7.6h22v4.2H9z" fill="currentColor" />
-  </svg>;
+  return <span className={"brand-crest " + className} aria-hidden="true">
+    <img src={asset("/media/brand-avatar.jpg")} alt="" />
+  </span>;
 }
 
 
@@ -56,14 +55,14 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
   return <>
     <header ref={nav} className="site-nav">
       <a className="brand" href="#home" onClick={e => { e.preventDefault(); visit("home"); }}>
-        <Mark /><span>偏旁<sup>®</sup><small>PIANPANG</small></span>
+        <Mark /><span>偏旁<sup>®</sup><small>PIANPANG STUDIO</small></span>
       </a>
       <nav className="desktop-nav" aria-label="主导航">
         {site.nav.map(n => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} aria-current={isActive(n.id) ? "page" : undefined} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
-        <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">搜索<kbd className="mono">⌘K</kbd></button>
+        <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">索引<kbd className="mono">⌘K</kbd></button>
         <PortalIcon />
         <CartIcon />
-        <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>聊聊项目 <span>↗</span></a>
+        <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>开启对话 <span>↗</span></a>
       </nav>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
     </header>
@@ -125,8 +124,16 @@ function ConversionDock() {
 function Hero() {
   const lines = ["给品牌", "造一个", "被记住的偏旁"];
   const { go } = useStudioScroll();
+  const scrollToFilm = () => {
+    const el = document.getElementById("showreel");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+    else go("showreel");
+  };
   return <section id="home" className="hero" aria-labelledby="hero-title">
     <div className="hero-stage">
+      <div className="hero-brand-backdrop" aria-hidden="true">
+        <img src={asset("/media/brand-hero-bg.jpg")} alt="" />
+      </div>
       <ParticleCanvas className="hero-particles" />
       <RadicalField />
       <div className="hero-shafts" aria-hidden="true"><i /><i /><i /><i /></div>
@@ -134,32 +141,196 @@ function Hero() {
       <div className="hero-inner page-pad">
         <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
-            <div className="hero-kicker mono"><i /> PIANPANG STUDIO <span>小预算品牌增长设计</span></div>
+            <div className="hero-kicker mono"><i /> PIANPANG STUDIO · EST. 2014 <span>独立品牌与广告影像工作室</span></div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
             <FlipWords />
             <div className="hero-actions">
-              <button type="button" className="hero-cta" onClick={() => go("packages")}>看套餐与价格 <span>↗</span></button>
-              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("estimator")}>先算我的预算 <span>¥</span></button>
+              <button type="button" className="hero-cta hero-cta-gold" onClick={scrollToFilm}>观看 60s 品牌片 <span>▶</span></button>
+              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("categories")}>探索服务与报价 <span>↗</span></button>
             </div>
             <div className="hero-trust">
-              <span><i>✓</i>¥229 起，明码算账</span>
-              <span><i>✓</i>可编辑源文件</span>
-              <span><i>✓</i>合同 / 发票 / 分阶段付款</span>
+              <span><i>·</i>¥229 起明码标价</span>
+              <span><i>·</i>交付可编辑源文件</span>
+              <span><i>·</i>合同发票分阶段验收</span>
             </div>
           </div>
           <HeroDeck />
         </div>
         <div className="hero-foot">
-          <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告片 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
-          <a className="scroll-cue mono" href="#categories" onClick={e => {
-            e.preventDefault(); go("categories");
+          <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告影像 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
+          <a className="scroll-cue mono" href="#showreel" onClick={e => {
+            e.preventDefault(); scrollToFilm();
           }}>SCROLL <span className="scroll-line"><i /></span></a>
         </div>
       </div>
     </div>
   </section>;
+}
+
+function OpeningCurtain() {
+  const [stage, setStage] = useState<"idle" | "show" | "exit" | "done">("idle");
+  useEffect(() => {
+    try {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const seen = window.sessionStorage.getItem("pianpang-curtain-v5");
+      if (reduced || seen) {
+        setStage("done");
+        return;
+      }
+      window.sessionStorage.setItem("pianpang-curtain-v5", "1");
+      setStage("show");
+      const t1 = window.setTimeout(() => setStage("exit"), 950);
+      const t2 = window.setTimeout(() => setStage("done"), 1680);
+      return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    } catch {
+      setStage("done");
+    }
+  }, []);
+  if (stage === "done" || stage === "idle") return null;
+  return (
+    <div className={"opening-curtain" + (stage === "exit" ? " is-exit" : "")} aria-hidden="true">
+      <div className="oc-inner">
+        <div className="oc-mark">
+          <span className="oc-glyph">偏</span>
+          <span className="oc-seal">印</span>
+        </div>
+        <div className="oc-poem">入渊深 · 执偏见光</div>
+        <div className="oc-bar"><i /></div>
+        <div className="oc-sub mono">PIANPANG STUDIO · EST. 2014</div>
+      </div>
+    </div>
+  );
+}
+
+function HomeBrandPhilosophy() {
+  const [active, setActive] = useState(0);
+  const { go } = useStudioScroll();
+  const chapters = [
+    {
+      radical: "亻",
+      no: "01",
+      en: "HUMAN INSIGHT",
+      title: "人文洞察",
+      poem: "先读懂人，再动笔做设计",
+      desc: "沉入真实消费场景与行业深水区，剥离空洞口号，只提炼一句能让消费者秒懂并记住的品牌偏旁。",
+      image: "/media/brand-avatar.jpg",
+      target: "categories",
+      cta: "探索品牌策略",
+    },
+    {
+      radical: "目",
+      no: "02",
+      en: "VISUAL ORDER",
+      title: "视觉秩序",
+      poem: "以极简克制，立高定辨识",
+      desc: "融合东方留白气韵与瑞士网格精密秩序，从标志、字体、色彩到包装，让品牌在第一眼即显不凡。",
+      image: "/media/brand-tyndall.jpg",
+      target: "works",
+      cta: "浏览视觉作品",
+    },
+    {
+      radical: "耳",
+      no: "03",
+      en: "CINEMA & SOUND",
+      title: "影像声景",
+      poem: "用电影级镜头与留白叙事",
+      desc: "无论是 15 秒社媒短片还是 60 秒品牌形象片，都以微距质感与宏大光影构建令人屏息的感官记忆。",
+      image: "/media/brand-cinnabar.jpg",
+      target: "showreel",
+      cta: "回看品牌大片",
+    },
+    {
+      radical: "匕",
+      no: "04",
+      en: "SHARP CRAFT",
+      title: "商业破局",
+      poem: "一刀切开同质化平庸表达",
+      desc: "不卖概念幻觉，25 大类明码标价、全套可编辑源文件与合同验收，让每一分预算都长成商业利器。",
+      image: "/media/brand-crystal.jpg",
+      target: "pricing",
+      cta: "查看公开价目",
+    },
+  ];
+  return <section id="philosophy" className="brand-philosophy ink page-pad" aria-labelledby="philosophy-title">
+    <div className="bp-head">
+      <div>
+        <SectionTag en="THE FOUR RADICALS" cn="偏旁四象" />
+        <h2 id="philosophy-title">拆解品牌四重肌理，<br />造一枚不可替代的偏旁。</h2>
+      </div>
+      <p>源自工作室主视觉中的四枚金石偏旁——「亻」「目」「耳」「匕」。悬停或点击展开每一重美学与商业方法论。</p>
+    </div>
+    <div className="bp-accordion" role="list">
+      {chapters.map((item, i) => {
+        const isOpen = i === active;
+        return (
+          <article
+            key={item.no}
+            role="listitem"
+            className={"bp-panel" + (isOpen ? " is-open" : "")}
+            onMouseEnter={() => setActive(i)}
+            onClick={() => setActive(i)}
+          >
+            <img src={asset(item.image)} alt={item.title} className="bp-bg" loading="lazy" />
+            <div className="bp-scrim" aria-hidden="true" />
+            <div className="bp-frame" aria-hidden="true" />
+            <div className="bp-top mono">
+              <span>{item.no} / {item.en}</span>
+              <i className="bp-dot" aria-hidden="true" />
+            </div>
+            <div className="bp-giant" aria-hidden="true">{item.radical}</div>
+            <div className="bp-body">
+              <div className="bp-label-row">
+                <span className="bp-radical-chip">{item.radical}</span>
+                <h3>{item.title}</h3>
+              </div>
+              <p className="bp-poem">{item.poem}</p>
+              <p className="bp-desc">{item.desc}</p>
+              <button
+                type="button"
+                className="bp-cta mono"
+                onClick={e => { e.stopPropagation(); go(item.target); }}
+              >
+                {item.cta} <span>↗</span>
+              </button>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>;
+}
+
+function LuxuryMarquee() {
+  const items = [
+    "入渊深",
+    "执偏见光",
+    "以偏见，破平庸",
+    "PIANPANG STUDIO",
+    "EST. 2014",
+    "亻 · 目 · 耳 · 匕",
+    "BRAND STRATEGY",
+    "VISUAL IDENTITY",
+    "BRAND CINEMA",
+    "TRANSPARENT CRAFT",
+  ];
+  return (
+    <div className="lux-marquee" aria-hidden="true">
+      <div className="lux-marquee-track">
+        {[0, 1].map(copy => (
+          <div className="lux-marquee-group" key={copy}>
+            {items.map((text, idx) => (
+              <span className={"lm-item" + (idx % 3 === 0 ? " is-serif" : " mono")} key={text + idx}>
+                {text}
+                <i className="lm-diamond" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function RouteGateway() {
@@ -171,28 +342,28 @@ function RouteGateway() {
     const y = event.clientY - rect.top;
     card.style.setProperty("--mx", `${x}px`);
     card.style.setProperty("--my", `${y}px`);
-    card.style.setProperty("--rx", `${(((y / rect.height) - 0.5) * -4).toFixed(2)}deg`);
-    card.style.setProperty("--ry", `${(((x / rect.width) - 0.5) * 5).toFixed(2)}deg`);
+    card.style.setProperty("--rx", `${(((y / rect.height) - 0.5) * -2.5).toFixed(2)}deg`);
+    card.style.setProperty("--ry", `${(((x / rect.width) - 0.5) * 3.2).toFixed(2)}deg`);
   };
   const resetTilt = (event: React.PointerEvent<HTMLAnchorElement>) => {
     event.currentTarget.style.setProperty("--rx", "0deg");
     event.currentTarget.style.setProperty("--ry", "0deg");
   };
   const cards = [
-    { path: VIEW_PATHS.services, n: "01", glyph: "价", title: "看服务与价目", desc: "25 个大类、150 项明码标价，小预算也知道钱花在哪。", meta: "¥229 起", tone: "blue" },
-    { path: VIEW_PATHS.work, n: "02", glyph: "作", title: "看创意作品", desc: "海报、短片、门店改造和概念案例，先看活儿对不对脾气。", meta: "CONCEPT WORKS", tone: "orange" },
-    { path: VIEW_PATHS.pricing, n: "03", glyph: "算", title: "算套餐预算", desc: "三档套餐、详细对比、智能报价和优惠券，不搞结账时加价。", meta: "30 秒算清", tone: "lime" },
-    { path: VIEW_PATHS.studio, n: "04", glyph: "字", title: "进品牌实验室", desc: "偏旁字典、字形实验、品牌体检和偏方推荐，先给自己号号脉。", meta: "INTERACTIVE", tone: "violet" },
-    { path: VIEW_PATHS.booking, n: "05", glyph: "约", title: "约主理人唠唠", desc: "挑个方便时间，自动填进咨询单；30 分钟，先给可执行建议。", meta: "不推销套餐", tone: "cyan" },
-    { path: VIEW_PATHS.portal, n: "06", glyph: "单", title: "查我的进度", desc: "方案单、预约记录、优惠券和本地意向单，不用翻聊天记录。", meta: "LOCAL ONLY", tone: "dark" },
+    { path: VIEW_PATHS.services, n: "01", glyph: "价", title: "服务与公开价目", desc: "25 大类、150 项清晰拆解，每一笔投入在开工前都看得明明白白。", meta: "FROM ¥229", tone: "blue" },
+    { path: VIEW_PATHS.work, n: "02", glyph: "作", title: "精选概念作品", desc: "品牌焕新、视觉系统、纪录短片与门店改造，用作品说话。", meta: "SELECTED WORKS", tone: "orange" },
+    { path: VIEW_PATHS.pricing, n: "03", glyph: "算", title: "套餐与智能预算", desc: "三档合作架构、逐项对比与实时算价工具，拒绝模糊报价与隐形增项。", meta: "ESTIMATOR", tone: "lime" },
+    { path: VIEW_PATHS.studio, n: "04", glyph: "字", title: "偏旁品牌实验室", desc: "偏旁字典、字形实验、口号造句机与品牌体检，拆解品牌记忆规律。", meta: "BRAND LAB", tone: "violet" },
+    { path: VIEW_PATHS.booking, n: "05", glyph: "约", title: "预约主理人对谈", desc: "任选 30 分钟深度沟通档期，先做品牌诊断与方向建议，不推销套路。", meta: "30 MIN CALL", tone: "cyan" },
+    { path: VIEW_PATHS.portal, n: "06", glyph: "单", title: "我的意向与进度", desc: "集中沉淀已选服务清单、预约排期与优惠权益，随时调阅对接。", meta: "CLIENT PORTAL", tone: "dark" },
   ];
-  return <section className="route-gateway paper page-pad" aria-labelledby="gateway-title">
+  return <section id="gateway" className="route-gateway paper sheet page-pad" aria-labelledby="gateway-title">
     <div className="rg-head">
       <div>
-        <SectionTag en="CHOOSE YOUR ROOM" cn="分页导航" />
-        <h2 id="gateway-title">网页太长不扒拉，<br />直接进你要的那间屋。</h2>
+        <SectionTag en="CURATED DIRECTORY" cn="偏旁六境" />
+        <h2 id="gateway-title">六重维度，<br />见微知著。</h2>
       </div>
-      <p>看价、看作品、算预算、约时间、查方案单，各成一页。该细的地方细，该快的地方快，不把所有内容硬堆成一条长街。</p>
+      <p>从策略命名到广告影像，从公开价目到项目进度，每一处细节均自成独立章节。按需直达，高效且从容。</p>
     </div>
     <div className="rg-grid">
       {cards.map((card, i) => (
@@ -212,6 +383,47 @@ function RouteGateway() {
           <p>{card.desc}</p>
           <span className="rg-line" aria-hidden="true"><i /></span>
         </Link>
+      ))}
+    </div>
+  </section>;
+}
+
+function HomeFeaturedWorks({ open }: { open: (index: number) => void }) {
+  const featured = site.works.slice(0, 4);
+  return <section id="home-works" className="home-works ink page-pad" aria-labelledby="home-works-title">
+    <div className="hw-head">
+      <div>
+        <SectionTag en="SELECTED WORKS" cn="精选作品" />
+        <h2 id="home-works-title">每一件作品，<br />都是一枚独特的偏旁。</h2>
+      </div>
+      <div className="hw-head-right">
+        <p>以极简叙事与精准审美，把产品特质沉淀为可传播、可复用的长期品牌资产。</p>
+        <Link href={VIEW_PATHS.work} className="hw-all mono">进入 3D 环绕作品库 <span>↗</span></Link>
+      </div>
+    </div>
+    <div className="hw-grid">
+      {featured.map((work, i) => (
+        <button
+          key={work.name}
+          type="button"
+          className={"hw-card hw-card-" + i}
+          onClick={() => open(i)}
+          aria-label={`查看概念案例：${work.name} — ${work.title}`}
+        >
+          <span className="hw-media">
+            <img src={caseImage(work)} alt={work.alt} loading="lazy" />
+            <span className="hw-scrim" aria-hidden="true" />
+            <span className="hw-badge mono">{num(i)} / {work.tags[0]}</span>
+            {work.film && <span className="hw-film-tag mono">▶ FILM · 00:{String(work.film.duration).padStart(2, "0")}</span>}
+          </span>
+          <span className="hw-meta">
+            <span className="hw-meta-copy">
+              <strong>{work.name}</strong>
+              <em>{work.title}</em>
+            </span>
+            <span className="hw-arrow" aria-hidden="true">↗</span>
+          </span>
+        </button>
       ))}
     </div>
   </section>;
@@ -549,6 +761,7 @@ function ContentFormats({ onChoose }: { onChoose: (format: ContentFormat) => voi
 function Showreel() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
   useEffect(() => {
     const el = video.current;
     if (!el) return;
@@ -558,15 +771,59 @@ function Showreel() {
       if (entries[0].isIntersecting && window.innerWidth >= 768 && !reduced.matches && !connection?.saveData) {
         el.play().then(() => setPlaying(true)).catch(() => {});
       } else { el.pause(); setPlaying(false); }
-    }, { threshold: .1 });
+    }, { threshold: .15 });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  return <section className="showreel" id="showreel" aria-label="作品集影像">
+  const togglePlay = () => {
+    const el = video.current;
+    if (!el) return;
+    if (el.paused) el.play().then(() => setPlaying(true)).catch(() => {});
+    else { el.pause(); setPlaying(false); }
+  };
+  const toggleSound = () => {
+    const el = video.current;
+    if (!el) return;
+    const next = !muted;
+    el.muted = next;
+    setMuted(next);
+    if (!next && el.paused) el.play().then(() => setPlaying(true)).catch(() => {});
+  };
+  const openFullscreen = () => {
+    const el = video.current;
+    if (!el) return;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  };
+  return <section className="showreel" id="showreel" aria-label="偏旁工作室 60 秒品牌形象片">
     <div className="reel-stage">
       <div className="reel-frame">
-        <video ref={video} muted loop playsInline preload="metadata" poster={asset("/media/reel-poster.webp")} src={asset("/media/showreel.mp4")} />
-        <div className="reel-caption mono"><i /> SHOWREEL 2026 — 00:10 {playing ? "" : " / POSTER"}</div>
+        <video
+          ref={video}
+          muted={muted}
+          loop
+          playsInline
+          preload="metadata"
+          poster={asset("/media/brand-hero-bg.jpg")}
+          src={asset("/media/studio-showreel.mp4")}
+          onClick={togglePlay}
+        />
+        <div className="reel-vignette" aria-hidden="true" />
+        <div className="reel-caption mono">
+          <div className="reel-caption-left">
+            <i />
+            <span>STUDIO FILM 2026 — 01:00</span>
+            <em className="reel-poem">入渊深 · 执偏见光 · 以偏见，破平庸</em>
+          </div>
+          <div className="reel-controls">
+            <button type="button" onClick={togglePlay} aria-label={playing ? "暂停品牌片" : "播放品牌片"}>
+              {playing ? "PAUSE ❚❚" : "PLAY ▶"}
+            </button>
+            <button type="button" className={!muted ? "is-sound-on" : ""} onClick={toggleSound} aria-label={muted ? "开启配乐原声" : "静音"}>
+              {muted ? "开启原声 ♪" : "原声播放中 ♪"}
+            </button>
+            <button type="button" onClick={openFullscreen} aria-label="全屏观看">FULL ↗</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>;
@@ -967,6 +1224,9 @@ function InquiryForm() {
 function Footer({ openCase, withInquiry = false }: { openCase: (index: number) => void; withInquiry?: boolean }) {
   const { go } = useStudioScroll();
   return <footer id="contact" className={"footer ink page-pad" + (withInquiry ? " footer-with-form" : " footer-route")}>
+    <div className="footer-horizon" aria-hidden="true">
+      <img src={asset("/media/brand-hero-bg.jpg")} alt="" loading="lazy" />
+    </div>
     <SectionTag en="NEXT PROJECT" cn={withInquiry ? "下一个项目" : "偏旁广告"} />
     <a className="footer-cta" href="#inquiry" onClick={e => { e.preventDefault(); go("inquiry"); }}>{withInquiry ? "聊聊你的品牌" : "去咨询页聊需求"} <span>↗</span></a>
     {withInquiry && <div id="inquiry"><InquiryForm /></div>}
@@ -991,7 +1251,10 @@ function Footer({ openCase, withInquiry = false }: { openCase: (index: number) =
       </div>
     </div>
     <div className="footer-word" aria-hidden="true">偏旁<sup>®</sup></div>
-    <div className="copyright mono">© 2026 偏旁广告 PIANPANG · 好广告，是被记住的偏旁。</div>
+    <div className="copyright mono">
+      <span>© 2026 偏旁广告 PIANPANG · 以偏见，破平庸。</span>
+      <span className="footer-seal" aria-hidden="true">偏旁印</span>
+    </div>
   </footer>;
 }
 
@@ -1037,6 +1300,10 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
         gsap.fromTo(".ck-card", { opacity: 0, y: 38 }, {
           opacity: 1, y: 0, duration: 1, ease: "expo.out",
           scrollTrigger: { trigger: ".ck-card", start: "top 82%", once: true },
+        });
+        gsap.fromTo(".hw-card", { opacity: 0, y: 42 }, {
+          opacity: 1, y: 0, duration: .95, stagger: .09, ease: "expo.out",
+          scrollTrigger: { trigger: ".hw-grid", start: "top 84%", once: true },
         });
         gsap.fromTo(".echo-card", { opacity: 0, y: 36 }, {
           opacity: 1, y: 0, duration: .9, stagger: .08, ease: "expo.out",
@@ -1107,9 +1374,9 @@ function useMotion(root: React.RefObject<HTMLDivElement | null>, setCap: (n: num
           .to(".hero-deck", { yPercent: 7, rotateY: -10, scale: .965, opacity: .72, ease: "none" }, 0)
           .to(".hero-inner", { scale: .965, opacity: .72, ease: "none" }, 0);
         gsap.timeline({ scrollTrigger: { trigger: ".showreel", start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true } })
-          .fromTo(".reel-frame", { clipPath: "inset(32% 31% round 20px)" }, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: .72 }, 0)
-          .fromTo(".reel-frame video", { scale: 1.3 }, { scale: 1, ease: "none", duration: .72 }, 0)
-          .fromTo(".reel-caption", { opacity: 0 }, { opacity: 1, ease: "none", duration: .18 }, .72);
+          .fromTo(".reel-frame", { clipPath: "inset(14% 11% round 24px)" }, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: .68 }, 0)
+          .fromTo(".reel-frame video", { scale: 1.14 }, { scale: 1, ease: "none", duration: .68 }, 0)
+          .fromTo(".reel-caption", { opacity: .78, y: 12 }, { opacity: 1, y: 0, ease: "none", duration: .25 }, .45);
         return () => { el.classList.remove("desktop-motion"); };
       });
     }, el);
@@ -1349,8 +1616,14 @@ function PageContent({ view }: { view: StudioView }) {
       {view !== "home" && <ModuleSwitcher />}
 
       {view === "home" && <>
+        <OpeningCurtain />
         <Hero />
+        <Showreel />
+        <HomeBrandPhilosophy />
         <RouteGateway />
+        <HomeFeaturedWorks open={transition} />
+        <LuxuryMarquee />
+        <Statement />
         <MirrorField />
       </>}
 

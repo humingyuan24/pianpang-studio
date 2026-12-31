@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/content/site";
 
 /* ============================================================
-   首屏动态组件
-   1. FlipWords：关键词纵向翻转
-   2. RadicalField：鼠标景深偏旁引力场
-   3. HeroDeck：行业海报自动轮播 + 3D 价格反转卡
+   首屏高定交互组件（渊蓝流金 × 一点朱砂）
+   1. FlipWords：克制诗意的关键词轮换
+   2. RadicalField：深渊流金微尘与四象偏旁（亻/耳/目/匕/偏）
+   3. HeroDeck：品牌四象影像档案卡（四图常驻零闪白交叉淡化）
    ============================================================ */
 
-const WORDS = ["海报抓人", "品牌立住", "短片带风", "文案接地气"];
+const WORDS = ["品牌偏旁", "视觉记忆", "影像美学", "增长支点"];
 
 export function FlipWords() {
   const [index, setIndex] = useState(0);
@@ -25,23 +26,23 @@ export function FlipWords() {
 
   useEffect(() => {
     if (reduced) return;
-    const timer = window.setInterval(() => setIndex(i => (i + 1) % WORDS.length), 2200);
+    const timer = window.setInterval(() => setIndex(i => (i + 1) % WORDS.length), 2800);
     return () => window.clearInterval(timer);
   }, [reduced]);
 
   return (
     <p className="hero-flip-line">
-      小预算也能
+      以偏见破平庸，为认真做产品的品牌造一个
       <span className="fw-window" aria-label={WORDS[index]}>
         <span className="fw-track" style={reduced ? undefined : { transform: `translateY(-${index * 1.32}em)` }}>
           {WORDS.map(word => <i key={word}>{word}</i>)}
         </span>
-      </span>，几百块也整得板正。
+      </span>。
     </p>
   );
 }
 
-const FIELD_GLYPHS = ["偏", "旁", "品", "牌", "字", "锅", "甜", "雪", "店", "菜", "禾", "山", "水", "口", "心", "木", "火", "土", "门", "文"];
+const FIELD_GLYPHS = ["偏", "亻", "耳", "目", "匕", "旁", "光", "渊", "墨", "金", "言", "心"];
 
 export function RadicalField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,26 +59,27 @@ export function RadicalField() {
     let height = 0;
     let raf = 0;
     let last = performance.now();
-    const pointer = { x: 0.5, y: 0.42, tx: 0.5, ty: 0.42 };
+    const pointer = { x: 0.56, y: 0.44, tx: 0.56, ty: 0.44 };
 
     type Glyph = {
       ch: string; x: number; y: number; z: number; size: number;
-      phase: number; drift: number; alpha: number;
+      phase: number; drift: number; alpha: number; gold: boolean;
     };
     let glyphs: Glyph[] = [];
 
     const seed = () => {
       const mobile = width < 768;
-      const count = mobile ? 18 : 34;
+      const count = mobile ? 14 : 24;
       glyphs = Array.from({ length: count }, (_, i) => ({
         ch: FIELD_GLYPHS[i % FIELD_GLYPHS.length],
         x: Math.random() * width,
         y: Math.random() * height,
         z: 0.35 + Math.random() * 0.85,
-        size: 18 + Math.random() * 54,
+        size: 16 + Math.random() * 44,
         phase: Math.random() * Math.PI * 2,
-        drift: 0.12 + Math.random() * 0.28,
-        alpha: 0.035 + Math.random() * 0.075,
+        drift: 0.08 + Math.random() * 0.18,
+        alpha: 0.028 + Math.random() * 0.052,
+        gold: i % 3 !== 0,
       }));
     };
 
@@ -99,16 +101,16 @@ export function RadicalField() {
     const draw = (now: number) => {
       const dt = Math.min(40, now - last) / 1000;
       last = now;
-      pointer.x += (pointer.tx - pointer.x) * 0.055;
-      pointer.y += (pointer.ty - pointer.y) * 0.055;
+      pointer.x += (pointer.tx - pointer.x) * 0.045;
+      pointer.y += (pointer.ty - pointer.y) * 0.045;
       ctx.clearRect(0, 0, width, height);
 
       const px = pointer.x * width;
       const py = pointer.y * height;
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, Math.min(360, width * 0.32));
-      glow.addColorStop(0, "rgba(116,145,255,.105)");
-      glow.addColorStop(0.42, "rgba(116,145,255,.035)");
-      glow.addColorStop(1, "rgba(116,145,255,0)");
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, Math.min(420, width * 0.36));
+      glow.addColorStop(0, "rgba(222,184,114,.11)");
+      glow.addColorStop(0.45, "rgba(124,162,216,.04)");
+      glow.addColorStop(1, "rgba(6,9,17,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
@@ -117,33 +119,29 @@ export function RadicalField() {
       ctx.textBaseline = "middle";
 
       for (const g of glyphs) {
-        g.y -= g.drift * 12 * dt;
-        if (g.y < -70) g.y = height + 70;
-        const parallaxX = (pointer.x - 0.5) * 46 * g.z;
-        const parallaxY = (pointer.y - 0.5) * 34 * g.z;
-        const wave = Math.sin(t * g.drift + g.phase) * 9;
+        g.y -= g.drift * 10 * dt;
+        if (g.y < -60) g.y = height + 60;
+        const parallaxX = (pointer.x - 0.5) * 34 * g.z;
+        const parallaxY = (pointer.y - 0.5) * 24 * g.z;
+        const wave = Math.sin(t * g.drift + g.phase) * 7;
         const x = g.x + parallaxX + wave;
         const y = g.y + parallaxY;
-        const dx = x - px;
-        const dy = y - py;
-        const near = Math.max(0, 1 - Math.hypot(dx, dy) / 260);
-        const alpha = g.alpha + near * 0.13;
-        ctx.font = `${Math.round(g.size * g.z)}px "Noto Sans SC Local","Microsoft YaHei",sans-serif`;
-        ctx.fillStyle = `rgba(184,201,255,${alpha.toFixed(3)})`;
+        const near = Math.max(0, 1 - Math.hypot(x - px, y - py) / 280);
+        const alpha = g.alpha + near * 0.14;
+        ctx.font = `300 ${Math.round(g.size * g.z)}px "STSong","Songti SC","Noto Serif SC","SimSun",serif`;
+        ctx.fillStyle = g.gold
+          ? `rgba(235,204,142,${alpha.toFixed(3)})`
+          : `rgba(176,204,238,${(alpha * 0.85).toFixed(3)})`;
         ctx.fillText(g.ch, x, y);
       }
 
-      raf = requestAnimationFrame(draw);
+      if (!reduced) raf = requestAnimationFrame(draw);
     };
 
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
-    if (!reduced) raf = requestAnimationFrame(draw);
-    else {
-      pointer.x = 0.5; pointer.y = 0.42;
-      raf = requestAnimationFrame(draw);
-    }
+    raf = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -155,42 +153,56 @@ export function RadicalField() {
   return <canvas ref={canvasRef} className="radical-field" aria-hidden="true" />;
 }
 
-const POSTERS = [
+const PLATES = [
   {
-    theme: "food",
+    id: "human",
+    radical: "亻",
+    short: "洞察",
     no: "01",
-    industry: "东北菜馆",
-    tag: "开业海报 / 菜单 / 外卖视觉",
-    line1: "锅气",
-    line2: "不糊弄",
-    sub: "现炒现卖，回头客的第二食堂。",
-    meta: "巷口小馆 · 概念演示",
+    en: "HUMAN INSIGHT",
+    title: "执偏见光",
+    sub: "不随大流，沉入信息深海，替品牌提炼唯一不可替代的人文洞察。",
+    image: "/media/brand-avatar.jpg",
+    meta: "PIANPANG · 琉璃主标",
   },
   {
-    theme: "bake",
+    id: "light",
+    radical: "目",
+    short: "视觉",
     no: "02",
-    industry: "社区烘焙",
-    tag: "新店视觉 / 包装 / 朋友圈物料",
-    line1: "甜得",
-    line2: "有分寸",
-    sub: "不齁不装，街坊每天都想来一口。",
-    meta: "南风制菓 · 概念演示",
+    en: "VISUAL DIRECTION",
+    title: "入渊寻光",
+    sub: "以电影级构图与极简东方秩序，让品牌在第一眼就建立高定辨识度。",
+    image: "/media/brand-tyndall.jpg",
+    meta: "DIRECTION · 视觉体系",
   },
   {
-    theme: "stay",
+    id: "voice",
+    radical: "耳",
+    short: "影像",
     no: "03",
-    industry: "雪乡民宿",
-    tag: "品牌识别 / 房型海报 / 短视频封面",
-    line1: "来东北",
-    line2: "睡热炕",
-    sub: "窗外是雪，屋里有热乎的人情。",
-    meta: "青屿民宿 · 概念演示",
+    en: "CINEMA & STORY",
+    title: "朱砂落印",
+    sub: "从 15 秒短片到 60 秒品牌形象片，用声音、留白与克制叙事打动人心。",
+    image: "/media/brand-cinnabar.jpg",
+    meta: "FILM · 品牌影像",
+  },
+  {
+    id: "edge",
+    radical: "匕",
+    short: "破局",
+    no: "04",
+    en: "SHARP BREAKTHROUGH",
+    title: "琉璃重塑",
+    sub: "一刀切开同质化表达，交付可直接落地且带源文件的完整商业武器。",
+    image: "/media/brand-crystal.jpg",
+    meta: "CRAFT · 破局交付",
   },
 ] as const;
 
 export function HeroDeck() {
   const [flipped, setFlipped] = useState(false);
-  const [theme, setTheme] = useState(0);
+  const [active, setActive] = useState(0);
   const [reduced, setReduced] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -204,7 +216,7 @@ export function HeroDeck() {
 
   useEffect(() => {
     if (reduced || flipped) return;
-    const timer = window.setInterval(() => setTheme(i => (i + 1) % POSTERS.length), 3400);
+    const timer = window.setInterval(() => setActive(i => (i + 1) % PLATES.length), 4800);
     return () => window.clearInterval(timer);
   }, [reduced, flipped]);
 
@@ -215,8 +227,8 @@ export function HeroDeck() {
     const rect = el.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${(-y * 4.2).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${(x * 5.5).toFixed(2)}deg`);
     el.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
     el.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
   };
@@ -228,11 +240,25 @@ export function HeroDeck() {
     el.style.setProperty("--ry", "0deg");
   };
 
-  const poster = POSTERS[theme];
+  const plate = PLATES[active];
 
   return (
-    <div className="hero-deck" aria-label="偏旁广告动态海报与价格卡">
-      <div className="hd-halo" aria-hidden="true" />
+    <div className="hero-deck hero-monograph" aria-label="偏旁四象品牌视觉档案">
+      <div className="hd-radical-tabs" role="tablist" aria-label="偏旁四象哲学">
+        {PLATES.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={i === active && !flipped}
+            className={"hd-rtab" + (i === active && !flipped ? " is-on" : "")}
+            onClick={() => { setFlipped(false); setActive(i); }}
+          >
+            <span className="hd-rtab-glyph">{item.radical}</span>
+            <span className="hd-rtab-label">{item.short}</span>
+          </button>
+        ))}
+      </div>
 
       <div
         ref={stageRef}
@@ -245,55 +271,72 @@ export function HeroDeck() {
           className={"hd-card hd-live-card" + (flipped ? " is-flipped" : "")}
           onClick={() => setFlipped(v => !v)}
           aria-pressed={flipped}
-          aria-label={flipped ? "翻转到动态海报" : "翻转查看实在价格"}
+          aria-label={flipped ? "翻转查看四象影像" : "翻转查看透明合作承诺"}
         >
-          <span className={"hd-face hd-front hp-theme-" + poster.theme}>
-            <span className="hp-blob hp-blob-a" aria-hidden="true" />
-            <span className="hp-blob hp-blob-b" aria-hidden="true" />
-            <span className="hp-giant" aria-hidden="true">{poster.theme === "food" ? "锅" : poster.theme === "bake" ? "菓" : "雪"}</span>
+          <span className="hd-face hd-front hd-editorial-plate">
+            {PLATES.map((item, i) => (
+              <img
+                key={item.id}
+                src={asset(item.image)}
+                alt={i === active ? item.title : ""}
+                aria-hidden={i !== active}
+                className={"hd-plate-img" + (i === active ? " is-active" : "")}
+              />
+            ))}
+            <span className="hd-plate-vignette" aria-hidden="true" />
+            <span className="hd-plate-border" aria-hidden="true" />
 
             <span className="hd-top hp-top mono">
-              <b>PIANPANG / LIVE POSTER</b>
-              <i>{poster.no}</i>
+              <b>PLATE {plate.no} / {plate.en}</b>
+              <span className="hd-seal" aria-hidden="true">偏</span>
             </span>
 
-            <span key={poster.theme} className="hp-content">
-              <span className="hp-tag mono">{poster.tag}</span>
-              <strong className="hp-title">
-                {poster.line1}
-                <em>{poster.line2}</em>
-              </strong>
-              <span className="hp-sub">{poster.sub}</span>
+            <span key={plate.id} className="hp-content">
+              <span className="hd-plate-radical" aria-hidden="true">{plate.radical}</span>
+              <strong className="hp-title">{plate.title}</strong>
+              <span className="hp-sub">{plate.sub}</span>
             </span>
 
             <span className="hp-bottom">
-              <span>{poster.meta}</span>
-              <em className="mono">FLIP ↻</em>
+              <span className="mono">{plate.meta}</span>
+              <em className="mono">PRINCIPLES ↻</em>
             </span>
             <span className="hp-progress" aria-hidden="true">
-              {POSTERS.map((p, i) => <i key={p.theme} className={i === theme ? "is-on" : ""}>
-                {i === theme && !flipped && !reduced && <b key={theme} />}
-              </i>)}
+              {PLATES.map((p, i) => (
+                <i key={p.id} className={i === active ? "is-on" : ""}>
+                  {i === active && !flipped && !reduced && <b key={active} />}
+                </i>
+              ))}
             </span>
           </span>
 
-          <span className="hd-face hd-back">
-            <span className="hd-sheen" aria-hidden="true" />
+          <span className="hd-face hd-back hd-editorial-back">
+            <span className="hd-plate-border" aria-hidden="true" />
             <span className="hd-top mono">
-              <b>REAL PRICE / NO ROUTINE</b>
-              <i>¥229</i>
+              <b>TRANSPARENT CRAFT</b>
+              <span className="hd-seal" aria-hidden="true">印</span>
             </span>
-            <span className="hd-back-title">小单也有<br /><strong>源文件。</strong></span>
-            <span className="hd-price">几百块 <small>起步 · 明码算账</small></span>
+            <span className="hd-back-title">
+              高定审美，<br />
+              <strong>透明算账。</strong>
+            </span>
+            <span className="hd-price">
+              ¥229 <small>轻量项起步 · 全部交付可编辑源文件</small>
+            </span>
+            <ul className="hd-back-list">
+              <li><span>01</span>25 类公开价目，无隐藏增项</li>
+              <li><span>02</span>合同 / 发票 / 分阶段验收</li>
+              <li><span>03</span>小预算同样享受主理人直控品质</li>
+            </ul>
             <span className="hd-bottom">
-              <span>合同 / 发票 / 修改轮次写清楚</span>
-              <em className="mono">BACK ↻</em>
+              <span className="mono">EST. 2014 · PIANPANG</span>
+              <em className="mono">PLATES ↻</em>
             </span>
           </span>
         </button>
       </div>
 
-      <div className="hd-caption mono">LIVE BRAND POSTERS · FROM ¥229</div>
+      <div className="hd-caption mono">FOUR RADICALS · CLICK PLATE TO FLIP</div>
     </div>
   );
 }

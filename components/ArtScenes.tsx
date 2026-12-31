@@ -22,15 +22,15 @@ export function ParticleCanvas({ className = "" }: { className?: string }) {
     let dots: Dot[] = [];
     const pointer = { x: -9999, y: -9999, active: false };
 
-    // soft glow sprite, drawn for every particle
+    // warm champagne gold & crystal dust sprite
     const sprite = document.createElement("canvas");
     sprite.width = sprite.height = 64;
     const sctx = sprite.getContext("2d")!;
     const sg = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    sg.addColorStop(0, "rgba(255,255,255,1)");
-    sg.addColorStop(.22, "rgba(200,230,255,.85)");
-    sg.addColorStop(.55, "rgba(120,175,255,.28)");
-    sg.addColorStop(1, "rgba(80,140,255,0)");
+    sg.addColorStop(0, "rgba(255,248,230,1)");
+    sg.addColorStop(.24, "rgba(232,196,128,.82)");
+    sg.addColorStop(.58, "rgba(128,168,214,.22)");
+    sg.addColorStop(1, "rgba(12,24,48,0)");
     sctx.fillStyle = sg;
     sctx.fillRect(0, 0, 64, 64);
 
@@ -331,13 +331,13 @@ export function LightFieldCanvas() {
       const floorY = h * .87;
       const sway = Math.sin(t * .35) * w * .012;
 
-      // vertical column of light
+      // vertical column of golden Tyndall light
       const col = ctx.createLinearGradient(cx - w * .09, 0, cx + w * .09, 0);
-      col.addColorStop(0, "rgba(90,140,255,0)");
-      col.addColorStop(.45, "rgba(150,195,255,.11)");
-      col.addColorStop(.5, "rgba(235,244,255,.2)");
-      col.addColorStop(.55, "rgba(150,195,255,.11)");
-      col.addColorStop(1, "rgba(90,140,255,0)");
+      col.addColorStop(0, "rgba(216,178,108,0)");
+      col.addColorStop(.45, "rgba(230,196,132,.11)");
+      col.addColorStop(.5, "rgba(255,242,212,.22)");
+      col.addColorStop(.55, "rgba(230,196,132,.11)");
+      col.addColorStop(1, "rgba(216,178,108,0)");
       ctx.fillStyle = col;
       ctx.fillRect(cx - w * .09, 0, w * .18, floorY);
 
@@ -348,15 +348,15 @@ export function LightFieldCanvas() {
         const c1x = topX + t0 * w * .05 + Math.sin(t * .4 + i * .7) * (8 + Math.abs(t0) * 16);
         const c2x = cx + t0 * w * .06 + sway + Math.sin(t * .55 + i * .5) * 12;
         const endX = cx + t0 * w * .022;
-        const alpha = .045 + .13 * Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
+        const alpha = .04 + .12 * Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
         ctx.beginPath();
         ctx.moveTo(topX, -20);
         ctx.bezierCurveTo(c1x, h * .34, c2x, h * .62, endX, floorY);
         ctx.lineWidth = 6;
-        ctx.strokeStyle = `rgba(110,165,255,${alpha})`;
+        ctx.strokeStyle = `rgba(212,175,106,${alpha})`;
         ctx.stroke();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(214,232,255,${alpha * 1.75})`;
+        ctx.strokeStyle = `rgba(252,236,204,${alpha * 1.6})`;
         ctx.stroke();
       }
       // floor strands spreading from the column
@@ -364,32 +364,32 @@ export function LightFieldCanvas() {
         const k = i / (F - 1), t0 = k * 2 - 1;
         const startX = cx + t0 * w * .016;
         const endX = cx + t0 * w * .64;
-        const alpha = .04 + .12 * Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
+        const alpha = .035 + .11 * Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
         ctx.beginPath();
         ctx.moveTo(startX, floorY);
         ctx.bezierCurveTo(cx + t0 * w * .045, floorY + (h - floorY) * .16, cx + t0 * w * .3, h * .985, endX, h * .985);
         ctx.lineWidth = 5;
-        ctx.strokeStyle = `rgba(110,165,255,${alpha})`;
+        ctx.strokeStyle = `rgba(212,175,106,${alpha})`;
         ctx.stroke();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(214,232,255,${alpha * 1.75})`;
+        ctx.strokeStyle = `rgba(252,236,204,${alpha * 1.6})`;
         ctx.stroke();
       }
       // glow where strands meet the floor
       const g = ctx.createRadialGradient(cx, floorY, 0, cx, floorY, w * .3);
-      g.addColorStop(0, "rgba(170,205,255,.24)");
-      g.addColorStop(.4, "rgba(80,130,255,.08)");
-      g.addColorStop(1, "rgba(10,20,60,0)");
+      g.addColorStop(0, "rgba(232,196,128,.24)");
+      g.addColorStop(.4, "rgba(182,138,72,.08)");
+      g.addColorStop(1, "rgba(8,14,26,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(cx, floorY, w * .3, h * .2, 0, 0, Math.PI * 2);
       ctx.fill();
-      // drifting dust
+      // drifting golden dust
       for (let i = 0; i < (small ? 30 : 60); i++) {
         const px = cx + Math.sin(i * 12.9898 + t * .12 * (1 + (i % 3))) * w * (.06 + (i % 9) * .06);
         const py = ((i * 173.3 + t * (8 + (i % 5) * 4)) % h);
         const r = 1 + (i % 3) * .6;
-        ctx.fillStyle = `rgba(200,226,255,${.18 + (i % 5) * .08})`;
+        ctx.fillStyle = `rgba(244,216,156,${.18 + (i % 5) * .08})`;
         ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
