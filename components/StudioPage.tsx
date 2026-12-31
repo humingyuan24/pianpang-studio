@@ -14,6 +14,7 @@ import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
+import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
 import { consumeInquiryHandoff, clearInquiryHandoff } from "@/lib/inquiryHandoff";
@@ -139,9 +140,16 @@ function Hero() {
       <div className="hero-shafts" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="hero-ghost" aria-hidden="true">偏</div>
       <div className="hero-inner page-pad">
+        <div className="hero-oriental-marginalia" aria-hidden="true">
+          <span>甲午立舍</span>
+          <i />
+          <span>东西合璧</span>
+          <i />
+          <span>执偏见光</span>
+        </div>
         <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
-            <div className="hero-kicker mono"><i /> PIANPANG STUDIO · EST. 2014 <span>独立品牌与广告影像工作室</span></div>
+            <div className="hero-kicker mono"><i /> PIANPANG STUDIO · MMXIV — MMXXVI <span>东方金石 × 雅典秩序 × 广告影像</span></div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
@@ -305,15 +313,15 @@ function HomeBrandPhilosophy() {
 function LuxuryMarquee() {
   const items = [
     "入渊深",
+    "ΚΟΣΜΟΣ · 雅典秩序",
     "执偏见光",
+    "MEDIEVAL CODEX · 泥金手稿",
     "以偏见，破平庸",
-    "PIANPANG STUDIO",
-    "EST. 2014",
+    "φ = 1.618 · 帕特农比例",
     "亻 · 目 · 耳 · 匕",
-    "BRAND STRATEGY",
-    "VISUAL IDENTITY",
-    "BRAND CINEMA",
-    "TRANSPARENT CRAFT",
+    "ASTROLABIUM · 星盘坐标",
+    "东印 · 西缄",
+    "PIANPANG · MMXIV",
   ];
   return (
     <div className="lux-marquee" aria-hidden="true">
@@ -350,20 +358,21 @@ function RouteGateway() {
     event.currentTarget.style.setProperty("--ry", "0deg");
   };
   const cards = [
-    { path: VIEW_PATHS.services, n: "01", glyph: "价", title: "服务与公开价目", desc: "25 大类、150 项清晰拆解，每一笔投入在开工前都看得明明白白。", meta: "FROM ¥229", tone: "blue" },
-    { path: VIEW_PATHS.work, n: "02", glyph: "作", title: "精选概念作品", desc: "品牌焕新、视觉系统、纪录短片与门店改造，用作品说话。", meta: "SELECTED WORKS", tone: "orange" },
-    { path: VIEW_PATHS.pricing, n: "03", glyph: "算", title: "套餐与智能预算", desc: "三档合作架构、逐项对比与实时算价工具，拒绝模糊报价与隐形增项。", meta: "ESTIMATOR", tone: "lime" },
-    { path: VIEW_PATHS.studio, n: "04", glyph: "字", title: "偏旁品牌实验室", desc: "偏旁字典、字形实验、口号造句机与品牌体检，拆解品牌记忆规律。", meta: "BRAND LAB", tone: "violet" },
-    { path: VIEW_PATHS.booking, n: "05", glyph: "约", title: "预约主理人对谈", desc: "任选 30 分钟深度沟通档期，先做品牌诊断与方向建议，不推销套路。", meta: "30 MIN CALL", tone: "cyan" },
-    { path: VIEW_PATHS.portal, n: "06", glyph: "单", title: "我的意向与进度", desc: "集中沉淀已选服务清单、预约排期与优惠权益，随时调阅对接。", meta: "CLIENT PORTAL", tone: "dark" },
+    { path: VIEW_PATHS.services, n: "I · 01", glyph: "价", title: "服务与公开价目", desc: "25 大类、150 项清晰拆解，每一笔投入在开工前都看得明明白白。", meta: "FROM ¥229", tone: "blue" },
+    { path: VIEW_PATHS.work, n: "II · 02", glyph: "作", title: "精选概念作品", desc: "品牌焕新、视觉系统、纪录短片与门店改造，用作品说话。", meta: "SELECTED WORKS", tone: "orange" },
+    { path: VIEW_PATHS.pricing, n: "III · 03", glyph: "算", title: "套餐与智能预算", desc: "三档合作架构、逐项对比与实时算价工具，拒绝模糊报价与隐形增项。", meta: "ESTIMATOR", tone: "lime" },
+    { path: VIEW_PATHS.studio, n: "IV · 04", glyph: "字", title: "偏旁品牌实验室", desc: "偏旁字典、字形实验、口号造句机与品牌体检，拆解品牌记忆规律。", meta: "BRAND LAB", tone: "violet" },
+    { path: VIEW_PATHS.booking, n: "V · 05", glyph: "约", title: "预约主理人对谈", desc: "任选 30 分钟深度沟通档期，先做品牌诊断与方向建议，不推销套路。", meta: "30 MIN CALL", tone: "cyan" },
+    { path: VIEW_PATHS.portal, n: "VI · 06", glyph: "单", title: "我的意向与进度", desc: "集中沉淀已选服务清单、预约排期与优惠权益，随时调阅对接。", meta: "CLIENT PORTAL", tone: "dark" },
   ];
   return <section id="gateway" className="route-gateway paper sheet page-pad" aria-labelledby="gateway-title">
+    <MeanderDivider roman="V" label="CODEX INDEX · 偏旁六境" theme="paper" />
     <div className="rg-head">
       <div>
-        <SectionTag en="CURATED DIRECTORY" cn="偏旁六境" />
+        <SectionTag en="CURATED CODEX" cn="偏旁六境" />
         <h2 id="gateway-title">六重维度，<br />见微知著。</h2>
       </div>
-      <p>从策略命名到广告影像，从公开价目到项目进度，每一处细节均自成独立章节。按需直达，高效且从容。</p>
+      <p>如中世纪手抄典籍的分卷目录，亦如东方碑帖的严谨章法。从策略命名到广告影像，每一处细节均自成独立章节。</p>
     </div>
     <div className="rg-grid">
       {cards.map((card, i) => (
@@ -375,6 +384,10 @@ function RouteGateway() {
           onPointerMove={tiltCard}
           onPointerLeave={resetTilt}
         >
+          <span className="rg-filigree rg-f-tl" aria-hidden="true" />
+          <span className="rg-filigree rg-f-tr" aria-hidden="true" />
+          <span className="rg-filigree rg-f-bl" aria-hidden="true" />
+          <span className="rg-filigree rg-f-br" aria-hidden="true" />
           <span className="rg-liquid" aria-hidden="true" />
           <span className="rg-edge" aria-hidden="true" />
           <span className="rg-top mono"><i>{card.n}</i>{card.meta}<b aria-hidden="true">↗</b></span>
@@ -1252,8 +1265,11 @@ function Footer({ openCase, withInquiry = false }: { openCase: (index: number) =
     </div>
     <div className="footer-word" aria-hidden="true">偏旁<sup>®</sup></div>
     <div className="copyright mono">
-      <span>© 2026 偏旁广告 PIANPANG · 以偏见，破平庸。</span>
-      <span className="footer-seal" aria-hidden="true">偏旁印</span>
+      <span>© 2026 偏旁广告 PIANPANG · 以偏见，破平庸 · 东方 × 雅典</span>
+      <span className="footer-seals" aria-hidden="true">
+        <span className="footer-wax">ANNO MMXIV — MMXXVI</span>
+        <span className="footer-seal">偏旁印</span>
+      </span>
     </div>
   </footer>;
 }
@@ -1619,6 +1635,9 @@ function PageContent({ view }: { view: StudioView }) {
         <OpeningCurtain />
         <Hero />
         <Showreel />
+        <MeanderDivider roman="III" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
+        <AthenianOrientalSanctuary />
+        <MeanderDivider roman="IV" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
         <HomeBrandPhilosophy />
         <RouteGateway />
         <HomeFeaturedWorks open={transition} />
