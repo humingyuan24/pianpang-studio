@@ -13,6 +13,7 @@ import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, Team, 
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { AccountNavButton, AuthModal } from "./AuthSystem";
 import { KycModal } from "./KycSystem";
+import { LiveSupportChat, openSupportChat } from "./LiveSupportChat";
 import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
@@ -1147,8 +1148,8 @@ function InquiryForm() {
     "项目类型：" + data.get("type"), "预算：" + (data.get("budget") || "待沟通"), "项目说明：" + data.get("brief")].join("\n");
   const copyBrief = async (form: HTMLFormElement) => {
     if (!form.reportValidity()) return;
-    try { await navigator.clipboard.writeText(briefText(new FormData(form))); clearInquiryHandoff(); setStatus("咨询内容已复制，可粘贴到邮件中发送。"); }
-    catch { setStatus("无法自动复制，请直接发送邮件至 " + site.email); }
+    try { await navigator.clipboard.writeText(briefText(new FormData(form))); clearInquiryHandoff(); setStatus("咨询内容已复制，可直接粘贴到主理人微信 " + site.wechat + " 或邮件中发送。"); }
+    catch { setStatus("无法自动复制，请直接添加微信 " + site.wechat + " 或发送邮件至 " + site.email); }
   };
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1164,7 +1165,18 @@ function InquiryForm() {
     }
   };
   return <form ref={formRef} className="inquiry-form" onSubmit={submit}>
-    <div className="form-heading"><span className="mono">PROJECT BRIEF</span><h2>留下项目需求</h2></div>
+    <div className="form-heading">
+      <span className="mono">PROJECT BRIEF</span>
+      <h2>留下项目需求</h2>
+      <div className="form-wechat-bar">
+        <span>主理人微信（手机同号）：<strong className="mono">{site.wechat}</strong></span>
+        <button type="button" onClick={async () => {
+          try { await navigator.clipboard.writeText(site.wechat); } catch {}
+          setStatus("已复制主理人微信号 " + site.wechat + "，欢迎打开微信直接添加沟通！");
+        }}>复制微信号</button>
+        <button type="button" onClick={() => openSupportChat("chat")}>打开在线客服 ↗</button>
+      </div>
+    </div>
     <div className="form-fields">
       <label>你的称呼<input name="name" required placeholder="怎么称呼你" /></label>
       <label>联系方式<input name="contact" required placeholder="邮箱或微信" /></label>
@@ -1206,7 +1218,21 @@ function Footer({ openCase, withInquiry = false }: { openCase: (index: number) =
       <p className="footer-work-note">案例为概念演绎示例；正式合作案例将持续更新。</p>
     </div>}
     <div className="footer-grid">
-      <div>{site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}<p>远程协作 / 项目咨询</p></div>
+      <div className="footer-contact-block">
+        <div className="footer-wechat-row">
+          <span className="footer-wx-tag">微信 / 手机同号</span>
+          <a className="footer-wx-num mono" href={"tel:" + site.wechat}>{site.wechat}</a>
+          <button
+            type="button"
+            className="footer-wx-btn"
+            onClick={() => openSupportChat("wechat")}
+          >
+            微信直连 / 客服 ↗
+          </button>
+        </div>
+        {site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}
+        <p>远程协作 / 1 对 1 极速项目咨询</p>
+      </div>
       <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "成交保障" }, { id: "fit", label: "合作筛选" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
@@ -1645,6 +1671,7 @@ function PageContent({ view }: { view: StudioView }) {
     <CartDrawer />
     <AuthModal />
     <KycModal />
+    <LiveSupportChat />
     {!hideConversion && !menu && selected === null && !categorySelection && !palette && (
       <div className="mobile-cta-bar">
         <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>

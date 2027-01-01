@@ -11118,3 +11118,542 @@ html, body {
   .mel-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mel-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ============================================================
+   AESTHETIC OVERHAUL v14 · 微信直连（18382693016）与线上客服消息系统
+   页脚与咨询表单微信展示 / 悬浮双胶囊入口 / 智能秒回对话窗 / 暖羊皮微信名片
+   ============================================================ */
+
+/* Footer & Inquiry Form WeChat Integration */
+.footer-contact-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer-wechat-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.footer-wx-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(34, 178, 108, .18);
+  border: 1px solid rgba(56, 214, 138, .44);
+  color: #7ef2ba;
+  font-size: 11px;
+  font-weight: 700;
+}
+.footer-wx-num {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+  color: #f5dfb0;
+}
+.footer-wx-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .45);
+  background: rgba(214, 174, 102, .12);
+  color: #f5dfb0;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+.footer-wx-btn:hover { background: #f3dca8; color: #080c15; }
+
+.form-wechat-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 174, 102, .32);
+  background: rgba(214, 174, 102, .08);
+  font-size: 13px;
+  color: rgba(244, 240, 232, .82);
+}
+.form-wechat-bar strong { color: #f5dfb0; font-size: 14px !important; }
+.form-wechat-bar button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .45);
+  background: rgba(8, 12, 21, .72);
+  color: #f5dfb0;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.form-wechat-bar button:hover { background: #f3dca8; color: #080c15; }
+
+/* Floating Support Root & FAB Stack */
+.lsc-root {
+  position: fixed;
+  right: 22px;
+  bottom: 88px;
+  z-index: 95;
+}
+.lsc-fab-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+.lsc-fab-wechat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 214, 138, .44);
+  background: rgba(8, 16, 22, .90);
+  color: #dafbeb;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .48);
+  backdrop-filter: blur(12px);
+  transition: transform .22s, border-color .22s;
+}
+.lsc-fab-wechat:hover { transform: translateY(-2px); border-color: #7ef2ba; }
+.lsc-wx-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #1ea866;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.lsc-fab-wechat small { font-size: 11px !important; letter-spacing: .04em !important; color: #f5dfb0; }
+
+.lsc-fab-chat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c6332a 0%, #8f1d17 100%);
+  border: 1px solid rgba(243, 220, 168, .55);
+  color: #fff8ee;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 16px 40px rgba(168, 36, 32, .45);
+  transition: transform .22s, filter .22s;
+}
+.lsc-fab-chat:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.lsc-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5ef2a8;
+  box-shadow: 0 0 10px #5ef2a8;
+  animation: celadonPulse 2.2s ease-in-out infinite;
+}
+.lsc-unread {
+  font-style: normal;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f5dfb0;
+  color: #080c15;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+/* Interactive Chat Drawer Panel */
+.lsc-panel {
+  width: min(410px, calc(100vw - 24px));
+  height: min(600px, calc(100svh - 110px));
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 174, 102, .52);
+  background: #090e19;
+  color: #faf4e6;
+  box-shadow: 0 34px 104px rgba(0, 0, 0, .74);
+  display: flex;
+  flex-direction: column;
+  animation: msReveal .28s cubic-bezier(.16, 1, .3, 1) both;
+}
+.lsc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(145deg, #131e36 0%, #090e19 100%);
+  border-bottom: 1px solid rgba(214, 174, 102, .22);
+}
+.lsc-h-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.lsc-avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--wax-red);
+  border: 1.5px solid #f3dca8;
+  color: #fff6ea;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+}
+.lsc-h-title { display: flex; align-items: center; gap: 8px; }
+.lsc-h-title strong { font-size: 14.5px; color: #fffaf0; }
+.lsc-h-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: #7ef2ba;
+}
+.lsc-h-live i { width: 6px; height: 6px; border-radius: 50%; background: #5ef2a8; }
+.lsc-h-left small { display: block; margin-top: 2px; font-size: 9.5px !important; color: rgba(243, 220, 168, .72); }
+
+.lsc-h-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.lsc-h-wx {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 214, 138, .44);
+  background: rgba(30, 168, 102, .16);
+  color: #9af7c9;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lsc-h-wx:hover { background: #1ea866; color: #fff; }
+.lsc-h-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 240, 232, .22);
+  color: rgba(244, 240, 232, .76);
+  font-size: 17px;
+  line-height: 1;
+}
+.lsc-h-close:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+
+/* Tabs */
+.lsc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(6, 9, 17, .85);
+  border-bottom: 1px solid rgba(214, 174, 102, .16);
+}
+.lsc-tabs button {
+  padding: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(244, 240, 232, .56);
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.lsc-tabs button.is-on {
+  color: #f5dfb0;
+  border-bottom-color: #f3dca8;
+  background: rgba(214, 174, 102, .06);
+}
+
+/* Message Stream */
+.lsc-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lsc-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lsc-msg.is-user { justify-content: flex-end; }
+.lsc-msg-seal {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 5px;
+  background: var(--wax-red);
+  color: #fff6ea;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.lsc-bubble {
+  max-width: 84%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 174, 102, .20);
+  background: rgba(18, 28, 48, .88);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lsc-msg.is-user .lsc-bubble {
+  background: linear-gradient(135deg, #f3dca8 0%, #d4ae64 100%);
+  color: #080c15;
+  border-color: #f3dca8;
+}
+.lsc-msg-text {
+  font-size: 13px;
+  line-height: 1.62;
+  white-space: pre-line;
+}
+.lsc-msg-time {
+  font-size: 8.5px !important;
+  opacity: .52;
+  align-self: flex-end;
+}
+
+.lsc-wx-mini-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #f6efe0 0%, #ece0c6 100%);
+  color: #1c1813;
+  border: 1px solid rgba(214, 174, 102, .62);
+}
+.lsc-wx-mini-card .mono { color: #8c6828; font-size: 8px !important; display: block; }
+.lsc-wx-mini-card strong { display: block; font-family: var(--mono); font-size: 15px; color: #17130f; margin-top: 2px; }
+.lsc-wx-mini-card small { display: block; font-size: 10px; color: rgba(28, 24, 19, .60); }
+.lsc-wx-mini-card button {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #141926;
+  color: #f5dfb0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lsc-wx-mini-card button:hover { background: var(--wax-red); color: #fff; }
+
+.lsc-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lsc-msg-actions button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 227, 212, .38);
+  background: rgba(95, 227, 212, .08);
+  color: #9bf3e9;
+  font-size: 11px;
+  font-weight: 600;
+}
+.lsc-msg-actions button:hover { background: var(--celadon); color: #051317; }
+
+.lsc-bubble.is-typing {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: rgba(243, 220, 168, .75);
+}
+.lsc-bubble.is-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f3dca8;
+  animation: celadonPulse 1.2s ease-in-out infinite;
+}
+
+/* Quick Chips & Composer */
+.lsc-quick-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(214, 174, 102, .14);
+  background: rgba(7, 11, 20, .92);
+}
+.lsc-quick-bar button {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .26);
+  background: rgba(255, 255, 255, .03);
+  color: rgba(244, 240, 232, .80);
+  font-size: 11.5px;
+}
+.lsc-quick-bar button:hover { border-color: #f3dca8; color: #fffaf0; }
+
+.lsc-composer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(214, 174, 102, .18);
+  background: #070b14;
+}
+.lsc-composer input {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .28);
+  background: rgba(16, 24, 42, .82);
+  color: #faf4e6;
+  font-size: 13px;
+}
+.lsc-composer input:focus { outline: none; border-color: #f3dca8; }
+.lsc-composer button {
+  padding: 0 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dca8 0%, #d4ae64 100%);
+  color: #080c15;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.lsc-composer button:disabled { opacity: .45; }
+
+.lsc-chat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 10px;
+  background: #070b14;
+  font-size: 11px;
+  color: rgba(244, 240, 232, .50);
+}
+.lsc-chat-foot button:hover { color: #f3dca8; }
+
+/* Tab 2: WeChat Vellum Card + Callback Ticket */
+.lsc-wechat-tab {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lsc-wx-card {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #f6efe0 0%, #ece0c6 100%);
+  color: #1c1813;
+  border: 1px solid rgba(214, 174, 102, .65);
+}
+.lsc-wx-card-silk {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(168, 36, 32, .22);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.lsc-wx-card-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #8c6828;
+}
+.lsc-wx-seal {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: #1ea866;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+}
+.lsc-wx-card h3 {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 19px;
+  color: #17130f;
+}
+.lsc-wx-number {
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em !important;
+  color: #8f1d18;
+}
+.lsc-wx-card p {
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(28, 24, 19, .72);
+}
+.lsc-wx-card-btns {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.lsc-wx-copy-main {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: #141926;
+  color: #f5dfb0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lsc-wx-copy-main:hover { background: var(--wax-red); color: #fff; }
+.lsc-wx-tel {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 24, 19, .26);
+  color: #1c1813;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lsc-cb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 174, 102, .22);
+  background: rgba(14, 22, 38, .72);
+}
+.lsc-cb-form .mono { color: #f3dca8; font-size: 9px !important; }
+.lsc-cb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lsc-cb-form input,
+.lsc-cb-form textarea {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 174, 102, .24);
+  background: rgba(6, 9, 17, .82);
+  color: #faf4e6;
+  font-size: 12.5px;
+}
+.lsc-cb-done { font-size: 12px; color: #7ef2ba; }
+.lsc-cb-submit {
+  padding: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dca8 0%, #d4ae64 100%);
+  color: #080c15;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  .lsc-root { right: 12px; bottom: 78px; }
+  .lsc-fab-wechat small { display: none; }
+}

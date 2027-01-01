@@ -32,6 +32,7 @@ export type RxBudget = { id: string; label: string; desc: string; count: number 
 export const site = {
   name: "偏旁广告",
   email: "942167921@qq.com",
+  wechat: "18382693016",
   socials: [] as { label: string; href: string }[],
   nav: [
     { label: "服务", id: "categories" },
