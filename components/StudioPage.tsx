@@ -16,6 +16,7 @@ import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
 import { MedievalOrientalAtlas, SilkRoadArchDivider } from "./MedievalOrientalAtlas";
+import { GrandServiceArchive } from "./GrandServiceArchive";
 import { NeoOrientalAiLab } from "./NeoOrientalAiLab";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
@@ -609,13 +610,6 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
   onSelectCategory: (categoryId: string, subcategoryName?: string) => void;
   onCloseCategory: () => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
-  const touchStartX = useRef<number | null>(null);
-  const { go } = useStudioScroll();
-  const pageSize = 5;
-  const pageCount = Math.ceil(site.categories.length / pageSize);
-  const visibleCategories = site.categories.slice(index * pageSize, (index + 1) * pageSize);
   const selectedCategory = selection ? site.categories.find(cat => cat.id === selection.categoryId) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasCategoryOpen = useRef(false);
@@ -623,25 +617,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
     if (!selectedCategory && wasCategoryOpen.current) requestAnimationFrame(() => headingRef.current?.focus());
     wasCategoryOpen.current = !!selectedCategory;
   }, [selectedCategory]);
-  const goPage = useCallback((next: number, dir?: 1 | -1) => {
-    setDirection(dir ?? (next > index ? 1 : -1));
-    setIndex(((next % pageCount) + pageCount) % pageCount);
-  }, [index, pageCount]);
 
-  const flipAll = useCallback((dir: 1 | -1) => {
-    setDirection(dir);
-    setIndex(v => (v + dir + pageCount) % pageCount);
-  }, [pageCount]);
-
-  const onTouchStart = (event: React.TouchEvent) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-  };
-  const onTouchEnd = (event: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const delta = (event.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
-    if (Math.abs(delta) > 48) flipAll(delta < 0 ? 1 : -1);
-    touchStartX.current = null;
-  };
   if (selectedCategory) {
     const selectedIndex = site.categories.findIndex(c => c.id === selectedCategory.id);
     return <section id="categories" className="categories category-detail-section sheet page-pad" aria-label={selectedCategory.title}>
@@ -650,54 +626,7 @@ function Categories({ selection, onSelectCategory, onCloseCategory }: {
         initialSubcategory={selection?.subcategoryName} close={onCloseCategory} />
     </section>;
   }
-  return <section id="categories" className="categories sheet page-pad" aria-label="服务分类">
-    <CategoriesBackdrop />
-    <div className="cat-head">
-      <SectionTag en="SERVICES & PRICING" cn="服务分类" />
-      <h2 ref={headingRef} tabIndex={-1}>{site.categories.length} 个大类，分明标价</h2>
-      <p>共 {pageCount} 页，每页 {pageSize} 个大类。点开大类查看小类，再选择具体产品与价格。</p>
-      <button className="cat-rx-link mono" onClick={() => go("prescription")}>拿不定主意？先开一张品牌偏方 <span>↗</span></button>
-    </div>
-    <div className="cat-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div className="cat-carousel">
-        <button className="cat-flip cat-flip-prev" aria-label="上一组服务" onClick={() => flipAll(-1)}>
-          <span>←</span>
-        </button>
-        <div
-          key={index}
-          className={"cat-grid cat-page-" + (direction === 1 ? "forward" : "back")}
-          role="group"
-          aria-label={`第 ${index + 1} 页服务分类`}
-          aria-live="polite"
-        >
-          {visibleCategories.map((cat, i) => (
-            <CategoryCard key={cat.id} cat={cat} index={index * pageSize + i} order={i} />
-          ))}
-        </div>
-        <button className="cat-flip cat-flip-next" aria-label="下一组服务" onClick={() => flipAll(1)}>
-          <span>→</span>
-        </button>
-      </div>
-      <div className="cat-pager">
-        <span className="cat-count mono">
-          {String(index + 1).padStart(2, "0")}<i> / {String(pageCount).padStart(2, "0")}</i>
-        </span>
-        <nav className="cat-dots" aria-label="服务分类页码">
-          {Array.from({ length: pageCount }, (_, i) => (
-            <button key={i}
-              aria-current={i === index ? "page" : undefined}
-              aria-label={`第 ${i + 1} 页，共 ${pageCount} 页`}
-              className={"cat-dot" + (i === index ? " cat-dot-on" : "")}
-              onClick={() => { if (i !== index) goPage(i); }} />
-          ))}
-        </nav>
-        <span className="cat-swipe-hint mono">SWIPE / 滑动换页</span>
-        <span className="cat-progress" aria-hidden="true">
-          <i style={{ transform: `scaleX(${(index + 1) / pageCount})` }} />
-        </span>
-      </div>
-    </div>
-  </section>;
+  return <GrandServiceArchive headingRef={headingRef} onSelectCategory={onSelectCategory} />;
 }
 
 /* ============ 以下为原有区块 ============ */
