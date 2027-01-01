@@ -15,6 +15,7 @@ import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
+import { MedievalOrientalAtlas, SilkRoadArchDivider } from "./MedievalOrientalAtlas";
 import { NeoOrientalAiLab } from "./NeoOrientalAiLab";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
@@ -142,17 +143,17 @@ function Hero() {
       <div className="hero-ghost" aria-hidden="true">偏</div>
       <div className="hero-inner page-pad">
         <div className="hero-oriental-marginalia" aria-hidden="true">
-          <span>甲午立舍</span>
+          <span>中世纪纹章</span>
           <i />
-          <span>东西合璧</span>
+          <span>宋明金石</span>
           <i />
-          <span>执偏见光</span>
+          <span>东印西缄</span>
         </div>
         <div className="hero-main hero-main-prelude">
           <div className="hero-copy">
             <div className="hero-kicker mono">
               <i /> PIANPANG STUDIO · MMXIV — MMXXVI
-              <span className="hero-ai-pill"><b aria-hidden="true" />AI-NATIVE ORIENTAL ATELIER</span>
+              <span className="hero-ai-pill"><b aria-hidden="true" />MEDIEVAL CODEX × ORIENTAL SEAL</span>
             </div>
             <h1 id="hero-title">{lines.map((line, i) => <span className={"hero-line line-" + i} key={line}>
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
@@ -160,11 +161,16 @@ function Hero() {
             <FlipWords />
             <div className="hero-actions">
               <button type="button" className="hero-cta hero-cta-gold" onClick={scrollToFilm}>观看 60s 品牌片 <span>▶</span></button>
+              <button type="button" className="hero-cta hero-cta-crimson" onClick={() => {
+                const el = document.getElementById("silk-codex");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+                else go("categories");
+              }}>品鉴东西古卷殿 <span>❖</span></button>
               <button type="button" className="hero-cta hero-cta-celadon" onClick={() => {
                 const el = document.getElementById("ai-atelier");
                 if (el) el.scrollIntoView({ behavior: "smooth" });
                 else go("categories");
-              }}>体验 AI 墨算推演 <span>✦</span></button>
+              }}>AI 墨算推演 <span>✦</span></button>
               <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("categories")}>公开价目 <span>↗</span></button>
             </div>
             <div className="hero-trust">
@@ -213,9 +219,9 @@ function OpeningCurtain() {
           <span className="oc-glyph">偏</span>
           <span className="oc-seal">印</span>
         </div>
-        <div className="oc-poem">入渊深 · 执偏见光</div>
+        <div className="oc-poem">东印西缄 · 执偏见光</div>
         <div className="oc-bar"><i /></div>
-        <div className="oc-sub mono">PIANPANG STUDIO · EST. 2014</div>
+        <div className="oc-sub mono">PIANPANG · MEDIEVAL CODEX × ORIENTAL SEAL · MMXIV</div>
       </div>
     </div>
   );
@@ -321,16 +327,16 @@ function HomeBrandPhilosophy() {
 
 function LuxuryMarquee() {
   const items = [
-    "入渊深",
-    "ΚΟΣΜΟΣ · 雅典秩序",
-    "执偏见光",
-    "MEDIEVAL CODEX · 泥金手稿",
-    "以偏见，破平庸",
-    "φ = 1.618 · 帕特农比例",
-    "亻 · 目 · 耳 · 匕",
-    "ASTROLABIUM · 星盘坐标",
+    "丝路双契",
+    "GOTHIC ROSE · 哥特玫瑰花窗",
     "东印 · 西缄",
-    "PIANPANG · MMXIV",
+    "SONG LATTICE · 宋式冰裂窗棂",
+    "朱砂篆印",
+    "HERALDRY & WAX SEAL · 骑士盾徽火漆",
+    "朱丝栏善本",
+    "ILLUMINATED FOLIO · 泥金羊皮手抄本",
+    "浑天 · 星钟",
+    "PIANPANG · MMXIV — MMXXVI",
   ];
   return (
     <div className="lux-marquee" aria-hidden="true">
@@ -1644,6 +1650,8 @@ function PageContent({ view }: { view: StudioView }) {
         <OpeningCurtain />
         <Hero />
         <Showreel />
+        <SilkRoadArchDivider roman="II" label="MEDIEVAL EUROPE × ANCIENT CHINA · 丝路双契殿" />
+        <MedievalOrientalAtlas />
         <MeanderDivider roman="III" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
         <NeoOrientalAiLab />
         <MeanderDivider roman="IV" label="ATHENS × ORIENT · 东西星殿" theme="dark" />

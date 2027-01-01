@@ -6630,7 +6630,7 @@ html, body {
 }
 
 /* ---------- Responsive Polish for Sanctuary & Marginalia ---------- */
-@media (max-width: 1180px) {
+@media (max-width: 1580px) {
   .hero-oriental-marginalia { display: none; }
 }
 @media (max-width: 980px) {
@@ -7105,4 +7105,722 @@ html, body {
   .aia-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aia-form { grid-template-columns: 1fr; }
   .aia-swatches { grid-template-columns: 1fr; }
+}
+
+
+/* ============================================================
+   AESTHETIC OVERHAUL v8 · MEDIEVAL EUROPE × ANCIENT CHINA
+   丝路双契殿：哥特玫瑰花窗 × 宋式冰裂窗棂 × 羊皮朱丝栏对开手稿
+   Core Palette:
+     Abyssal Ink: #080C15 | Aged Vellum: #F3EBD8 | Burnished Brass: #D6AE66
+     Venetian Wax & Cinnabar: #A82420 | Cathedral Lapis: #1C3D7A | Song Celadon: #5EB8AD
+   ============================================================ */
+:root {
+  --vellum: #f3ebd8;
+  --vellum-deep: #e7dbc1;
+  --lapis: #1c3d7a;
+  --brass: #d6ae66;
+  --wax-red: #a82420;
+}
+
+/* Hero Crimson-Wax & Brass CTA */
+.hero-cta-crimson {
+  background: linear-gradient(135deg, rgba(168, 36, 32, .30), rgba(28, 61, 122, .26)) !important;
+  color: #f9e6c4 !important;
+  border: 1px solid rgba(214, 174, 102, .52) !important;
+  backdrop-filter: blur(12px);
+}
+.hero-cta-crimson:hover {
+  background: linear-gradient(135deg, rgba(168, 36, 32, .48), rgba(28, 61, 122, .38)) !important;
+  border-color: #f3dca8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 36px rgba(168, 36, 32, .26);
+  transform: translateY(-2px);
+}
+
+/* ---------- 1. SilkRoadArchDivider (Gothic Trefoil Arch × Chinese Key-Fret) ---------- */
+.silk-arch-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px var(--pad);
+  background: linear-gradient(180deg, #060911 0%, #090e1a 50%, #060911 100%);
+  color: var(--brass);
+  border-top: 1px solid rgba(214, 174, 102, .12);
+  border-bottom: 1px solid rgba(214, 174, 102, .12);
+}
+.sad-rail {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 174, 102, .45), transparent);
+}
+.sad-cloud {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: rgba(214, 174, 102, .58);
+  padding: 2px 6px;
+  border: 1px solid rgba(214, 174, 102, .24);
+}
+.sad-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .30);
+  background: rgba(12, 18, 32, .85);
+}
+.sad-arch-icon {
+  width: 20px;
+  height: 16px;
+  color: #f3dca8;
+  flex: none;
+}
+.sad-roman {
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: .14em;
+  color: #f3dca8;
+}
+.sad-sep { opacity: .45; }
+.sad-label {
+  color: rgba(243, 220, 168, .78);
+  font-size: 9.5px;
+  letter-spacing: .18em;
+}
+
+/* ---------- 2. MedievalOrientalAtlas (#silk-codex) ---------- */
+.silk-codex {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(920px 580px at 22% 28%, rgba(28, 61, 122, .24), transparent 68%),
+    radial-gradient(760px 520px at 84% 72%, rgba(168, 36, 32, .14), transparent 66%),
+    #070b14;
+  color: var(--paper);
+  padding-top: clamp(78px, 9.2vw, 134px);
+  padding-bottom: clamp(86px, 10vw, 148px);
+  transition: background .6s ease;
+}
+.silk-codex.mode-scriptorium {
+  background:
+    radial-gradient(920px 580px at 26% 32%, rgba(214, 174, 102, .18), transparent 68%),
+    radial-gradient(760px 520px at 80% 70%, rgba(168, 36, 32, .16), transparent 66%),
+    #0a0807;
+}
+
+.sc-tag i {
+  background: var(--wax-red) !important;
+  box-shadow: 0 0 12px rgba(168, 36, 32, .85) !important;
+}
+.sc-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(280px, .76fr);
+  gap: clamp(24px, 4.5vw, 72px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4.2vw, 54px);
+}
+.sc-head-copy h2 {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: .01em;
+  color: #faf4e6;
+}
+.sc-head-controls p {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.88;
+  color: rgba(244, 240, 232, .68);
+}
+
+/* Light Ambience Switcher */
+.sc-light-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .28);
+  background: rgba(8, 12, 21, .72);
+  gap: 4px;
+}
+.sc-light-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(244, 240, 232, .62);
+  transition: background .25s, color .25s;
+}
+.sc-light-switch button.is-on {
+  background: linear-gradient(135deg, rgba(214, 174, 102, .24), rgba(214, 174, 102, .12));
+  color: #fff6df;
+  box-shadow: inset 0 0 0 1px rgba(243, 220, 168, .4);
+}
+.sc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.sc-dot-lapis { background: #4a82e0; box-shadow: 0 0 10px #4a82e0; }
+.sc-dot-amber { background: #e8b55a; box-shadow: 0 0 10px #e8b55a; }
+
+/* 4-Relic Selector Ribbon */
+.sc-relic-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: clamp(22px, 3vw, 34px);
+}
+.sc-relic-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 174, 102, .20);
+  background: rgba(12, 18, 32, .66);
+  color: rgba(244, 240, 232, .66);
+  text-align: left;
+  transition: border-color .28s, background .28s, color .28s, transform .28s;
+}
+.sc-rt-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sc-rt-roman {
+  font-style: normal;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: var(--brass);
+}
+.sc-rt-radical {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(214, 174, 102, .35);
+  font-family: var(--serif);
+  font-size: 13px;
+  color: #f3dca8;
+}
+.sc-relic-tab strong {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: inherit;
+  letter-spacing: .04em;
+}
+.sc-relic-tab small {
+  font-size: 8.5px;
+  opacity: .56;
+}
+.sc-relic-tab:hover {
+  border-color: rgba(214, 174, 102, .52);
+  color: #fff6df;
+  transform: translateY(-2px);
+}
+.sc-relic-tab.is-on {
+  border-color: #f3dca8;
+  background: linear-gradient(150deg, rgba(28, 61, 122, .38), rgba(168, 36, 32, .22) 65%, rgba(10, 14, 24, .92));
+  color: #fffaf0;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 244, 214, .24);
+}
+.sc-relic-tab.is-on .sc-rt-radical {
+  background: var(--wax-red);
+  border-color: #f3dca8;
+  color: #fff7ea;
+}
+
+/* Main Split Diptych */
+.sc-diptych {
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  gap: clamp(22px, 3vw, 40px);
+  align-items: stretch;
+}
+
+/* LEFT: Gothic Arch × Song Lattice Sanctuary Stage */
+.sc-arch-stage {
+  --ray-x: 50%;
+  --ray-y: 32%;
+  position: relative;
+  min-height: 610px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 174, 102, .34);
+  background: #060911;
+  box-shadow: 0 34px 96px rgba(0, 0, 0, .58);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.sc-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .56;
+  filter: contrast(1.08) saturate(1.08);
+  transform: scale(1.03);
+  transition: opacity .5s ease, transform .8s cubic-bezier(.16, 1, .3, 1);
+  animation: msReveal .6s ease both;
+}
+.silk-codex.mode-scriptorium .sc-stage-photo {
+  filter: sepia(.24) contrast(1.12) brightness(.84);
+}
+.sc-stained-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(460px 460px at var(--ray-x) var(--ray-y), rgba(74, 130, 224, .34), transparent 62%),
+    radial-gradient(320px 320px at calc(100% - var(--ray-x)) var(--ray-y), rgba(214, 174, 102, .26), transparent 64%),
+    conic-gradient(from 215deg at var(--ray-x) 18%, transparent 0deg, rgba(94, 184, 173, .14) 22deg, transparent 48deg, rgba(214, 174, 102, .16) 72deg, transparent 102deg);
+  mix-blend-mode: screen;
+  transition: opacity .4s;
+}
+.silk-codex.mode-scriptorium .sc-stained-rays {
+  background:
+    radial-gradient(440px 440px at var(--ray-x) var(--ray-y), rgba(235, 178, 86, .34), transparent 62%),
+    radial-gradient(320px 320px at 50% 65%, rgba(168, 36, 32, .24), transparent 64%);
+}
+.sc-stage-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 9, 17, .22) 0%, rgba(6, 9, 17, .38) 54%, rgba(6, 9, 17, .92) 100%);
+}
+.sc-arch-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.sc-rose-spin {
+  transform-origin: 260px 306px;
+  animation: astroSpinCW 74s linear infinite;
+}
+
+.sc-shield-core {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 47.6%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  animation: scShieldReveal .52s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes scShieldReveal {
+  from { opacity: 0; transform: translateY(-50%) scale(.88); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+.sc-core-latin {
+  font-family: Georgia, serif;
+  font-size: 13px;
+  letter-spacing: .28em;
+  color: rgba(243, 220, 168, .72);
+  margin-bottom: 2px;
+}
+.sc-core-radical {
+  font-family: var(--serif);
+  font-size: clamp(54px, 5vw, 72px);
+  line-height: 1;
+  background: linear-gradient(160deg, #fff8e8 0%, #e7c27a 52%, #a87f35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(214, 174, 102, .45));
+}
+.sc-core-sub {
+  margin-top: 8px;
+  font-size: 8.5px;
+  letter-spacing: .22em;
+  color: rgba(243, 220, 168, .66);
+}
+
+.sc-stage-foot {
+  position: relative;
+  z-index: 4;
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sc-pigments {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(243, 220, 168, .68);
+}
+.sc-pigment-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 246, 224, .55);
+}
+.sc-stage-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sc-stamp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c9342b 0%, #8e1c17 100%);
+  border: 1px solid rgba(243, 220, 168, .45);
+  color: #fff6e8;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(168, 36, 32, .38);
+  transition: transform .22s, filter .22s;
+}
+.sc-stamp-btn span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 240, 220, .55);
+  font-family: var(--serif);
+  font-size: 12px;
+}
+.sc-stamp-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.sc-stamp-btn:active { transform: scale(.96); }
+
+.sc-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .46);
+  background: rgba(8, 12, 21, .68);
+  color: #f3dca8;
+  font-size: 12.5px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  transition: background .25s, color .25s, transform .25s;
+}
+.sc-export-btn:hover {
+  background: #f3dca8;
+  color: #080c15;
+  transform: translateY(-2px);
+}
+.sc-export-toast {
+  color: #8df0e4;
+  font-size: 10px;
+}
+
+/* RIGHT: Tactile Warm Aged-Vellum Parchment × Song Red-Silk Column Diptych (朱丝栏羊皮卷) */
+.sc-parchment {
+  position: relative;
+  border-radius: 20px;
+  padding: clamp(28px, 3.4vw, 44px);
+  background:
+    radial-gradient(560px 380px at 88% 12%, rgba(214, 174, 102, .22), transparent 65%),
+    radial-gradient(480px 360px at 14% 90%, rgba(168, 36, 32, .07), transparent 62%),
+    linear-gradient(155deg, #f6efe0 0%, #ede2c8 100%);
+  color: #1c1813;
+  border: 1px solid rgba(214, 174, 102, .55);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, .52),
+    inset 0 0 42px rgba(130, 96, 42, .14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  animation: msReveal .5s cubic-bezier(.16, 1, .3, 1) both;
+}
+/* Authentic Song-Dynasty Vermilion Double Silk Frame (朱丝栏) */
+.sc-silk-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(168, 36, 32, .30);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.sc-silk-frame::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(168, 36, 32, .14);
+  border-radius: 9px;
+}
+.sc-fleuron {
+  position: absolute;
+  font-size: 13px;
+  color: rgba(140, 100, 36, .62);
+  pointer-events: none;
+  line-height: 1;
+}
+.sc-f-tl { top: 20px; left: 22px; }
+.sc-f-tr { top: 20px; right: 22px; }
+.sc-f-bl { bottom: 20px; left: 22px; }
+.sc-f-br { bottom: 20px; right: 22px; }
+
+.sc-folio-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 10px 14px;
+  border-bottom: 1px solid rgba(168, 36, 32, .22);
+  color: #7d5b22;
+}
+.sc-vertical-colophon {
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: #9e2620;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sc-folio-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 0 10px;
+}
+/* Medieval Illuminated Historiated Initial Box × Chinese Seal */
+.sc-illuminated-cap {
+  position: relative;
+  flex: none;
+  width: 74px;
+  height: 74px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(243, 220, 168, .28), transparent 62%),
+    linear-gradient(145deg, #1c3d7a 0%, #10244a 100%);
+  border: 2px solid #c99d4e;
+  box-shadow: 0 10px 26px rgba(28, 61, 122, .28), inset 0 0 0 3px rgba(243, 220, 168, .24);
+  display: grid;
+  place-items: center;
+}
+.sc-cap-latin {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: #f6e1b2;
+  line-height: 1;
+}
+.sc-cap-cn {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--wax-red);
+  border: 1.5px solid #f3ebd8;
+  color: #fff6ea;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sc-folio-header h3 {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.15vw, 31px);
+  font-weight: 700;
+  line-height: 1.24;
+  color: #17130f;
+}
+.sc-folio-epigraph {
+  margin-top: 7px;
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #8c231d;
+  font-weight: 600;
+}
+.sc-folio-body {
+  position: relative;
+  z-index: 2;
+  padding: 0 10px;
+  font-size: 14px;
+  line-height: 1.88;
+  color: rgba(28, 24, 19, .80);
+}
+
+/* Editorial Manuscript Ledger (Song Column Rules, zero SaaS cards) */
+.sc-ledger {
+  position: relative;
+  z-index: 2;
+  margin: 0 10px;
+  border-top: 1px solid rgba(168, 36, 32, .24);
+  border-bottom: 1px solid rgba(168, 36, 32, .24);
+}
+.sc-ledger-row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px dashed rgba(130, 96, 42, .26);
+  align-items: baseline;
+}
+.sc-ledger-row:last-child { border-bottom: 0; }
+.sc-ledger-k {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #7d5b22;
+}
+.sc-ledger-row p {
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: #29231c;
+}
+.sc-ledger-row.is-highlight .sc-ledger-k { color: var(--wax-red); }
+.sc-ledger-row.is-highlight p { font-weight: 600; color: #16120e; }
+
+/* Bottom Colophon + Animated Dual Wax & Cinnabar Seal Imprints */
+.sc-folio-foot {
+  position: relative;
+  z-index: 2;
+  padding: 4px 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sc-folio-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sc-folio-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #141926;
+  color: #f5dfb0;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(214, 174, 102, .55);
+  box-shadow: 0 12px 28px rgba(20, 25, 38, .22);
+  transition: transform .25s, background .25s, color .25s;
+}
+.sc-folio-cta:hover {
+  background: var(--wax-red);
+  color: #fff8ee;
+  transform: translateY(-2px);
+}
+.sc-folio-note {
+  font-family: Georgia, serif;
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  color: rgba(28, 24, 19, .54);
+}
+
+.sc-dual-seals {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sc-wax-imprint {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #d43c32 0%, #991f1a 68%, #63110d 100%);
+  border: 2px solid rgba(235, 196, 122, .65);
+  box-shadow:
+    0 8px 20px rgba(138, 24, 18, .35),
+    inset 0 0 0 5px rgba(110, 18, 14, .45),
+    inset 0 0 0 6px rgba(243, 220, 168, .35);
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+}
+.sc-wax-imprint span {
+  font-family: Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: #f8e3b8;
+}
+.sc-cinnabar-imprint {
+  width: 56px;
+  height: 56px;
+  border-radius: 5px;
+  background: rgba(184, 43, 34, .92);
+  border: 2px solid #961e17;
+  box-shadow:
+    0 6px 18px rgba(184, 43, 34, .28),
+    inset 0 0 0 3px rgba(243, 235, 216, .62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  color: #fff6ea;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  transform: rotate(3deg);
+}
+.sc-dual-seals.is-stamped .sc-wax-imprint {
+  animation: sealSlamWax .46s cubic-bezier(.16, 1, .3, 1) both;
+}
+.sc-dual-seals.is-stamped .sc-cinnabar-imprint {
+  animation: sealSlamCinnabar .48s cubic-bezier(.16, 1, .3, 1) .12s both;
+}
+@keyframes sealSlamWax {
+  0% { opacity: 0; transform: scale(1.65) rotate(-22deg); }
+  70% { opacity: 1; transform: scale(.93) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+@keyframes sealSlamCinnabar {
+  0% { opacity: 0; transform: scale(1.65) rotate(16deg); }
+  70% { opacity: 1; transform: scale(.92) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(3deg); }
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .sc-head { grid-template-columns: 1fr; gap: 18px; }
+  .sc-relic-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-diptych { grid-template-columns: 1fr; }
+  .sc-arch-stage { min-height: 480px; }
+}
+@media (max-width: 640px) {
+  .sc-relic-nav { grid-template-columns: 1fr; }
+  .sc-ledger-row { grid-template-columns: 1fr; gap: 4px; }
+  .sc-vertical-colophon { display: none; }
+  .sad-cloud { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-rose-spin { animation: none !important; }
 }
