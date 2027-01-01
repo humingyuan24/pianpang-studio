@@ -18,6 +18,7 @@ import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
 import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
 import { MedievalOrientalAtlas, SilkRoadArchDivider } from "./MedievalOrientalAtlas";
 import { GrandServiceArchive } from "./GrandServiceArchive";
+import { VideoPromoStudio } from "./VideoPromoStudio";
 import { NeoOrientalAiLab } from "./NeoOrientalAiLab";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
@@ -1581,7 +1582,7 @@ function PageContent({ view }: { view: StudioView }) {
       {view === "home" && <>
         <OpeningCurtain />
         <Hero />
-        <Showreel />
+        <VideoPromoStudio />
         <SilkRoadArchDivider roman="II" label="MEDIEVAL EUROPE × ANCIENT CHINA · 丝路双契殿" />
         <MedievalOrientalAtlas />
         <MeanderDivider roman="III" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
@@ -1605,7 +1606,7 @@ function PageContent({ view }: { view: StudioView }) {
       {view === "diagnose" && <Prescription />}
 
       {view === "work" && <OrbitWorks open={transition} />}
-      {view === "showreel" && <Showreel />}
+      {view === "showreel" && <VideoPromoStudio expanded />}
       {view === "ideas" && <IdeaNotes openCategory={openCategory} />}
       {view === "makeover" && <MakeoverCompare />}
       {view === "reviews" && <EchoWall />}
