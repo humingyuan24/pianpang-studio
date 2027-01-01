@@ -10,6 +10,7 @@ export type StudioView =
   | "makeover"
   | "reviews"
   | "studio"
+  | "extract"
   | "glyph-lab"
   | "slogan"
   | "checkup"
@@ -34,6 +35,7 @@ export const VIEW_PATHS: Record<StudioView, string> = {
   makeover: "/makeover",
   reviews: "/reviews",
   studio: "/studio",
+  extract: "/extract",
   "glyph-lab": "/glyph-lab",
   slogan: "/slogan",
   checkup: "/checkup",
@@ -62,6 +64,8 @@ export const SECTION_ROUTES: Record<string, string> = {
   reviews: "/reviews",
 
   radicals: "/studio",
+  "material-extract": "/extract",
+  extract: "/extract",
   glyphlab: "/glyph-lab",
   slogan: "/slogan",
   checkup: "/checkup",
@@ -107,9 +111,10 @@ export const SUB_NAV: { match: string[]; items: { path: string; label: string }[
     ],
   },
   {
-    match: ["/studio", "/glyph-lab", "/slogan", "/checkup", "/story", "/team"],
+    match: ["/studio", "/extract", "/glyph-lab", "/slogan", "/checkup", "/story", "/team"],
     items: [
       { path: "/studio", label: "偏旁字典" },
+      { path: "/extract", label: "素材提取 AI" },
       { path: "/glyph-lab", label: "字形实验室" },
       { path: "/slogan", label: "造句机" },
       { path: "/checkup", label: "品牌体检" },

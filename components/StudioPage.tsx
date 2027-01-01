@@ -20,6 +20,7 @@ import { AthenianOrientalSanctuary, MeanderDivider } from "./AthenianOriental";
 import { MedievalOrientalAtlas, SilkRoadArchDivider } from "./MedievalOrientalAtlas";
 import { GrandServiceArchive } from "./GrandServiceArchive";
 import { VideoPromoStudio } from "./VideoPromoStudio";
+import { MaterialExtractLab } from "./MaterialExtractLab";
 import { NeoOrientalAiLab } from "./NeoOrientalAiLab";
 import { DealPromise, FitFilter } from "./Campaign";
 import { PricingHub } from "./PricingHub";
@@ -1586,11 +1587,13 @@ function PageContent({ view }: { view: StudioView }) {
         <VideoPromoStudio />
         <SilkRoadArchDivider roman="II" label="MEDIEVAL EUROPE × ANCIENT CHINA · 丝路双契殿" />
         <MedievalOrientalAtlas />
-        <MeanderDivider roman="III" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
+        <MeanderDivider roman="III" label="MATERIAL EXTRACT · 素材提取与 AI 预览" theme="dark" />
+        <MaterialExtractLab />
+        <MeanderDivider roman="IV" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
         <NeoOrientalAiLab />
-        <MeanderDivider roman="IV" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
+        <MeanderDivider roman="V" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
         <AthenianOrientalSanctuary />
-        <MeanderDivider roman="V" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
+        <MeanderDivider roman="VI" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
         <HomeBrandPhilosophy />
         <RouteGateway />
         <HomeFeaturedWorks open={transition} />
@@ -1613,6 +1616,7 @@ function PageContent({ view }: { view: StudioView }) {
       {view === "reviews" && <EchoWall />}
 
       {view === "studio" && <RadicalDictionary openCategory={openCategory} />}
+      {view === "extract" && <MaterialExtractLab standalone />}
       {view === "glyph-lab" && <GlyphLab />}
       {view === "slogan" && <SloganForge />}
       {view === "checkup" && <BrandCheck />}

@@ -10655,3 +10655,466 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================
+   AESTHETIC OVERHAUL v13 · 偏旁天工 · 素材提取与 AI 商业预览引擎
+   像素特征提取 / 6 套商业 AI 预览画布 / 原图分屏对比滑块 / 高清导图
+   ============================================================ */
+.mel-section {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(920px 560px at 78% 18%, rgba(95, 227, 212, .11), transparent 64%),
+    radial-gradient(760px 520px at 14% 72%, rgba(214, 174, 102, .10), transparent 64%),
+    #060912;
+  color: var(--paper);
+  padding-top: clamp(82px, 9.2vw, 136px);
+  padding-bottom: clamp(88px, 10vw, 146px);
+}
+.mel-section.is-standalone {
+  padding-top: clamp(136px, 11vw, 168px);
+}
+
+.mel-tag i {
+  background: var(--celadon) !important;
+  box-shadow: 0 0 12px var(--celadon) !important;
+}
+.mel-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(280px, .76fr);
+  gap: clamp(24px, 4.5vw, 68px);
+  align-items: end;
+  margin-bottom: clamp(30px, 4vw, 52px);
+}
+.mel-head h2 {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.5vw, 52px);
+  font-weight: 600;
+  line-height: 1.18;
+  color: #faf4e6;
+}
+.mel-head-side p {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: rgba(244, 240, 232, .68);
+}
+.mel-privacy {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 227, 212, .34);
+  background: rgba(95, 227, 212, .08);
+  color: #9bf3e9;
+  font-size: 9px;
+}
+
+.mel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(20px, 2.8vw, 38px);
+  align-items: start;
+}
+
+/* LEFT WORKBENCH */
+.mel-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mel-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(214, 174, 102, .46);
+  background: linear-gradient(155deg, rgba(16, 25, 44, .88) 0%, rgba(8, 12, 21, .94) 100%);
+  cursor: pointer;
+  transition: border-color .22s, background .22s, transform .22s;
+}
+.mel-dropzone:hover,
+.mel-dropzone.is-drag {
+  border-color: var(--celadon);
+  background: rgba(95, 227, 212, .10);
+  transform: translateY(-1px);
+}
+.mel-file-input { display: none; }
+.mel-dz-thumb {
+  width: 66px;
+  height: 66px;
+  flex: none;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 174, 102, .42);
+  background: #04060c;
+}
+.mel-dz-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mel-dz-copy { flex: 1; min-width: 0; }
+.mel-dz-copy .mono { color: var(--celadon); font-size: 8.5px; display: block; margin-bottom: 3px; }
+.mel-dz-copy strong {
+  display: block;
+  font-size: 14px;
+  color: #fffaf0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mel-dz-copy small { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(244, 240, 232, .56); }
+.mel-dz-btn {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(214, 174, 102, .16);
+  border: 1px solid rgba(214, 174, 102, .46);
+  color: #f5dfb0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mel-samples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mel-samples .mono { color: rgba(243, 220, 168, .58); font-size: 9.5px; }
+.mel-sample-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.mel-sample-pills button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .22);
+  background: rgba(255, 255, 255, .03);
+  color: rgba(244, 240, 232, .72);
+  font-size: 12px;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.mel-sample-pills button.is-on,
+.mel-sample-pills button:hover {
+  border-color: #f3dca8;
+  background: rgba(214, 174, 102, .18);
+  color: #fffaf0;
+}
+
+.mel-controls {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 174, 102, .20);
+  background: rgba(11, 17, 30, .78);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mel-controls label { display: flex; flex-direction: column; gap: 5px; }
+.mel-controls span { font-size: 11.5px; color: rgba(243, 220, 168, .72); font-weight: 600; }
+.mel-controls input[type="text"] {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 174, 102, .24);
+  background: rgba(5, 8, 16, .82);
+  color: #faf4e6;
+  font-size: 13px;
+}
+.mel-controls input[type="text"]:focus { outline: none; border-color: var(--celadon); }
+.mel-slider-field { grid-column: 1 / -1; }
+.mel-sf-top { display: flex; justify-content: space-between; align-items: center; }
+.mel-sf-top strong { color: var(--celadon); font-size: 11px; }
+.mel-slider-field input[type="range"] { width: 100%; accent-color: var(--celadon); }
+
+/* Extracted DNA Card */
+.mel-dna {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(95, 227, 212, .24);
+  background: linear-gradient(160deg, rgba(10, 18, 32, .88) 0%, rgba(6, 9, 17, .96) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mel-dna-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--celadon);
+}
+.mel-dna-dim { color: rgba(243, 220, 168, .66); }
+
+.mel-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.mel-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .025);
+  text-align: center;
+  transition: border-color .2s, transform .2s;
+}
+.mel-swatch:hover { border-color: #f3dca8; transform: translateY(-2px); }
+.mel-sw-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .32);
+}
+.mel-swatch strong { font-size: 11px; color: #faf4e6; }
+.mel-swatch small { font-size: 8.5px; color: rgba(244, 240, 232, .56); }
+
+.mel-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(214, 174, 102, .14);
+  border-bottom: 1px solid rgba(214, 174, 102, .14);
+}
+.mel-metrics div { text-align: center; }
+.mel-metrics span { display: block; font-size: 10.5px; color: rgba(244, 240, 232, .52); }
+.mel-metrics b { display: block; margin-top: 3px; font-size: 13px; color: #f5dfb0; }
+
+.mel-diagnosis {
+  font-size: 12.5px;
+  line-height: 1.72;
+  color: rgba(244, 240, 232, .78);
+}
+.mel-prompt {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(214, 174, 102, .30);
+  background: rgba(214, 174, 102, .05);
+}
+.mel-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: rgba(243, 220, 168, .76);
+}
+.mel-prompt-head button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 227, 212, .45);
+  color: var(--celadon);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mel-prompt-head button:hover { background: var(--celadon); color: #051317; }
+.mel-prompt p { font-size: 12px; line-height: 1.65; color: rgba(244, 240, 232, .80); }
+
+/* RIGHT STAGE */
+.mel-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mel-style-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.mel-style-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 174, 102, .20);
+  background: rgba(12, 18, 32, .70);
+  text-align: left;
+  transition: border-color .22s, background .22s, transform .22s;
+}
+.mel-style-tab .mono { color: rgba(243, 220, 168, .62); font-size: 8.5px; }
+.mel-style-tab strong { font-size: 13px; color: rgba(250, 244, 230, .86); }
+.mel-style-tab:hover { border-color: rgba(95, 227, 212, .52); transform: translateY(-1px); }
+.mel-style-tab.is-on {
+  border-color: var(--celadon);
+  background: linear-gradient(145deg, rgba(95, 227, 212, .16), rgba(28, 61, 122, .32));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .34);
+}
+.mel-style-tab.is-on strong { color: #ffffff; }
+
+.mel-canvas-shell {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 174, 102, .36);
+  background: #05080f;
+  box-shadow: 0 32px 92px rgba(0, 0, 0, .58);
+}
+.mel-canvas-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(214, 174, 102, .16);
+  background: rgba(10, 15, 26, .92);
+}
+.mel-ct-en { color: var(--celadon); display: block; margin-bottom: 2px; }
+.mel-canvas-topbar p { font-size: 12px; color: rgba(244, 240, 232, .68); }
+.mel-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 102, .28);
+  background: rgba(5, 8, 16, .82);
+}
+.mel-view-toggle button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(244, 240, 232, .62);
+}
+.mel-view-toggle button.is-on {
+  background: #f3dca8;
+  color: #080c15;
+}
+
+.mel-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 840;
+  background: #04060c;
+  overflow: hidden;
+  user-select: none;
+}
+.mel-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mel-before-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mel-before-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mel-badge-before,
+.mel-badge-after {
+  position: absolute;
+  top: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 9, 17, .82);
+  border: 1px solid rgba(244, 240, 232, .32);
+  color: #faf4e6;
+  font-size: 9px;
+  pointer-events: none;
+  z-index: 4;
+}
+.mel-badge-before { left: 14px; }
+.mel-badge-after { right: 14px; border-color: rgba(95, 227, 212, .52); color: #9bf3e9; }
+
+.mel-split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #f3dca8;
+  box-shadow: 0 0 14px rgba(243, 220, 168, .75);
+  pointer-events: none;
+  z-index: 5;
+}
+.mel-split-line span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #080c15;
+  border: 2px solid #f3dca8;
+  color: #f3dca8;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mel-split-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 6;
+  margin: 0;
+}
+
+.mel-stage-foot {
+  padding: 16px 18px;
+  background: rgba(10, 15, 26, .95);
+  border-top: 1px solid rgba(214, 174, 102, .16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mel-sf-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mel-btn-gold {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dca8 0%, #d4ae64 100%);
+  color: #080c15;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mel-btn-crimson {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--wax-red);
+  border: 1px solid rgba(243, 220, 168, .50);
+  color: #fff7ea;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mel-btn-ghost {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 227, 212, .38);
+  color: #9bf3e9;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.mel-export-toast {
+  color: var(--celadon);
+  font-size: 10px;
+}
+
+@media (max-width: 1120px) {
+  .mel-head { grid-template-columns: 1fr; gap: 18px; }
+  .mel-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .mel-style-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mel-controls { grid-template-columns: 1fr; }
+  .mel-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mel-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
