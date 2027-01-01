@@ -132,6 +132,31 @@ function ConversionDock() {
   );
 }
 
+function ReadingProgressBar() {
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const el = barRef.current;
+      if (!el) return;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+      el.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return (
+    <div className="director-progress" aria-hidden="true">
+      <div ref={barRef} className="director-progress-fill" />
+    </div>
+  );
+}
+
 function Hero() {
   const lines = ["给品牌", "造一个", "被记住的偏旁"];
   const { go } = useStudioScroll();
@@ -167,30 +192,27 @@ function Hero() {
               <span className="line-mask">{Array.from(line).map((c, j) => <span className={i === 2 && j >= 4 ? "char accent" : "char"} key={j}>{c}</span>)}</span>
             </span>)}</h1>
             <FlipWords />
-            <div className="hero-actions">
-              <button type="button" className="hero-cta hero-cta-gold" onClick={scrollToFilm}>观看 60s 品牌片 <span>▶</span></button>
-              <button type="button" className="hero-cta hero-cta-crimson" onClick={() => {
-                const el = document.getElementById("silk-codex");
+            <div className="hero-actions hero-actions-curated">
+              <button type="button" className="hero-cta hero-cta-gold" onClick={scrollToFilm}>观看 60s 品牌大片 <span>▶</span></button>
+              <button type="button" className="hero-cta hero-cta-atelier" onClick={() => {
+                const el = document.getElementById("material-extract");
                 if (el) el.scrollIntoView({ behavior: "smooth" });
-                else go("categories");
-              }}>品鉴东西古卷殿 <span>❖</span></button>
-              <button type="button" className="hero-cta hero-cta-celadon" onClick={() => {
-                const el = document.getElementById("ai-atelier");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-                else go("categories");
-              }}>AI 墨算推演 <span>✦</span></button>
-              <button type="button" className="hero-cta hero-cta-ghost" onClick={() => go("categories")}>公开价目 <span>↗</span></button>
+                else go("extract");
+              }}>上传素材 · AI 预览 <span>✦</span></button>
+              <button type="button" className="hero-link-editorial" onClick={() => go("categories")}>
+                浏览 25 大类明码典籍 <span aria-hidden="true">↗</span>
+              </button>
             </div>
             <div className="hero-trust">
               <span><i>·</i>¥229 起明码标价</span>
               <span><i>·</i>交付可编辑源文件</span>
-              <span><i>·</i>合同发票分阶段验收</span>
+              <span><i>·</i>主理人微信 {site.wechat}</span>
             </div>
           </div>
           <HeroDeck />
         </div>
         <div className="hero-foot">
-          <div className="hero-services">品牌全案 <b>·</b> 视觉识别 <b>·</b> 广告影像 <b>·</b> 社媒增长 <b>·</b> 线下空间</div>
+          <div className="hero-services">品牌全案 <b>·</b> 影像定制大厅 <b>·</b> 素材 AI 预览 <b>·</b> 25 大类明码典籍 <b>·</b> 东西双契美学</div>
           <a className="scroll-cue mono" href="#showreel" onClick={e => {
             e.preventDefault(); scrollToFilm();
           }}>SCROLL <span className="scroll-line"><i /></span></a>
@@ -381,15 +403,15 @@ function RouteGateway() {
     event.currentTarget.style.setProperty("--ry", "0deg");
   };
   const cards = [
-    { path: VIEW_PATHS.services, n: "I · 01", glyph: "价", title: "服务与公开价目", desc: "25 大类、150 项清晰拆解，每一笔投入在开工前都看得明明白白。", meta: "FROM ¥229", tone: "blue" },
-    { path: VIEW_PATHS.work, n: "II · 02", glyph: "作", title: "精选概念作品", desc: "品牌焕新、视觉系统、纪录短片与门店改造，用作品说话。", meta: "SELECTED WORKS", tone: "orange" },
-    { path: VIEW_PATHS.pricing, n: "III · 03", glyph: "算", title: "套餐与智能预算", desc: "三档合作架构、逐项对比与实时算价工具，拒绝模糊报价与隐形增项。", meta: "ESTIMATOR", tone: "lime" },
-    { path: VIEW_PATHS.studio, n: "IV · 04", glyph: "字", title: "偏旁品牌实验室", desc: "偏旁字典、字形实验、口号造句机与品牌体检，拆解品牌记忆规律。", meta: "BRAND LAB", tone: "violet" },
-    { path: VIEW_PATHS.booking, n: "V · 05", glyph: "约", title: "预约主理人对谈", desc: "任选 30 分钟深度沟通档期，先做品牌诊断与方向建议，不推销套路。", meta: "30 MIN CALL", tone: "cyan" },
-    { path: VIEW_PATHS.portal, n: "VI · 06", glyph: "单", title: "我的意向与进度", desc: "集中沉淀已选服务清单、预约排期与优惠权益，随时调阅对接。", meta: "CLIENT PORTAL", tone: "dark" },
+    { path: VIEW_PATHS.services, n: "VOL. I", glyph: "典", title: "百宝典籍 · 25 大类明码", desc: "告别繁杂小卡片，以碑帖目录与悬浮羊皮报价卷呈现 150 项透明价格。", meta: "FROM ¥229", tone: "folio" },
+    { path: VIEW_PATHS.showreel, n: "VOL. II", glyph: "影", title: "影像宣传与定制大厅", desc: "6 条真实商业成片即点即播，按视频类型、预算与周期一键发布定制需求。", meta: "6 REAL FILMS", tone: "folio" },
+    { path: VIEW_PATHS.extract, n: "VOL. III", glyph: "析", title: "素材提取 · AI 商业预览", desc: "拖入任意产品图或 Logo，3 秒提取五色基因并生成 6 套高定商业预览图。", meta: "LIVE AI PREVIEW", tone: "folio" },
+    { path: VIEW_PATHS.pricing, n: "VOL. IV", glyph: "算", title: "透明套餐与智能算价", desc: "三档合作架构、逐项对比与实时算价工具，开工前每一笔投入清清楚楚。", meta: "ESTIMATOR", tone: "folio" },
+    { path: VIEW_PATHS.work, n: "VOL. V", glyph: "作", title: "精选概念作品与实验室", desc: "3D 环绕作品库、字形实验、口号造句机与品牌体检，看清创意如何落地。", meta: "ARCHIVE & LAB", tone: "folio" },
+    { path: VIEW_PATHS.portal, n: "VOL. VI", glyph: "印", title: "会员印籍与个人实名", desc: "手机号验证码一键登录注册、GB 11643 个人实名认证、意向单与新客权益。", meta: "MEMBER & KYC", tone: "folio" },
   ];
   return <section id="gateway" className="route-gateway paper sheet page-pad" aria-labelledby="gateway-title">
-    <MeanderDivider roman="V" label="CODEX INDEX · 偏旁六境" theme="paper" />
+    <MeanderDivider roman="III" label="CURATED CODEX INDEX · 偏旁六境" theme="paper" />
     <div className="rg-head">
       <div>
         <SectionTag en="CURATED CODEX" cn="偏旁六境" />
@@ -1603,6 +1625,7 @@ function PageContent({ view }: { view: StudioView }) {
     return () => { window.removeEventListener("pianpang:palette-category", onCat); window.removeEventListener("pianpang:palette-work", onWork); };
   }, [openCategory, go, transition]);
   return <div ref={root} className={"studio-site route-page route-" + view}>
+    <ReadingProgressBar />
     <Nav menu={menu} setMenu={setMenu} openPalette={() => { setMenu(false); setPalette(true); }} />
     <main>
       {view !== "home" && <ModuleSwitcher />}
@@ -1613,15 +1636,15 @@ function PageContent({ view }: { view: StudioView }) {
         <VideoPromoStudio />
         <SilkRoadArchDivider roman="II" label="MEDIEVAL EUROPE × ANCIENT CHINA · 丝路双契殿" />
         <MedievalOrientalAtlas />
-        <MeanderDivider roman="III" label="MATERIAL EXTRACT · 素材提取与 AI 预览" theme="dark" />
-        <MaterialExtractLab />
-        <MeanderDivider roman="IV" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
-        <NeoOrientalAiLab />
-        <MeanderDivider roman="V" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
-        <AthenianOrientalSanctuary />
-        <MeanderDivider roman="VI" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
-        <HomeBrandPhilosophy />
         <RouteGateway />
+        <MeanderDivider roman="IV" label="MATERIAL EXTRACT · 素材提取与 AI 预览" theme="dark" />
+        <MaterialExtractLab />
+        <MeanderDivider roman="V" label="NEO-ORIENTAL × AI · 墨算天工" theme="dark" />
+        <NeoOrientalAiLab />
+        <MeanderDivider roman="VI" label="ATHENS × ORIENT · 东西星殿" theme="dark" />
+        <AthenianOrientalSanctuary />
+        <MeanderDivider roman="VII" label="THE FOUR RADICALS · 偏旁四象" theme="dark" />
+        <HomeBrandPhilosophy />
         <HomeFeaturedWorks open={transition} />
         <LuxuryMarquee />
         <Statement />

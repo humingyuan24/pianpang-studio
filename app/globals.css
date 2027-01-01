@@ -11657,3 +11657,179 @@ html, body {
   .lsc-root { right: 12px; bottom: 78px; }
   .lsc-fab-wechat small { display: none; }
 }
+
+
+/* ============================================================
+   AESTHETIC OVERHAUL v15 · DIRECTOR'S LUXURY RESTRAINT PASS
+   鎏金阅读进度线 / 首屏动作减法 / 偏旁六境统一暖羊皮金石版式 /
+   清除旧版荧光色残留 / 全站悬浮控件零碰撞基线对齐
+   ============================================================ */
+
+/* Global Selection & Typography Optical Polish */
+::selection {
+  background: rgba(168, 36, 32, .88) !important;
+  color: #fff8ee !important;
+}
+h1, h2, h3 {
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* 1. Razor-Thin 2px Gold-to-Cinnabar Reading Progress Ribbon */
+.director-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 98;
+  pointer-events: none;
+  background: rgba(214, 174, 102, .10);
+}
+.director-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #d6ae66 0%, #f5dfb0 58%, #b82b22 100%);
+  box-shadow: 0 0 10px rgba(214, 174, 102, .55);
+  will-change: transform;
+}
+
+/* 2. Curated Hero Actions — 2 Flagship Pills + 1 Editorial Hairline Link */
+.hero-actions-curated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px !important;
+}
+.hero-cta-atelier {
+  background: rgba(12, 20, 36, .66) !important;
+  color: #f5dfb0 !important;
+  border: 1px solid rgba(214, 174, 102, .52) !important;
+  backdrop-filter: blur(14px);
+}
+.hero-cta-atelier:hover {
+  background: rgba(214, 174, 102, .16) !important;
+  border-color: #f5dfb0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 36px rgba(214, 174, 102, .18);
+  transform: translateY(-2px);
+}
+.hero-link-editorial {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: rgba(243, 220, 168, .82);
+  border-bottom: 1px solid rgba(214, 174, 102, .38);
+  transition: color .25s, border-color .25s, transform .25s;
+}
+.hero-link-editorial:hover {
+  color: #fffaf0;
+  border-bottom-color: #f5dfb0;
+  transform: translateX(3px);
+}
+
+/* 3. RouteGateway (偏旁六境) — Unified Warm Vellum Museum Plates (Zero Neon Residue!) */
+.route-gateway.paper {
+  background:
+    radial-gradient(880px 460px at 14% 12%, rgba(214, 174, 102, .16), transparent 64%),
+    radial-gradient(720px 460px at 88% 86%, rgba(168, 36, 32, .07), transparent 64%),
+    #f3ebd8 !important;
+  color: #1c1813 !important;
+  border-top: 1px solid rgba(168, 36, 32, .18);
+  border-bottom: 1px solid rgba(168, 36, 32, .18);
+}
+.route-gateway .section-tag i {
+  background: var(--wax-red) !important;
+}
+.route-gateway .rg-head h2 {
+  font-family: var(--serif) !important;
+  color: #17130f !important;
+}
+.route-gateway .rg-head p {
+  color: rgba(28, 24, 19, .72) !important;
+}
+.route-gateway .rg-card.rg-folio {
+  background: linear-gradient(160deg, rgba(255, 251, 242, .90) 0%, rgba(238, 227, 204, .92) 100%) !important;
+  border: 1px solid rgba(140, 104, 40, .30) !important;
+  color: #1c1813 !important;
+  box-shadow: 0 12px 34px rgba(28, 24, 19, .06) !important;
+  transition: transform .38s cubic-bezier(.16, 1, .3, 1), background .38s, color .38s, border-color .38s, box-shadow .38s !important;
+}
+.route-gateway .rg-card.rg-folio .rg-top {
+  color: #7d5b22 !important;
+}
+.route-gateway .rg-card.rg-folio .rg-glyph {
+  font-family: var(--serif) !important;
+  color: rgba(140, 104, 40, .20) !important;
+  transition: color .38s, transform .38s !important;
+}
+.route-gateway .rg-card.rg-folio h3 {
+  font-family: var(--serif) !important;
+  color: #17130f !important;
+}
+.route-gateway .rg-card.rg-folio p {
+  color: rgba(28, 24, 19, .70) !important;
+}
+.route-gateway .rg-card.rg-folio .rg-line i {
+  background: var(--wax-red) !important;
+}
+.route-gateway .rg-card.rg-folio:hover {
+  background: linear-gradient(155deg, #10192e 0%, #070b14 100%) !important;
+  border-color: rgba(214, 174, 102, .65) !important;
+  color: #faf4e6 !important;
+  box-shadow: 0 28px 72px rgba(7, 11, 20, .34) !important;
+}
+.route-gateway .rg-card.rg-folio:hover .rg-top {
+  color: #f3dca8 !important;
+}
+.route-gateway .rg-card.rg-folio:hover .rg-glyph {
+  color: rgba(214, 174, 102, .30) !important;
+  transform: scale(1.06);
+}
+.route-gateway .rg-card.rg-folio:hover h3 {
+  color: #fffaf0 !important;
+}
+.route-gateway .rg-card.rg-folio:hover p {
+  color: rgba(244, 240, 232, .74) !important;
+}
+
+/* 4. Selected Works Gallery (HomeFeaturedWorks) Gold Rim & Film-Frame Polish */
+.home-works .hw-card {
+  border: 1px solid rgba(214, 174, 102, .20) !important;
+  background: linear-gradient(160deg, rgba(13, 21, 37, .85), rgba(7, 11, 20, .96)) !important;
+  transition: border-color .35s, transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s !important;
+}
+.home-works .hw-card:hover {
+  border-color: rgba(243, 220, 168, .62) !important;
+  transform: translateY(-4px);
+  box-shadow: 0 26px 68px rgba(0, 0, 0, .55) !important;
+}
+.home-works .hw-badge {
+  border: 1px solid rgba(214, 174, 102, .38);
+  background: rgba(7, 11, 20, .78) !important;
+  color: #f5dfb0 !important;
+}
+.home-works .hw-meta strong {
+  font-family: var(--serif);
+  color: #fffaf0;
+}
+
+/* 5. Harmonized Bottom Floating Baseline (Zero Overlap Between Support FAB & Conversion Dock) */
+@media (min-width: 1120px) {
+  .lsc-root {
+    right: 24px;
+    bottom: 22px;
+  }
+}
+@media (max-width: 1119px) {
+  .lsc-root {
+    right: 16px;
+    bottom: 84px;
+  }
+}
