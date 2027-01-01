@@ -13,13 +13,15 @@ import {
   type OrderRecord,
 } from "./Shop";
 import { openAuthModal, useAuth } from "@/lib/authStore";
+import { usePersonalKyc } from "@/lib/kycStore";
 import { MemberProfilePanel } from "./AuthSystem";
+import { KycPortalPanel } from "./KycSystem";
 
 /* ============================================================
-   客户进度台 — 手机号会员档案 + 本地保存意向单、预约与权益。
+   客户进度台 — 手机号会员档案 + 个人实名认证 + 本地保存意向单、预约与权益。
    ============================================================ */
 
-type Tab = "account" | "orders" | "bookings" | "coupons";
+type Tab = "account" | "kyc" | "orders" | "bookings" | "coupons";
 
 const STEPS = [
   { title: "意向单生成", desc: "服务、数量、优惠与合计已留痕" },
@@ -181,6 +183,7 @@ function EmptyState({ tab }: { tab: Tab }) {
 
 export function OrderConsole() {
   const session = useAuth();
+  const kyc = usePersonalKyc(session?.user.phone);
   const orders = useOrders();
   const bookings = useBookings();
   const activeCoupon = useCoupon();
@@ -209,8 +212,9 @@ export function OrderConsole() {
     return () => io.disconnect();
   }, []);
 
-  const tabs: { id: Tab; label: string; count?: number }[] = [
+  const tabs: { id: Tab; label: string; count?: number; badge?: string }[] = [
     { id: "account", label: "账号档案" },
+    { id: "kyc", label: "实名认证", badge: kyc ? "✓" : "未" },
     { id: "orders", label: "意向单", count: orders.length },
     { id: "bookings", label: "预约", count: bookings.length },
     { id: "coupons", label: "权益" },
@@ -247,6 +251,7 @@ export function OrderConsole() {
               <button key={t.id} type="button" className={tab === t.id ? "is-active" : ""} onClick={() => setTab(t.id)}>
                 <span>{t.label}</span>
                 {typeof t.count === "number" && <i>{t.count}</i>}
+                {t.badge && <i className={t.badge === "✓" ? "is-kyc-ok" : ""}>{t.badge}</i>}
               </button>
             ))}
             <div className="pc-side-note">
@@ -257,6 +262,7 @@ export function OrderConsole() {
 
           <div className="pc-content">
             {tab === "account" && <MemberProfilePanel />}
+            {tab === "kyc" && <KycPortalPanel />}
 
             {tab === "orders" && (
               <>

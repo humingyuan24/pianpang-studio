@@ -12,6 +12,7 @@ import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./Art
 import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, Team, CommandPalette, SloganForge, MakeoverCompare } from "./Expanded";
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
 import { AccountNavButton, AuthModal } from "./AuthSystem";
+import { KycModal } from "./KycSystem";
 import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
@@ -1639,6 +1640,7 @@ function PageContent({ view }: { view: StudioView }) {
     <CommandPalette open={palette} onClose={closePalette} />
     <CartDrawer />
     <AuthModal />
+    <KycModal />
     {!hideConversion && !menu && selected === null && !categorySelection && !palette && (
       <div className="mobile-cta-bar">
         <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { asset } from "@/content/site";
 import { useAuth, openAuthModal } from "@/lib/authStore";
+import { usePersonalKyc } from "@/lib/kycStore";
 import { cartStore, openCart } from "./Shop";
 import { useStudioScroll } from "./SmoothScrollProvider";
 
@@ -273,6 +274,7 @@ export function VideoPromoStudio({ expanded = false }: { expanded?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { go } = useStudioScroll();
   const session = useAuth();
+  const kyc = usePersonalKyc(session?.user.phone);
 
   const [activeReelId, setActiveReelId] = useState(REELS[0].id);
   const [playing, setPlaying] = useState(false);
@@ -391,10 +393,14 @@ export function VideoPromoStudio({ expanded = false }: { expanded?: boolean }) {
       location: formCity.trim() || "全国远程协作",
       spec: formNote.trim() || "按客户需求定制分镜、剪辑、配乐与成片交付",
       publishedAt: dateStr,
-      verified: Boolean(session),
+      verified: Boolean(kyc || session),
       inquiries: 1,
       isUserCreated: true,
-      note: session ? `发布账号：${session.user.maskedPhone}` : "访客快速需求单",
+      note: kyc
+        ? `个人实名已核实 · ${kyc.maskedName}`
+        : session
+          ? `发布账号：${session.user.maskedPhone}`
+          : "访客快速需求单",
     };
 
     const next = [newBrief, ...userBriefs].slice(0, 12);

@@ -14,6 +14,7 @@ import {
   type SealGlyph,
 } from "@/lib/authStore";
 import { couponStore } from "./Shop";
+import { openKycModal, usePersonalKyc } from "@/lib/kycStore";
 import { useStudioScroll } from "./SmoothScrollProvider";
 
 /* ============================================================
@@ -26,6 +27,7 @@ import { useStudioScroll } from "./SmoothScrollProvider";
 
 export function AccountNavButton({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const session = useAuth();
+  const kyc = usePersonalKyc(session?.user.phone);
   const { go } = useStudioScroll();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -100,8 +102,20 @@ export function AccountNavButton({ mobile = false, onNavigate }: { mobile?: bool
               <small className="mono">{session.user.maskedPhone} · {session.user.uid}</small>
             </div>
           </div>
-          <div className="nam-tier mono">{session.user.tier}</div>
+          <div className="nam-tier mono">
+            {session.user.tier} {kyc ? "· ✓ 个人已实名" : "· 未实名"}
+          </div>
           <div className="nam-actions">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                openKycModal();
+              }}
+            >
+              {kyc ? "查看个人实名电子凭证" : "个人实名认证（解锁签约/发票）"} <span>{kyc ? "✓" : "鉴"}</span>
+            </button>
             <button
               type="button"
               role="menuitem"
@@ -506,6 +520,7 @@ export function AuthModal() {
 
 export function MemberProfilePanel() {
   const session = useAuth();
+  const kyc = usePersonalKyc(session?.user.phone);
   const [nickname, setNickname] = useState(session?.user.nickname || "");
   const [company, setCompany] = useState(session?.user.company || "");
   const [glyph, setGlyph] = useState<SealGlyph>(session?.user.sealGlyph || "偏");
@@ -548,7 +563,13 @@ export function MemberProfilePanel() {
             已验证手机 <strong>{session.user.maskedPhone}</strong> · 注册于 {fmtDate(session.user.createdAt)} · 累计登录 {session.user.loginCount} 次
           </p>
         </div>
-        <span className="pc-prof-badge mono">{session.mode === "cloud" ? "CLOUD VERIFIED" : "SMS VERIFIED"}</span>
+        {kyc ? (
+          <span className="pc-prof-badge mono is-kyc">✓ 个人已实名 · {kyc.maskedName}</span>
+        ) : (
+          <button type="button" className="pc-prof-kyc-btn" onClick={() => openKycModal()}>
+            去个人实名认证 ↗
+          </button>
+        )}
       </div>
 
       <form
