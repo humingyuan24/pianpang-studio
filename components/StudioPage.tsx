@@ -11,6 +11,7 @@ import { SmoothScrollProvider, useStudioScroll } from "./SmoothScrollProvider";
 import { ParticleCanvas, LightFieldCanvas, OrbitWorks, MirrorField } from "./ArtScenes";
 import { SceneRail, Soundscape, GlyphLab, BrandCheck, Timeline, EchoWall, Team, CommandPalette, SloganForge, MakeoverCompare } from "./Expanded";
 import { CartDrawer, CartIcon, PortalIcon } from "./Shop";
+import { AccountNavButton, AuthModal } from "./AuthSystem";
 import { BookingSlots } from "./Convert";
 import { OrderConsole } from "./Portal";
 import { FlipWords, HeroDeck, RadicalField } from "./HeroDeck";
@@ -66,6 +67,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
         <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">索引<kbd className="mono">⌘K</kbd></button>
         <PortalIcon />
         <CartIcon />
+        <AccountNavButton />
         <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>开启对话 <span>↗</span></a>
       </nav>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
@@ -73,6 +75,7 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
     {menu && <div id="mobile-menu" className="mobile-menu">
       {site.nav.map((n, i) => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
       <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>搜索全站<span aria-hidden="true">⌕</span></button>
+      <AccountNavButton mobile onNavigate={() => setMenu(false)} />
       <button type="button" className="mobile-search" onClick={() => visit("portal")}><small className="mono">YOU</small>我的进度 / 意向单<span aria-hidden="true">↗</span></button>
     </div>}
   </>;
@@ -1634,6 +1637,7 @@ function PageContent({ view }: { view: StudioView }) {
     {selected === "all" ? <GalleryDialog close={close} open={transition} /> : selected !== null && <CaseDialog key={selected} index={selected} close={close} navigate={transition} />}
     <CommandPalette open={palette} onClose={closePalette} />
     <CartDrawer />
+    <AuthModal />
     {!hideConversion && !menu && selected === null && !categorySelection && !palette && (
       <div className="mobile-cta-bar">
         <button type="button" className="mcb-ghost" onClick={() => go("pricing")}>看价目</button>

@@ -12,13 +12,14 @@ import {
   useOrders,
   type OrderRecord,
 } from "./Shop";
+import { openAuthModal, useAuth } from "@/lib/authStore";
+import { MemberProfilePanel } from "./AuthSystem";
 
 /* ============================================================
-   客户进度台 — 本地保存意向单、预约与权益。
-   无后端：不伪造支付/排期/物流状态，只把用户这一侧的动作沉淀清楚。
+   客户进度台 — 手机号会员档案 + 本地保存意向单、预约与权益。
    ============================================================ */
 
-type Tab = "orders" | "bookings" | "coupons";
+type Tab = "account" | "orders" | "bookings" | "coupons";
 
 const STEPS = [
   { title: "意向单生成", desc: "服务、数量、优惠与合计已留痕" },
@@ -179,10 +180,11 @@ function EmptyState({ tab }: { tab: Tab }) {
 }
 
 export function OrderConsole() {
+  const session = useAuth();
   const orders = useOrders();
   const bookings = useBookings();
   const activeCoupon = useCoupon();
-  const [tab, setTab] = useState<Tab>("orders");
+  const [tab, setTab] = useState<Tab>("account");
   const [selectedId, setSelectedId] = useState<string | null>(orders[0]?.id || null);
   const rootRef = useRef<HTMLElement>(null);
 
@@ -208,6 +210,7 @@ export function OrderConsole() {
   }, []);
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: "account", label: "账号档案" },
     { id: "orders", label: "意向单", count: orders.length },
     { id: "bookings", label: "预约", count: bookings.length },
     { id: "coupons", label: "权益" },
@@ -217,20 +220,25 @@ export function OrderConsole() {
     <section id="portal" ref={rootRef} className="portal ink page-pad" aria-labelledby="portal-title">
       <div className="portal-head pc-reveal">
         <div>
-          <div className="section-tag mono"><i />CLIENT CONSOLE <span>/ 我的进度</span></div>
-          <h2 id="portal-title">你的需求，<br />在这儿留个底。</h2>
+          <div className="section-tag mono"><i />CLIENT CONSOLE <span>/ 会员账号与进度</span></div>
+          <h2 id="portal-title">一方印籍，<br />管理需求与进度。</h2>
         </div>
         <p>
-          意向单、预约时间和优惠口令统一保存在本机。不用翻聊天记录，随时复制订单、回填咨询单；
-          正式付款与排期仍以双方确认的合同为准。
+          支持手机号验证码一键登录与自动注册；您的会员印籍、意向方案单、预约档期与优惠权益均在此统一归档管理。
         </p>
       </div>
 
       <div className="pc-window pc-reveal">
         <div className="pc-titlebar">
           <div className="pc-dots"><i /><i /><i /></div>
-          <span className="mono">pianpang.studio / client-console</span>
-          <span className="pc-local mono">LOCAL ONLY</span>
+          <span className="mono">pianpang.studio / member-console</span>
+          {session ? (
+            <span className="pc-local mono is-signed-in">{session.user.sealGlyph} · {session.user.maskedPhone}</span>
+          ) : (
+            <button type="button" className="pc-local-login mono" onClick={() => openAuthModal("进度台登录")}>
+              手机号登录 / 注册 ↗
+            </button>
+          )}
         </div>
 
         <div className="pc-shell">
@@ -248,6 +256,8 @@ export function OrderConsole() {
           </aside>
 
           <div className="pc-content">
+            {tab === "account" && <MemberProfilePanel />}
+
             {tab === "orders" && (
               <>
                 {orders.length > 1 && (
