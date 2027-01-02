@@ -838,6 +838,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const entries = useMemo<PaletteEntry[]>(() => {
     const list: PaletteEntry[] = [];
     const jump = (id: string) => { onClose(); window.setTimeout(() => go(id), 90); };
+    const coreSystems: PaletteEntry[] = [
+      { key: "sys-services", group: "核心系统", label: "百宝典籍 · 25 大类明码", sub: "无卡片碑帖目录与悬浮羊皮报价卷", hint: "/services", text: "服务 价格 价目 25 百宝典籍 services", run: () => jump("categories") },
+      { key: "sys-showreel", group: "核心系统", label: "AI 影像厅与定制需求大厅", sub: "6 条原创 AI 商业广告片 + 一键发需求", hint: "/showreel", text: "视频 宣传片 广告片 ai 短剧 朱砂契 showreel", run: () => jump("showreel") },
+      { key: "sys-extract", group: "核心系统", label: "素材提取 · AI 商业预览引擎", sub: "上传图片 3 秒提取五色并出 6 套 AI 预览", hint: "/extract", text: "素材 提取 预览 ai 配色 海报 extract", run: () => jump("extract") },
+      { key: "sys-portal", group: "核心系统", label: "会员印籍与个人实名认证中心", sub: "手机号一键注册登录 · GB 11643 实名凭证", hint: "/portal", text: "账号 登录 注册 手机 实名 认证 进度 portal kyc", run: () => jump("portal") },
+      { key: "sys-support", group: "核心系统", label: "主理人微信 18382693016 / 在线客服", sub: "秒回智能客服 + 微信直连与留言工单", hint: "WECHAT", text: "微信 客服 联系 人工 18382693016 support wechat", run: () => { onClose(); window.dispatchEvent(new CustomEvent("pianpang:support-open", { detail: "chat" })); } },
+    ];
+    list.push(...coreSystems);
     SCENES.forEach(s => list.push({ key: "scene-" + s.id, group: "场景", label: s.label, sub: s.no, hint: "SCENE " + s.no, text: `${s.label} ${s.id} 场景 scene ${s.no}`, run: () => jump(s.id) }));
     SECTION_LINKS.forEach(s => {
       if (SCENES.some(x => x.id === s.id) || s.id === "categories") return;

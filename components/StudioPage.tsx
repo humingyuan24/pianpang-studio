@@ -68,19 +68,19 @@ function Nav({ menu, setMenu, openPalette }: { menu: boolean; setMenu: (v: boole
       </a>
       <nav className="desktop-nav" aria-label="主导航">
         {site.nav.map(n => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} aria-current={isActive(n.id) ? "page" : undefined} onClick={e => { e.preventDefault(); visit(n.id); }}>{n.label}</a>)}
-        <button type="button" className="nav-search" onClick={openPalette} aria-label="搜索全站（⌘K）">索引<kbd className="mono">⌘K</kbd></button>
-        <PortalIcon />
+        <span className="nav-divider" aria-hidden="true" />
+        <button type="button" className="nav-search" onClick={openPalette} aria-label="全站系统索引（⌘K）">索引<kbd className="mono">⌘K</kbd></button>
         <CartIcon />
         <AccountNavButton />
-        <a className="nav-cta" href="#contact" onClick={e => { e.preventDefault(); visit("contact"); }}>开启对话 <span>↗</span></a>
+        <button type="button" className="nav-cta" onClick={() => openSupportChat("chat")}>在线客服 <span>↗</span></button>
       </nav>
       <button className="menu-toggle" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu(!menu)}>{menu ? "关闭" : "菜单"} <span>{menu ? "×" : "+"}</span></button>
     </header>
     {menu && <div id="mobile-menu" className="mobile-menu">
       {site.nav.map((n, i) => <a key={n.id} className={isActive(n.id) ? "is-active" : ""} href={"#" + n.id} onClick={e => { e.preventDefault(); visit(n.id); }}><small>{num(i)}</small>{n.label}<span>↗</span></a>)}
-      <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>搜索全站<span aria-hidden="true">⌕</span></button>
+      <button type="button" className="mobile-search" onClick={() => { setMenu(false); openPalette(); }}><small className="mono">⌘K</small>全站系统索引<span aria-hidden="true">⌕</span></button>
       <AccountNavButton mobile onNavigate={() => setMenu(false)} />
-      <button type="button" className="mobile-search" onClick={() => visit("portal")}><small className="mono">YOU</small>我的进度 / 意向单<span aria-hidden="true">↗</span></button>
+      <button type="button" className="mobile-search" onClick={() => { setMenu(false); openSupportChat("wechat"); }}><small className="mono">WX</small>主理人微信 {site.wechat} / 在线客服<span aria-hidden="true">↗</span></button>
     </div>}
   </>;
 }
@@ -1255,7 +1255,17 @@ function Footer({ openCase, withInquiry = false }: { openCase: (index: number) =
         {site.email && <a className="email-link" href={"mailto:" + site.email}>{site.email}</a>}
         <p>远程协作 / 1 对 1 极速项目咨询</p>
       </div>
-      <div className="footer-nav">{[...site.nav, { id: "pricing", label: "价目总表" }, { id: "packages", label: "合作方式" }, { id: "matrix", label: "套餐对比" }, { id: "estimator", label: "报价器" }, { id: "makeover", label: "改造对比" }, { id: "orderflow", label: "成交保障" }, { id: "fit", label: "合作筛选" }, { id: "booking", label: "预约沟通" }, { id: "portal", label: "我的进度" }, { id: "team", label: "团队" }].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
+      <div className="footer-nav">{[
+        { id: "categories", label: "百宝典籍（25大类）" },
+        { id: "showreel", label: "AI 影像厅" },
+        { id: "extract", label: "素材提取 AI" },
+        { id: "works", label: "精选作品" },
+        { id: "pricing", label: "透明报价器" },
+        { id: "studio", label: "偏旁实验室" },
+        { id: "portal", label: "会员与实名认证" },
+        { id: "booking", label: "预约沟通" },
+        { id: "contact", label: "项目咨询" },
+      ].map(n => <a key={n.id} href={"#" + n.id} onClick={e => { e.preventDefault(); go(n.id); }}>{n.label} ↗</a>)}</div>
       <div className="socials">{site.socials.length > 0 && <span className="mono">SOCIAL</span>}
         {site.socials.map(({label, href}) =>
           <a key={label} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}

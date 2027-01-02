@@ -17,7 +17,7 @@ export type DocumentaryFilm = { source: string; poster: string; duration: number
 export type CaseStudy = {
   name: string; title: string; tags: string[]; image: string; alt: string; challenge: string; idea: string;
   deliverables: string[]; categoryId: string; subcategory: string; film?: DocumentaryFilm;
-  imageExtension?: "webp" | "png"; visualTreatment?: "campaign-poster";
+  imageExtension?: "webp" | "png" | "jpg"; visualTreatment?: "campaign-poster";
 };
 /* 偏旁字典：把汉字的偏旁对应到品牌的基本功，每个偏旁落在一项具体服务上 */
 export type RadicalEntry = {
@@ -35,13 +35,12 @@ export const site = {
   wechat: "18382693016",
   socials: [] as { label: string; href: string }[],
   nav: [
-    { label: "服务", id: "categories" },
-    { label: "案例", id: "works" },
-    { label: "偏旁字典", id: "radicals" },
-    { label: "字形实验室", id: "glyphlab" },
-    { label: "品牌体检", id: "checkup" },
-    { label: "品牌偏方", id: "prescription" },
-    { label: "联系", id: "contact" },
+    { label: "百宝典籍", id: "categories" },
+    { label: "AI 影像厅", id: "showreel" },
+    { label: "素材提取", id: "extract" },
+    { label: "精选作品", id: "works" },
+    { label: "透明报价", id: "pricing" },
+    { label: "联系合作", id: "contact" },
   ],
   categories: [
     { id:"brand", title:"品牌全案", en:"BRAND", tagline:"从定位到落地，把品牌做完整", color:"#7c8cff", gradient:"linear-gradient(135deg,#1e38ff,#7c8cff 60%,#d8ff3e)",
@@ -202,11 +201,11 @@ export const site = {
     { id:"deck", label:"PPT", en:"DECKS", title:"把复杂的事，讲得一眼就懂。", note:"教学课件与演示视觉；从信息结构到每一页的节奏。", image:"studio", alt:"桌面与工作空间的编辑式构图", categoryId:"education", subcategory:"教学课件", product:"基础课件" },
   ] as ContentFormat[],
   works: [
-    { name: "巷口修复室", title: "修好，继续生活。", tags: ["人物广告", "品牌故事", "概念主视觉"], image: "person-repair", imageExtension: "png", visualTreatment: "campaign-poster", alt: "人物广告概念海报：街角修复师手握一只修好的铜铃，主标题为“修好，继续生活”", challenge: "当东西坏了，大家第一反应是换新；一间街角修理铺，如何让“修”重新被看见？", idea: "让一只修好的铜铃成为叙事接力棒：从修理师的手、抬起的目光，到铃声回到清晨街巷。一个人的手艺，把旧物送回具体的日常。", deliverables: ["人物广告主视觉", "15 秒多镜头概念短片", "修复故事图文"], categoryId: "film", subcategory: "品牌形象片", film: { source: "person-repair-film.mp4", poster: "person-repair", duration: 15 } },
-    { name: "北纬47° 鲜食玉米", title: "把一根玉米讲成一个产地", tags: ["品牌焕新", "包装系统", "电商视觉"], image: "corn", alt: "开阔的农田与地平线，概念案例摄影示意", challenge: "如何让日常农产品拥有清晰、好记的产地线索？", idea: "把北纬坐标转成识别符号，让田垄的节奏延伸到包装和商品页。", deliverables: ["包装主视觉", "电商详情页", "产地短片"], categoryId: "brand", subcategory: "品牌焕新", film: { source: "corn-documentary.mp4", poster: "corn", duration: 15 } },
-    { name: "回响 LIVE", title: "让每场演出都值得拍照", tags: ["年度主视觉", "海报系统", "现场内容"], image: "live", alt: "舞台与演出现场，概念案例摄影示意", challenge: "演出结束后，怎样让现场记忆继续被分享？", idea: "把灯光和声音的节奏转译成一套可延展的现场识别，让海报、舞台和短片说同一种语言。", deliverables: ["年度主视觉", "现场导视", "竖版短片"], categoryId: "events", subcategory: "活动视觉", film: { source: "live-documentary.mp4", poster: "live", duration: 15 } },
-    { name: "山外山 精酿", title: "苦一点，才像大人", tags: ["新品上市", "TVC", "快闪"], image: "beer", alt: "精酿啤酒摄影，概念案例摄影示意", challenge: "新品很多，如何让一款精酿在货架上先被看见？", idea: "用克制的瓶身信息和一句有态度的短句，把风味转成容易复述的品牌记忆。", deliverables: ["瓶标与包装", "上市海报", "社交短片"], categoryId: "visual", subcategory: "包装设计", film: { source: "beer-documentary.mp4", poster: "beer", duration: 15 } },
-    { name: "拾贝 儿童书店", title: "让孩子自己挑一本", tags: ["空间导视", "会员体系", "插画系统"], image: "books", alt: "书架与阅读空间，概念案例摄影示意", challenge: "怎样让第一次进店的孩子也愿意自己探索？", idea: "把书本角色变成空间路标，让寻找、翻阅和带走成为连续的小故事。", deliverables: ["空间导视", "阅读卡片", "社交图文"], categoryId: "offline", subcategory: "展览导视", film: { source: "books-documentary.mp4", poster: "books", duration: 15 } },
+    { name: "偏旁 · 渊深流金大片", title: "入渊深，执偏见光。", tags: ["AI 品牌形象片", "60s 宣传大片", "全链路自研"], image: "brand-hero-bg", imageExtension: "jpg", alt: "偏旁广告 60 秒 AI 品牌形象大片主画面：渊黑流金与东方金石光影", challenge: "如何用 60 秒讲清一家广告工作室的高定审美与透明方法论，让客户开屏三秒记住？", idea: "以「亻·目·耳·匕」四象偏旁为视觉骨架，通过 AI 电影级微距材质、丁达尔体积光与定制交响古琴声景，一镜入魂建立品牌辨识。", deliverables: ["60 秒 16:9 品牌形象大片", "AI 视觉母本与关键帧", "定制立体声配乐与音效"], categoryId: "film", subcategory: "品牌形象片", film: { source: "studio-showreel.mp4", poster: "brand-hero-bg", duration: 60 } },
+    { name: "朱砂契 · 典当三秒钟", title: "只收活人的三秒钟。", tags: ["AI 悬疑短剧", "9:16 竖屏成片", "LibTV+配音"], image: "ai-poster-zhushaq", imageExtension: "jpg", visualTreatment: "campaign-poster", alt: "新东方 AI 悬疑短剧《朱砂契》第 01 集：女掌柜沈墨轻推发光朱砂琉璃契", challenge: "如何用极低成本跑通红果/抖音级竖屏 AI 品牌短剧，既保证角色一致性又有强反转钩子？", idea: "锁定男女主与核心古契资产，以 Wan 2.6 真动态拍桌溅水 0.42 秒硬切冷开场，融合中文情绪配音、雨夜雷鸣与 13 镜高密悬疑剪辑。", deliverables: ["52 秒竖屏 AI 短剧成片", "角色/道具/场景一致性资产库", "完整配音与 -15 LUFS 电影混音"], categoryId: "film", subcategory: "社媒短片", film: { source: "ai-drama-zhushaq-ep01.mp4", poster: "ai-poster-zhushaq", duration: 52 } },
+    { name: "丝路双契 · 跨文明高定", title: "当哥特玫瑰窗遇见宋明金石。", tags: ["AI 商业广告", "东西合璧", "跨文明视觉"], image: "medieval-oriental-arch", imageExtension: "jpg", alt: "哥特尖拱彩绘玫瑰花窗与宋代红木冰裂窗棂交汇，案头并置浑天仪与星盘", challenge: "高端文化、茶酒与礼盒品牌如何在千篇一律的国风里做出国际奢侈品级辨识？", idea: "以中世纪欧洲教堂彩窗、火漆封缄与宋明朱丝栏、青铜浑天仪形成双文明美学碰撞，用 15 秒 AI 商业短片立住传世仪式感。", deliverables: ["15 秒跨文明 AI 商业广告片", "东西双契纹章与礼盒主视觉", "高清宣发海报套件"], categoryId: "visual", subcategory: "包装设计", film: { source: "ai-promo-silk-codex-15s.mp4", poster: "medieval-oriental-arch", duration: 15 } },
+    { name: "朱砂流金 · 奢品微距 TVC", title: "一点朱砂，定下货架记忆。", tags: ["AI 产品 TVC", "微距质感", "电商主视频"], image: "brand-cinnabar", imageExtension: "jpg", alt: "暗黑老木与炽热朱砂红墨流金微距商业静物视觉", challenge: "消费品与文创礼盒在信息流里划过只需 1 秒，如何用极强材质质感瞬间锁住目光？", idea: "聚焦狼毫蘸朱砂、琉璃折射与流金微尘三重微距冲击，以 15 秒高对比 AI 静物广告片把产品质感拉满。", deliverables: ["15 秒 AI 产品微距 TVC", "电商详情页动态头图", "9:16 信息流投放版"], categoryId: "motion", subcategory: "3D 产品视觉", film: { source: "ai-promo-cinnabar-craft-15s.mp4", poster: "brand-cinnabar", duration: 15 } },
+    { name: "入渊寻光 · 东方空间概念", title: "一盏暖灯，装下整座品牌世界观。", tags: ["AI 空间短片", "视觉焕新", "氛围叙事"], image: "brand-tyndall", imageExtension: "jpg", alt: "深渊暗蓝空间中丁达尔暖金光柱倾泻而下，浮现东方极简建筑轮廓", challenge: "线下门店、快闪与展厅动工前，怎样低成本先让团队和投资方看见震撼的空间氛围？", idea: "通过 AI 丁达尔体积光、暗木典当阁楼与微尘光柱合成 15 秒概念预演片，所见即所得提前锁定空间基调。", deliverables: ["15 秒 AI 空间氛围概念片", "展陈灯光色彩母本", "招商路演视频包"], categoryId: "offline", subcategory: "快闪与活动", film: { source: "ai-promo-tyndall-brand-15s.mp4", poster: "brand-tyndall", duration: 15 } },
   ] as CaseStudy[],
   faq: [
     { question: "预算有限，也可以开始吗？", answer: "可以先从一个明确的小目标开始，例如一张主视觉、一条短片或一次品牌诊断；先确认范围，再决定是否扩展。" },

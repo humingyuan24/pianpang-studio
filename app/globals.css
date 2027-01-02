@@ -11833,3 +11833,49 @@ h1, h2, h3 {
     bottom: 84px;
   }
 }
+
+
+/* ============================================================
+   AESTHETIC OVERHAUL v16 · UNIFIED SYSTEM ENTRY & AI VERTICAL CINEMA
+   统一 6 柱顶栏呼吸间距 + 竖屏 9:16 AI 短剧防裁切影院背板
+   ============================================================ */
+.nav-divider {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: rgba(214, 174, 102, .32);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+.site-nav.nav-paper .nav-divider {
+  background: rgba(28, 24, 19, .18);
+}
+.desktop-nav {
+  gap: clamp(14px, 1.85vw, 28px) !important;
+}
+.desktop-nav > a.is-active {
+  color: #f5dfb0;
+}
+.nav-paper .desktop-nav > a.is-active {
+  color: var(--wax-red);
+}
+
+/* Vertical 9:16 AI Drama / Wan 2.6 Clip Cinema Framing (zero subtitle/hand cropping!) */
+.vp-player-box.is-vertical {
+  background: #04060c;
+}
+.vp-vertical-ambient {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(28px) brightness(.36) saturate(1.15);
+  pointer-events: none;
+  z-index: 0;
+}
+.vp-player-box.is-vertical video {
+  object-fit: contain !important;
+  z-index: 1;
+  filter: drop-shadow(0 24px 56px rgba(0, 0, 0, .78));
+}

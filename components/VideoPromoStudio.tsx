@@ -49,13 +49,14 @@ interface ReelItem {
   poster: string;
   deliverables: string;
   summary: string;
+  isVertical?: boolean;
 }
 
 const REELS: ReelItem[] = [
   {
     id: "studio-60s",
-    title: "偏旁 60s 品牌形象大片",
-    en: "FLAGSHIP BRAND FILM",
+    title: "偏旁 60s 渊深流金品牌形象大片",
+    en: "AI FLAGSHIP BRAND FILM · 16:9",
     type: "品牌形象片",
     duration: "01:00",
     priceText: "¥829 起",
@@ -63,78 +64,80 @@ const REELS: ReelItem[] = [
     cycle: "14天交付",
     src: "/media/studio-showreel.mp4",
     poster: "/media/brand-hero-bg.jpg",
-    deliverables: "脚本策划 · 16:9/9:16双版成片 · 专属配乐与调色",
-    summary: "以渊深流金与东方金石光影构建高定品牌辨识，适合官网首屏、发布会开场与招商宣讲。",
+    deliverables: "AI 电影分镜 · 16:9/9:16双版成片 · 定制立体声配乐",
+    summary: "全程 AI 视觉创作与电影级精剪合成：渊深流金与东方金石光影，适合官网首屏、发布会开场与品牌招商。",
   },
   {
-    id: "person-repair",
-    title: "巷口修复室 · 人物纪录短片",
-    en: "HUMAN DOCUMENTARY",
-    type: "纪录片人物",
-    duration: "00:15",
-    priceText: "¥529 起",
-    priceNum: 529,
-    cycle: "7天交付",
-    src: "/media/person-repair-film.mp4",
-    poster: "/media/person-repair.png",
-    deliverables: "人物脚本 · 实拍/精剪 · 电影感调色与字幕",
-    summary: "用一只修好的铜铃串联街角匠人故事，低预算也能拍出直击人心的品牌温度。",
-  },
-  {
-    id: "corn-origin",
-    title: "北纬 47° · 产地溯源广告片",
-    en: "ORIGIN COMMERCIAL",
+    id: "zhushaq-ep01",
+    title: "《朱砂契 EP01》新东方 AI 悬疑短剧",
+    en: "AI VERTICAL DRAMA · 9:16",
     type: "AI商业广告",
-    duration: "00:15",
+    duration: "00:52",
     priceText: "¥629 起",
     priceNum: 629,
     cycle: "5天交付",
-    src: "/media/corn-documentary.mp4",
-    poster: "/media/corn.webp",
-    deliverables: "创意分镜 · 视觉合成 · 电商主图视频与信息流竖版",
-    summary: "将地理坐标与农产品卖点可视化，直击电商详情页首屏与抖音/小红书投放转化。",
+    src: "/media/ai-drama-zhushaq-ep01.mp4",
+    poster: "/media/ai-poster-zhushaq.jpg",
+    deliverables: "LibTV 2K 角色锁定 · Wan 2.6 动态镜 · 中文配音与电影音效",
+    summary: "原创 AI 竖屏悬疑反转短剧第 01 集〈典当三秒钟〉：0.42 秒真动态拍桌冷开场 + 全程配音字幕，红果/抖音级节奏示范。",
+    isVertical: true,
   },
   {
-    id: "live-concert",
-    title: "回响 LIVE · 演出快剪宣传片",
-    en: "EVENT & LIVE REEL",
-    type: "发布会快闪",
-    duration: "00:15",
-    priceText: "¥529 起",
-    priceNum: 529,
-    cycle: "3天交付",
-    src: "/media/live-documentary.mp4",
-    poster: "/media/live.webp",
-    deliverables: "高密卡点剪辑 · 现场声景混音 · 预热/回顾双版本",
-    summary: "强节奏硬切与光影卡点，适合音乐节、新品发布会、线下快闪店当日快剪传播。",
-  },
-  {
-    id: "beer-launch",
-    title: "山外山精酿 · 新品上市 TVC",
-    en: "PRODUCT LAUNCH TVC",
-    type: "短视频剪辑",
+    id: "silk-codex-15s",
+    title: "丝路双契 · 哥特彩窗×宋明金石 AI 广告",
+    en: "CROSS-CIVILIZATION AI TVC · 16:9",
+    type: "品牌形象片",
     duration: "00:15",
     priceText: "¥569 起",
     priceNum: 569,
     cycle: "5天交付",
-    src: "/media/beer-documentary.mp4",
-    poster: "/media/beer.webp",
-    deliverables: "微距产品镜头 · 声效设计 · 多比例社媒分发包",
-    summary: "用克制有力的短句与冰雾质感特写，让快消饮品在 3 秒内抓住信息流注意力。",
+    src: "/media/ai-promo-silk-codex-15s.mp4",
+    poster: "/media/medieval-oriental-arch.jpg",
+    deliverables: "AI 高定场景生图 · 体积光动态合成 · 礼盒/文化品牌宣发片",
+    summary: "融合中世纪教堂玫瑰花窗、火漆印章与宋代冰裂窗棂、青铜浑天仪，打造极具溢价感的跨文明高端品牌宣传片。",
   },
   {
-    id: "books-space",
-    title: "拾贝书店 · 空间氛围短片",
-    en: "SPACE & PACKAGING",
-    type: "后期包装3D",
+    id: "cinnabar-craft-15s",
+    title: "朱砂流金 · 高定奢品与文创微距 TVC",
+    en: "MACRO LUXURY AI TVC · 16:9",
+    type: "短视频剪辑",
     duration: "00:15",
     priceText: "¥459 起",
     priceNum: 459,
+    cycle: "3天交付",
+    src: "/media/ai-promo-cinnabar-craft-15s.mp4",
+    poster: "/media/brand-cinnabar.jpg",
+    deliverables: "AI 微距材质特写 · 流金光影动效 · 电商主图与信息流多版本",
+    summary: "以狼毫朱砂落笔、琉璃折射与流金微尘呈现极致材质张力，让茶酒、美妆与文创礼盒在信息流 3 秒吸睛。",
+  },
+  {
+    id: "tyndall-brand-15s",
+    title: "入渊寻光 · 品牌空间与氛围 AI 概念片",
+    en: "SPATIAL CONCEPT AI FILM · 16:9",
+    type: "发布会快闪",
+    duration: "00:15",
+    priceText: "¥529 起",
+    priceNum: 529,
     cycle: "4天交付",
-    src: "/media/books-documentary.mp4",
-    poster: "/media/books.webp",
-    deliverables: "片头片尾动态包装 · 空间叙事剪辑 · 字体字幕规范",
-    summary: "温柔细腻的空间镜头语言叠加动态图形包装，适用于门店探店、文旅空间与品牌专栏。",
+    src: "/media/ai-promo-tyndall-brand-15s.mp4",
+    poster: "/media/brand-tyndall.jpg",
+    deliverables: "丁达尔光影空间预演 · 发布会巨幕开场 · 品牌世界观短片",
+    summary: "用 AI 体积光与东方古阁建筑感快速可视化空间氛围，适用于快闪店预热、展陈提案与年度发布会开场。",
+  },
+  {
+    id: "keyslam-05s",
+    title: "雨夜拍桌 · Wan 2.6 真动态 AI 广告分镜",
+    en: "WAN 2.6 LIVE AI SHOT · 9:16",
+    type: "后期包装3D",
+    duration: "00:05",
+    priceText: "¥329 起",
+    priceNum: 329,
+    cycle: "3天交付",
+    src: "/media/ai-motion-keyslam-05s.mp4",
+    poster: "/media/ai-poster-keyslam.jpg",
+    deliverables: "图生视频真动态镜头 · 水花物理细节 · 黄金前 3 秒开场钩子",
+    summary: "基于 LibTV Wan 2.6 实测生成的雨夜拍桌溅水高能动态镜头，直观展示 AI 图生视频的电影级动作表现力。",
+    isVertical: true,
   },
 ];
 
@@ -188,7 +191,7 @@ const DEFAULT_BRIEFS: VideoBrief[] = [
     publishedAt: "2027-01-01",
     verified: true,
     inquiries: 52,
-    reelId: "corn-origin",
+    reelId: "zhushaq-ep01",
   },
   {
     id: "VD-03",
@@ -204,55 +207,55 @@ const DEFAULT_BRIEFS: VideoBrief[] = [
     publishedAt: "2027-01-01",
     verified: true,
     inquiries: 64,
-    reelId: "beer-launch",
+    reelId: "cinnabar-craft-15s",
   },
   {
     id: "VD-04",
-    title: "创始人 / 匠人品牌故事纪录短片",
-    budget: 529,
-    budgetLabel: "¥529 起",
-    type: "纪录片人物",
+    title: "跨文明高定文化 / 礼盒 AI 品牌宣传片",
+    budget: 569,
+    budgetLabel: "¥569 起",
+    type: "品牌形象片",
     status: "档期可约",
-    deadlineDays: 7,
-    deadlineLabel: "7天内交付",
-    location: "全国远程 / 现场监制",
-    spec: "访谈脚本 + 电影级色调 + 人物纪实剪辑",
-    publishedAt: "2026-12-31",
+    deadlineDays: 5,
+    deadlineLabel: "5天内交付",
+    location: "全国远程协作",
+    spec: "东西合璧 AI 高定视觉 + 定制古琴交响声景成片",
+    publishedAt: "2027-01-01",
     verified: true,
     inquiries: 29,
-    reelId: "person-repair",
+    reelId: "silk-codex-15s",
   },
   {
     id: "VD-05",
-    title: "年会 / 发布会开场大片与当日快剪",
+    title: "年会 / 发布会开场大片与空间概念预演",
     budget: 529,
     budgetLabel: "¥529 起",
     type: "发布会快闪",
     status: "极速排期",
-    deadlineDays: 3,
-    deadlineLabel: "3天内交付",
-    location: "全国远程 / 现场快剪",
-    spec: "巨幕宽屏开场视效 + 现场高燃卡点回顾短片",
+    deadlineDays: 4,
+    deadlineLabel: "4天内交付",
+    location: "全国远程 / 现场监制",
+    spec: "巨幕宽屏开场视效 + 丁达尔体积光空间氛围预演",
     publishedAt: "2026-12-31",
     verified: true,
     inquiries: 41,
-    reelId: "live-concert",
+    reelId: "tyndall-brand-15s",
   },
   {
     id: "VD-06",
-    title: "动态 Logo 片头与 3D 产品主视觉",
-    budget: 459,
-    budgetLabel: "¥459 起",
+    title: "Wan 2.6 AI 图生视频高能动态分镜定制",
+    budget: 329,
+    budgetLabel: "¥329 起",
     type: "后期包装3D",
     status: "档期可约",
-    deadlineDays: 4,
-    deadlineLabel: "4天内交付",
+    deadlineDays: 3,
+    deadlineLabel: "3天内交付",
     location: "全国远程协作",
-    spec: "动态标志 + 3D 产品光影渲染 + 可复用栏目包装",
+    spec: "电影级动态动作镜 + 水花/光影物理细节 + 音效对齐",
     publishedAt: "2026-12-30",
     verified: true,
     inquiries: 33,
-    reelId: "books-space",
+    reelId: "keyslam-05s",
   },
 ];
 
@@ -449,11 +452,11 @@ export function VideoPromoStudio({ expanded = false }: { expanded?: boolean }) {
         <div>
           <div className="section-tag mono vp-tag">
             <i />
-            VIDEO PRODUCTION & SHOWREEL <span>/ 影像宣传与定制大厅</span>
+            AI COMMERCIAL FILMS & DEMAND HALL <span>/ 原创 AI 广告片与定制大厅</span>
           </div>
           <h2 id="vp-title">
-            先看 6 条真实成片，<br />
-            再像挑档期一样一键定制视频。
+            先看 6 条原创 AI 商业成片，<br />
+            再一键定制你的品牌大片。
           </h2>
         </div>
         <div className="vp-head-right">
@@ -488,7 +491,10 @@ export function VideoPromoStudio({ expanded = false }: { expanded?: boolean }) {
 
       {/* Widescreen Cinema Player + Interactive Reel Playlist */}
       <div id="vp-theater" className="vp-theater-grid">
-        <div className="vp-player-box">
+        <div className={"vp-player-box" + (activeReel.isVertical ? " is-vertical" : "")}>
+          {activeReel.isVertical && (
+            <img src={asset(activeReel.poster)} alt="" className="vp-vertical-ambient" aria-hidden="true" />
+          )}
           <video
             ref={videoRef}
             key={activeReel.src}
@@ -540,10 +546,10 @@ export function VideoPromoStudio({ expanded = false }: { expanded?: boolean }) {
         </div>
 
         {/* Right Side: 6-Film Curated Reel Selector Rail */}
-        <aside className="vp-playlist" aria-label="切换播放品牌样片">
+        <aside className="vp-playlist" aria-label="切换播放原创 AI 广告样片">
           <div className="vp-playlist-head">
-            <span className="mono">REEL ARCHIVE · 06 FILMS</span>
-            <small>点击即刻切换主屏幕播放</small>
+            <span className="mono">AI REEL ARCHIVE · 06 ORIGINALS</span>
+            <small>全站自研 AI 成片 · 点击即播</small>
           </div>
           <div className="vp-playlist-list">
             {REELS.map((reel, idx) => {
